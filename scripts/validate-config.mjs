@@ -15,7 +15,8 @@ export function crossChecks(c) {
       errs.push(`phases.${p}.defaultImage: "${pc.defaultImage}" is not one of images[].id ([${[...imageIds].join(', ')}])`);
     }
   }
-  if (c.defaultFormat) {
+  if (!c.defaultFormat) errs.push('defaultFormat: is missing');
+  else {
     const f = (c.formats || {})[c.defaultFormat];
     if (!f) errs.push(`defaultFormat: "${c.defaultFormat}" is not a format`);
     else if (!f.enabled) errs.push(`defaultFormat: "${c.defaultFormat}" is disabled (formats.${c.defaultFormat}.enabled is false)`);
@@ -72,7 +73,10 @@ export async function validateConfig(config, schema) {
       for (const e of validate.errors || []) schemaErrs.push(`${e.instancePath || '/'} ${e.message}`);
     }
   } catch (e) {
-    schemaErrs.push(`schema itself is invalid: ${e.message}`);
+    const csp = e instanceof EvalError || /eval/i.test(e.message);
+    schemaErrs.push(csp
+      ? `validation could not run: ${e.message}. The Content-Security-Policy may be blocking validation (eval); this is not a config problem.`
+      : `schema itself is invalid: ${e.message}`);
   }
   const crossErrs = schemaErrs.length ? [] : crossChecks(config);
   return { ok: schemaErrs.length === 0 && crossErrs.length === 0, errors: [...schemaErrs, ...crossErrs] };

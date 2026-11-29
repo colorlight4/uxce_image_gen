@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "./schema.json",
   "title": "UXcamp Europe sharepic generator — year config",
-  "description": "Event-year configuration. Maintainers change the sharepic only through this file and the assets/<year>/ folder. Every field has a description — hover it in the GitHub web editor or VS Code. Run `npm run check` before committing.",
+  "description": "Event-year configuration. Maintainers change the sharepic only through this file and the assets/<year>/ folder. Every field has a description — hover it in the GitHub web editor or VS Code. Run `node scripts/check-config.mjs` before committing.",
   "type": "object",
   "additionalProperties": false,
   "required": ["event", "phase", "phases", "features", "caption", "brand", "images", "formats"],

@@ -71,8 +71,8 @@ config/active.json → config/<year>.json → config-loader (validate; on error:
 
 1. `photo` box: draw the bitmap with cover-crop + user pan/zoom, clipped to the window.
 2. `mask` PNG: drawn full-canvas over the photo (transparent window = photo shows; solid parts can
-   carry brand color; scrims are legal in any format — that's why the overlap cross-check only
-   applies to portrait/square/story where boxes sit on solid background).
+   carry brand color; scrims are legal in any format). Overlap between boxes is not validated;
+   box placement is the maintainer's responsibility.
 3. Text boxes (`tagline`, `headline`, optional `name`/`role`/`sessionTitle`): `text-layout.mjs`
    picks the largest fontSize in `[max, min]` that fits; wraps; aligns.
 4. `logo` box: drawn contained (aspect kept), SVG rasterized once per size.

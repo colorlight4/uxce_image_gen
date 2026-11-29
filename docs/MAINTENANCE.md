@@ -65,6 +65,18 @@ the matching box in every enabled format (the validator tells you which format i
 ### Point the site at a different year
 `config/active.json`: `{ "config": "config/2027.json" }` → `config/2028.json`.
 
+## Masks
+
+Each format has a mask PNG (`formats.<f>.mask`) drawn over the photo:
+
+- **Size:** the mask must be exactly the format size (`formats.<f>.width` × `height`). It is
+  stretched over the whole canvas, so a wrong size distorts it. `node scripts/check-assets.mjs`
+  checks this.
+- **Window:** the transparent area must match `formats.<f>.photo` exactly. Outside it the mask is
+  what people see (solid brand color, or a semi-transparent scrim).
+- **`brand.colors.paper`** is only the fallback fill behind anything the mask does not cover. Where
+  the mask is meant to be solid, use the same color as `paper`, or the mismatch shows at the edges.
+
 ## Checklist: Set up a new year
 
 1. Copy `config/2027.json` → `config/<newYear>.json` (Add file → copy → paste, in the web editor).

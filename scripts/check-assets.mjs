@@ -26,6 +26,15 @@ for (const p of referenced) {
   if (!existsSync(join(root, p))) errs.push(`missing: ${p} (referenced by config)`);
 }
 
+// Mask PNGs must be exactly the format size (the renderer stretches them full-canvas).
+for (const [name, f] of Object.entries(cfg.formats)) {
+  if (!f.mask || !existsSync(join(root, f.mask))) continue;
+  const buf = readFileSync(join(root, f.mask));
+  if (buf.length < 24 || buf.readUInt32BE(0) !== 0x89504e47) { errs.push(`formats.${name}.mask: ${f.mask} is not a PNG`); continue; }
+  const [w, h] = [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+  if (w !== f.width || h !== f.height) errs.push(`formats.${name}.mask: ${f.mask} is ${w}x${h}, format is ${f.width}x${f.height}`);
+}
+
 // Orphan check: anything in assets/<year>/ that the config never references.
 const known = new Set();
 (function walkDir(dir) {

@@ -4,6 +4,7 @@ import { exportBlob } from '../export.mjs';
 import { announce } from '../a11y.mjs';
 
 export function buildDownloadStep(config, state, fontsReady) {
+  let lastUrl;
   const btn = h('button', { type: 'button', class: 'btn' }, 'Download image');
   const msg = h('p', { class: 'export-msg', role: 'status' });
   btn.addEventListener('click', async () => {
@@ -14,9 +15,10 @@ export function buildDownloadStep(config, state, fontsReady) {
     try {
       await fontsReady; // never rejects; export must not draw with the fallback font while the real one loads
       const { blob, mimeType } = await exportBlob(config, state.get());
-      const a = h('a', { href: URL.createObjectURL(blob), download: `uxcamp-europe-sharepic.${mimeType === 'image/png' ? 'png' : 'jpg'}` });
+      if (lastUrl) URL.revokeObjectURL(lastUrl);
+      lastUrl = URL.createObjectURL(blob);
+      const a = h('a', { href: lastUrl, download: `uxcamp-europe-sharepic.${mimeType === 'image/png' ? 'png' : 'jpg'}` });
       a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
       msg.textContent = `Done (${Math.round(blob.size / 1024)} KB). Check your downloads.`;
     } catch (e) {
       msg.className = 'export-msg error-card';

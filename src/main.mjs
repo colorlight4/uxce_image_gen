@@ -13,6 +13,8 @@ import { h } from './ui/dom.mjs';
 const app = document.getElementById('app');
 const result = await loadConfig();
 if (!result.ok) {
+  app.hidden = false;
+  document.getElementById('loading').remove();
   showConfigBanner(app, result.errors, result.file);
 } else {
   const { config } = result;
