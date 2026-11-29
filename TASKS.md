@@ -15,23 +15,24 @@ Status: todo | doing | review | done. Update this file every session (PLAYBOOK r
 | T-009 | M0 | Placeholder assets (transparent masks, JPEG photos, logo SVG, Inter OFL) | T-004 | S | Haiku | Mechanical asset generation | done |
 | T-010 | M0 | CLAUDE.md + PLAYBOOK.md + handoffs/_TEMPLATE.md + .claude/agents/* | T-001..009 | M | Opus | Working conventions for future sessions | done |
 | T-011 | M0 | docs/MAINTENANCE.md incl. "Set up a new year" + "Switch to recap mode" | T-003 | M | Sonnet | Config doc, tone + structure decisions | done |
-| T-012 | M1 | src/config-loader.mjs — fetch active → year config → browser validation → banner | T-005 | M | Sonnet | Fetch + validation UX, small decisions | todo |
-| T-013 | M1 | src/state.mjs — pub/sub state, resolvePhase pure fn | T-012 | M | Sonnet | Core data flow design | todo |
+| T-012 | M1 | src/config-loader.mjs — fetch active → year config → browser validation → banner | T-005 | M | Sonnet | Fetch + validation UX, small decisions | review |
+| T-013 | M1 | src/state.mjs — pub/sub state, resolvePhase pure fn | T-012 | M | Sonnet | Core data flow design | review |
 | T-014 | M1 | src/text-layout.mjs — auto-fit font size + wrap (pure) | — | M | Sonnet | Canvas text metrics edge cases | todo |
 | T-015 | M1 | src/render.mjs — renderScene photo → mask → texts → logo | T-013, T-014 | L | Sonnet | The core; perf-sensitive, spec is fixed | todo |
-| T-016 | M1 | src/fonts.mjs — FontFace preload + timeout + visible error | — | S | Haiku | Documented pattern, mechanical | todo |
-| T-017 | M1 | index.html + CSS shell + privacy note + step 1 UI (image picker) | T-012 | M | Sonnet | UI structure + a11y semantics | todo |
-| T-018 | M1 | Phase swap (?phase=, hint chip) | T-013 | S | Sonnet | URL param + small UI | todo |
+| T-016 | M1 | src/fonts.mjs — FontFace preload + timeout + visible error | — | S | Haiku | Documented pattern, mechanical | review |
+| T-017 | M1 | index.html + CSS shell + privacy note + step 1 UI (image picker) | T-012 | M | Sonnet | UI structure + a11y semantics | review |
+| T-044 | M1 | src/ui/step-tagline.mjs — tagline radiogroup for the active phase, wired to state (SPEC R1 step 2; added in session 002, was missing) | T-013, T-017 | S | Sonnet | Small UI + a11y semantics | review |
+| T-018 | M1 | Phase swap (?phase=, hint chip) | T-013 | S | Sonnet | URL param + small UI | review |
 | T-019 | M1 | Export portrait JPEG < 5MB + download | T-015 | S | Sonnet | toBlob + download wiring | todo |
 | T-020 | M1 | Handoff: render core works for portrait | T-012..019 | S | Sonnet | Summarize session | todo |
-| T-021 | M2 | src/image-input.mjs — upload + createImageBitmap from-image + downscale 4000px | T-017 | M | Sonnet | EXIF/decode edge cases across browsers | todo |
+| T-021 | M2 | src/image-input.mjs — upload + createImageBitmap from-image + downscale 4000px | T-017 | M | Sonnet | EXIF/decode edge cases across browsers | review |
 | T-022 | M2 | HEIC error path (detect decode failure → message) | T-021 | S | Haiku | Spec'd message, mechanical try/catch | todo |
 | T-023 | M2 | src/crop.mjs — pan/zoom math (pure) + tests | — | M | Sonnet | Geometry; needs correctness | todo |
 | T-024 | M2 | Pointer events wiring (pinch/drag) + slider + keyboard | T-023 | M | Sonnet | iOS pointer quirks | todo |
 | T-025 | M2 | Handoff: image input complete | T-021..024 | S | Sonnet | Summarize session | todo |
 | T-026 | M3 | Square + story formats in config verified in render | T-015 | M | Sonnet | Layout per format | todo |
-| T-027 | M3 | Format switcher UI (radiogroup) + live re-render | T-017 | M | Sonnet | UI + state | todo |
-| T-028 | M3 | resolvePhase auto mode + unit tests (mocked dates) | T-013 | S | Haiku | Pure function, clear spec, test-writer agent fits | todo |
+| T-027 | M3 | Format switcher UI (radiogroup) + live re-render | T-017 | M | Sonnet | UI + state | review |
+| T-028 | M3 | resolvePhase auto mode + unit tests (mocked dates) | T-013 | S | Haiku | Pure function, clear spec, test-writer agent fits | review |
 | T-029 | M3 | Optional features wiring (ownName, roleCompany, sessionTitle, customTagline, variants, caption) — each behind its toggle | T-015, T-027 | L | Sonnet | Six small features, UI decisions | todo |
 | T-030 | M3 | Handoff: formats + phases + features | T-026..029 | S | Sonnet | Summarize session | todo |
 | T-031 | M4 | src/share.mjs — pre-generate blob, canShare, share, download fallback | T-019 | M | Sonnet | Share API edge cases | todo |

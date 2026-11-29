@@ -1,0 +1,38 @@
+// App state (tiny pub/sub) + pure phase/feature resolution.
+
+// Pure. urlParam (?phase=) is for testing only and wins over config; returns { phase, isTest }.
+export function resolvePhase(config, now = new Date(), urlParam = null) {
+  if (urlParam && config.phases[urlParam]) return { phase: urlParam, isTest: true };
+  const { mode, auto } = config.phase;
+  if (mode !== 'auto') return { phase: mode, isTest: false };
+  const t = now.getTime();
+  if (t >= Date.parse(auto.postStart)) return { phase: 'post', isTest: false };
+  if (t >= Date.parse(auto.liveStart)) return { phase: 'live', isTest: false };
+  return { phase: 'pre', isTest: false };
+}
+
+// Global features are the baseline; the phase's features{} override per key.
+export function resolveFeatures(config, phase) {
+  return { ...config.features, ...config.phases[phase].features };
+}
+
+export function createState(initial) {
+  let state = initial;
+  const subs = new Set();
+  return {
+    get: () => state,
+    set(patch) {
+      state = { ...state, ...patch };
+      subs.forEach((fn) => fn(state));
+    },
+    subscribe(fn) {
+      subs.add(fn);
+      return () => subs.delete(fn);
+    },
+  };
+}
+
+export function initialState(config, now, urlParam) {
+  const { phase, isTest } = resolvePhase(config, now, urlParam);
+  return { phase, phaseIsTest: isTest, imageId: config.phases[phase].defaultImage, taglineIndex: 0 };
+}

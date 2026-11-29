@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UXcamp Europe sharepic generator</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <p id="loading">Loading…</p>
+    <div id="app" hidden>
+      <h1>Make your UXcamp Europe sharepic</h1>
+      <p class="privacy">Your image never leaves your device: no uploads, no analytics, no trackers.
+        The exported picture carries no EXIF or location data.</p>
+      <div id="steps"></div>
+    </div>
+  </main>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+  <noscript><p>This tool needs JavaScript.</p></noscript>
+  <script type="module" src="src/main.mjs"></script>
+</body>
+</html>
