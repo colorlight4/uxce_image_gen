@@ -5,6 +5,7 @@ import { showConfigBanner } from './ui/banner.mjs';
 import { buildImageStep } from './ui/step-image.mjs';
 import { buildTaglineStep } from './ui/step-tagline.mjs';
 import { buildPreview } from './ui/preview.mjs';
+import { buildDownloadStep } from './ui/step-download.mjs';
 import { loadFonts } from './fonts.mjs';
 import { announce } from './a11y.mjs';
 import { h } from './ui/dom.mjs';
@@ -19,12 +20,15 @@ if (!result.ok) {
   const state = createState(initialState(config, new Date(), new URLSearchParams(location.search).get('phase')));
   const preview = buildPreview(config, state);
   app.querySelector('#preview').append(preview.el);
-  app.querySelector('#steps').append(buildImageStep(config, state), buildTaglineStep(config, state));
+  const { phase, phaseIsTest } = state.get();
+  if (phaseIsTest) app.querySelector('#phase-hint').append(h('p', { class: 'phase-hint' }, `phase: ${phase} (test)`));
+  // Not awaited at load: a slow font must not block the UI. Render falls back to system font until it loads.
+  const fontsReady = loadFonts(config);
+  app.querySelector('#steps').append(buildImageStep(config, state), buildTaglineStep(config, state), buildDownloadStep(config, state, fontsReady));
   app.hidden = false;
   document.getElementById('loading').remove();
   preview.refresh();
-  // Not awaited: a slow font must not block the UI. Render falls back to system font until it loads.
-  loadFonts(config).then(({ ok, failed }) => {
+  fontsReady.then(({ ok, failed }) => {
     if (!ok) {
       const msg = `Font could not be loaded (${failed.map((f) => f.file).join(', ')}); using a system font instead.`;
       app.querySelector('#notice').replaceChildren(h('p', { class: 'notice', role: 'status' }, msg));
