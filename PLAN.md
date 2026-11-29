@@ -22,12 +22,14 @@ check-assets.mjs + vendored ajv bundle, placeholder assets.
 **Done when:**
 - [ ] `index.html` loads config, validates in browser, shows banner on invalid config (tested with
       a deliberately broken config committed under `config/` — no, tested via a temporary local
-      edit; nothing broken ships on main)
-- [ ] Portrait preview renders photo (organizer image) → mask → tagline → headline → logo at
+      edit; nothing broken ships on main). **M1 review (handoff 005): the banner exists but cannot
+      display — `#app` keeps its `hidden` attribute on the error path (src/main.mjs) and `#loading`
+      is never removed. Fix in T-045, then tick.**
+- [x] Portrait preview renders photo (organizer image) → mask → tagline → headline → logo at
       correct boxes from config
-- [ ] `?phase=live` swaps headline/default image/taglines; hint text shows the test phase
-- [ ] Export produces a 1080×1350 JPEG < 5MB, opens in Preview/Photos
-- [ ] Handoff file + TASKS.md updated
+- [x] `?phase=live` swaps headline/default image/taglines; hint text shows the test phase
+- [x] Export produces a 1080×1350 JPEG < 5MB, opens in Preview/Photos
+- [x] Handoff file + TASKS.md updated
 
 ## M2 — Image input: upload, HEIC, EXIF, pinch
 
