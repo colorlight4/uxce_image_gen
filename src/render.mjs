@@ -1,0 +1,115 @@
+// One render path for preview and (later) export: buildScene → loadAssets → renderScene.
+// renderScene draws in format pixels; the caller sets the ctx transform (preview: canvas.width / format.width, export: 1).
+import { fitText } from './text-layout.mjs';
+
+const imageCache = new Map(); // url → Promise<HTMLImageElement>; failures are evicted so a retry can succeed
+
+async function decode(url) {
+  let src = url;
+  if (/\.svg$/i.test(url)) {
+    // Firefox reports 0×0 for a viewBox-only SVG; give the root explicit size from its viewBox.
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    let text = await res.text();
+    const vb = text.match(/<svg\b[^>]*\sviewBox="[\d.\s-]*?([\d.]+)\s+([\d.]+)"/);
+    if (vb && !/<svg\b[^>]*\swidth=/.test(text)) text = text.replace('<svg', `<svg width="${vb[1]}" height="${vb[2]}"`);
+    src = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));
+  }
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  return img;
+}
+
+export function loadImage(url) {
+  if (!imageCache.has(url)) {
+    const p = decode(url).catch((e) => {
+      imageCache.delete(url);
+      throw new Error(`Could not load ${url} (${e?.message ?? e})`);
+    });
+    imageCache.set(url, p);
+  }
+  return imageCache.get(url);
+}
+
+// Pure: everything renderScene needs except the decoded images.
+export function buildScene(config, state, formatName = config.defaultFormat) {
+  const format = config.formats[formatName];
+  const phase = config.phases[state.phase];
+  const font = config.brand.fonts[0];
+  return {
+    formatName,
+    format,
+    colors: config.brand.colors,
+    fontFamily: font?.family,
+    fontWeight: font?.weight ?? 700,
+    files: { photo: config.images.find((i) => i.id === state.imageId)?.file, mask: format.mask, logo: config.brand.logo },
+    texts: { tagline: phase.taglines[state.taglineIndex] ?? '', headline: phase.headline },
+  };
+}
+
+// Never rejects: missing files come back in `missing` (file + reason) so the UI can name them.
+export async function loadAssets(scene) {
+  const entries = Object.entries(scene.files);
+  const results = await Promise.allSettled(entries.map(([, url]) => (url ? loadImage(url) : Promise.reject(new Error('no file configured')))));
+  const assets = {};
+  const missing = [];
+  results.forEach((r, i) => {
+    if (r.status === 'fulfilled') assets[entries[i][0]] = r.value;
+    else missing.push({ role: entries[i][0], file: entries[i][1], message: r.reason.message });
+  });
+  return { assets, missing };
+}
+
+function drawCover(ctx, img, box) {
+  const k = Math.max(box.width / img.naturalWidth, box.height / img.naturalHeight);
+  const w = img.naturalWidth * k;
+  const h = img.naturalHeight * k;
+  ctx.drawImage(img, box.x + (box.width - w) / 2, box.y + (box.height - h) / 2, w, h);
+}
+
+function drawContain(ctx, img, box) {
+  const k = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+  const w = img.naturalWidth * k;
+  const h = img.naturalHeight * k;
+  ctx.drawImage(img, box.x + (box.width - w) / 2, box.y + (box.height - h) / 2, w, h);
+}
+
+function drawText(ctx, scene, box, text) {
+  if (!box || !text) return;
+  const family = scene.fontFamily ? `"${scene.fontFamily}", system-ui, sans-serif` : 'system-ui, sans-serif';
+  const font = (size) => `${scene.fontWeight} ${size}px ${family}`;
+  const measure = (t, size) => { ctx.font = font(size); return ctx.measureText(t).width; };
+  const fit = fitText(text, box, box.fontSize, box.lineHeight ?? 1.15, measure);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(box.x, box.y, box.width, box.height);
+  ctx.clip();
+  ctx.font = font(fit.fontSize);
+  ctx.fillStyle = scene.colors[box.color] ?? box.color;
+  ctx.textBaseline = 'top';
+  ctx.textAlign = box.align ?? 'left';
+  const x = ctx.textAlign === 'center' ? box.x + box.width / 2 : ctx.textAlign === 'right' ? box.x + box.width : box.x;
+  fit.lines.forEach((line, i) => ctx.fillText(line, x, box.y + i * fit.lineHeightPx));
+  ctx.restore();
+}
+
+// Draws photo → mask → texts → logo. A missing asset is skipped (the caller reports it).
+export function renderScene(ctx, scene, assets) {
+  const { format } = scene;
+  ctx.clearRect(0, 0, format.width, format.height);
+  ctx.fillStyle = scene.colors.paper ?? '#fff';
+  ctx.fillRect(0, 0, format.width, format.height);
+  if (assets.photo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(format.photo.x, format.photo.y, format.photo.width, format.photo.height);
+    ctx.clip();
+    drawCover(ctx, assets.photo, format.photo);
+    ctx.restore();
+  }
+  if (assets.mask) ctx.drawImage(assets.mask, 0, 0, format.width, format.height);
+  drawText(ctx, scene, format.tagline, scene.texts.tagline);
+  drawText(ctx, scene, format.headline, scene.texts.headline);
+  if (assets.logo && format.logo) drawContain(ctx, assets.logo, format.logo);
+}
