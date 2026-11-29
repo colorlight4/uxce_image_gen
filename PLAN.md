@@ -1,0 +1,88 @@
+# PLAN — milestones
+
+Deadline context: 2027 ticket release is Q1 2027 (Felix, answer 5b). M0–M5 land before end of 2026;
+M6–M7 in Q1 2027 after real assets arrive. Real asset delivery gates M6 polish, not M0–M5.
+
+## M0 — Setup & spec (this session)
+
+Files: SPEC.md, ARCHITECTURE.md, config/schema.json, config/2027.json (placeholders),
+config/active.json, PLAN.md, TASKS.md, CLAUDE.md, docs/MAINTENANCE.md, PLAYBOOK.md,
+.claude/agents/*, handoffs/_TEMPLATE.md, CI workflow, scripts/check-config.mjs +
+check-assets.mjs + vendored ajv bundle, placeholder assets.
+
+**Done when:**
+- [x] `node scripts/check-config.mjs` → OK
+- [x] `node scripts/check-assets.mjs` → OK
+- [x] CI workflow file present (validate → deploy on main)
+- [x] Every doc lists its acceptance criteria
+- [x] Placeholder assets in place (transparent 1×1 masks, solid-color JPEGs, Inter Bold OFL, logo SVG)
+
+## M1 — Config + validator in browser + render core (one format: portrait)
+
+**Done when:**
+- [ ] `index.html` loads config, validates in browser, shows banner on invalid config (tested with
+      a deliberately broken config committed under `config/` — no, tested via a temporary local
+      edit; nothing broken ships on main)
+- [ ] Portrait preview renders photo (organizer image) → mask → tagline → headline → logo at
+      correct boxes from config
+- [ ] `?phase=live` swaps headline/default image/taglines; hint text shows the test phase
+- [ ] Export produces a 1080×1350 JPEG < 5MB, opens in Preview/Photos
+- [ ] Handoff file + TASKS.md updated
+
+## M2 — Image input: upload, HEIC, EXIF, pinch
+
+**Done when:**
+- [ ] Upload via file input + drag-drop works on desktop and iOS Safari
+- [ ] EXIF-rotated portrait photos render upright (tested with a real iPhone photo)
+- [ ] Undecodable HEIC shows the clear error message, no crash
+- [ ] Pan (pointer drag) + pinch zoom + zoom slider + keyboard arrows all adjust the crop
+- [ ] Huge images downscale to ≤ 4000px edge silently
+- [ ] Handoff file + TASKS.md updated
+
+## M3 — Formats + phases + optional features
+
+**Done when:**
+- [ ] Square + story render/export correctly; format switch re-renders live
+- [ ] Story boxes respect the 250px safe zone (config check already enforces; verify in render)
+- [ ] `phase.mode: auto` resolves by date (unit-tested pure function with mocked dates)
+- [ ] Each optional feature (ownName, roleCompany, sessionTitle, customTagline, variants, caption)
+      can be switched on via config and the UI appears/disappears without errors — verified once
+      each with a temporary local config edit, then all off again for ship
+- [ ] Handoff file + TASKS.md updated
+
+## M4 — Share/download + in-app browser handling
+
+**Done when:**
+- [ ] Share sheet works on iOS Safari (real device)
+- [ ] canShare false → download works on desktop (all 4 browsers)
+- [ ] Instagram/LinkedIn in-app browsers show the fallback panel with "Open in browser" + copy link
+- [ ] Blob is generated before the share tap (no activation-burning work on tap)
+- [ ] Handoff file + TASKS.md updated
+
+## M5 — preview.html + CI + deploy
+
+**done when:**
+- [ ] preview.html renders every enabled format × phase × image
+- [ ] CI green on push to main; deploy to Pages works (first deploy done)
+- [ ] `robots.txt` + noindex on preview.html; favicon present (self-hosted)
+- [ ] Handoff file + TASKS.md updated
+
+## M6 — A11y/privacy audit + device tests + MAINTENANCE.md
+
+**Done when:**
+- [ ] Keyboard-only full flow passes on desktop
+- [ ] Test matrix (SPEC) executed by Felix on real devices; findings triaged
+- [ ] MAINTENANCE.md reviewed against a real config edit done by the maintainer (not by Claude)
+- [ ] WCAG spot-check: contrast, focus, targets ≥ 44px, reduced motion, live region
+- [ ] Handoff file + TASKS.md updated
+
+## M7 — Launch + phase-switch rehearsal
+
+**Done when:**
+- [ ] Real assets (logo, fonts, masks, photos, colors) in place; placeholder font license note
+      resolved (OFL fallback confirmed if the brand font can't ship)
+- [ ] pre→live rehearsal executed on production per MAINTENANCE.md (date: before 2027-05-14 17:00)
+- [ ] live→post rehearsal executed (or documented as a plan if timing is tight)
+- [ ] URL communicated (repo Pages URL; custom domain decision at launch per answer 8c)
+- [ ] Post-event: switch `phase.mode` to `"post"` once (documented one-liner), verify live
+- [ ] Handoff file + TASKS.md updated

@@ -1,0 +1,567 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./schema.json",
+  "title": "UXcamp Europe sharepic generator — year config",
+  "description": "Event-year configuration. Maintainers change the sharepic only through this file and the assets/<year>/ folder. Every field has a description — hover it in the GitHub web editor or VS Code. Run `npm run check` before committing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event", "phase", "phases", "features", "caption", "brand", "images", "formats"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Points to the JSON Schema that validates this file in editors. Keep as ./schema.json.",
+      "examples": ["./schema.json"]
+    },
+    "defaultFormat": {
+      "type": "string",
+      "enum": ["portrait", "square", "story", "landscape", "avatar"],
+      "description": "Format selected when the app opens. Must be an enabled format.",
+      "examples": ["portrait"]
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "year", "dateLine", "url", "hashtag", "hashtags"],
+      "description": "Event identity used in copy and captions.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "description": "Event name as it appears in copy.",
+          "examples": ["UXcamp Europe"]
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 2020,
+          "maximum": 2100,
+          "description": "Event year; also the assets/<year>/ folder name.",
+          "examples": [2027]
+        },
+        "dateLine": {
+          "type": "string",
+          "description": "One-line date and place for the UI and captions.",
+          "examples": ["May 15–16, 2027 · Berlin"]
+        },
+        "url": {
+          "type": "string",
+          "description": "Event website used in captions; protocol optional.",
+          "examples": ["uxcampeurope.org"]
+        },
+        "hashtag": {
+          "type": "string",
+          "pattern": "^#[A-Za-z0-9]+$",
+          "description": "Primary (year) hashtag.",
+          "examples": ["#uxce27"]
+        },
+        "hashtags": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "string",
+            "pattern": "^#[A-Za-z0-9]+$",
+            "description": "A hashtag including the #.",
+            "examples": ["#uxce27"]
+          },
+          "description": "Hashtags used in captions, primary first.",
+          "examples": [["#uxce27", "#uxcampeurope"]]
+        }
+      }
+    },
+    "phase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "description": "How the active phase is determined.",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["auto", "pre", "live", "post"],
+          "description": "\"auto\": switch by the dates in phase.auto. Manual values force a phase — set \"post\" once the event is over. ?phase= in the URL overrides everything, for testing only.",
+          "examples": ["auto"]
+        },
+        "auto": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["liveStart", "postStart"],
+          "description": "Switch times for mode \"auto\" (ignored otherwise). Before liveStart → pre; liveStart to postStart → live; from postStart → post.",
+          "properties": {
+            "liveStart": {
+              "type": "string",
+              "format": "date-time",
+              "description": "ISO 8601 timestamp with timezone offset (Berlin summer time is +02:00).",
+              "examples": ["2027-05-14T17:00:00+02:00"]
+            },
+            "postStart": {
+              "type": "string",
+              "format": "date-time",
+              "description": "ISO 8601 timestamp with timezone offset.",
+              "examples": ["2027-05-16T17:00:00+02:00"]
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "mode": { "const": "auto" } } },
+          "then": { "required": ["auto"] }
+        }
+      ]
+    },
+    "phases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pre", "live", "post"],
+      "description": "Per-phase content. The active phase comes from `phase` (or ?phase= for testing).",
+      "properties": {
+        "pre": {
+          "$ref": "#/$defs/phaseConfig",
+          "description": "Before the event: from deploy until phase.auto.liveStart."
+        },
+        "live": {
+          "$ref": "#/$defs/phaseConfig",
+          "description": "During the event."
+        },
+        "post": {
+          "$ref": "#/$defs/phaseConfig",
+          "description": "After the event (recap)."
+        }
+      }
+    },
+    "features": {
+      "$ref": "#/$defs/featureToggles"
+    },
+    "caption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["template"],
+      "description": "Caption offered for copying when features.caption is on.",
+      "properties": {
+        "template": {
+          "type": "string",
+          "minLength": 4,
+          "description": "Placeholders: {tagline}, {eventName}, {eventYear}, {eventDateLine}, {hashtags}, {url}.",
+          "examples": ["{tagline} {eventName} {eventYear} — {hashtags} · {url}"]
+        }
+      }
+    },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["logo", "colors", "fonts", "variants"],
+      "description": "Logo, fonts, color tokens and optional variants.",
+      "properties": {
+        "logo": {
+          "$ref": "#/$defs/filePath",
+          "description": "Logo file drawn into each format's logo box (SVG preferred).",
+          "examples": ["assets/2027/logo.svg"]
+        },
+        "colors": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/hexColor" },
+          "description": "Named color tokens. Text boxes reference them by name (their color field), so a rebrand never touches layout.",
+          "examples": [{ "ink": "#141414", "paper": "#FAF7F2", "accent": "#FF4D2E" }]
+        },
+        "fonts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/font" },
+          "description": "Self-hosted WOFF2 fonts. The first entry is the default for text boxes without a family. All files must live under assets/<year>/fonts/ (check the license before adding).",
+          "examples": [[{ "family": "Inter", "file": "assets/2027/fonts/Inter-Bold.woff2", "weight": 700 }]]
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/variant" },
+          "description": "Mask/color variants offered when features.variants is on. Keep at least one default variant even while the feature is off.",
+          "examples": [[{ "id": "default", "label": "Default" }]]
+        }
+      }
+    },
+    "images": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 9,
+      "description": "Organizer photos offered in the picker (attendees can always upload their own).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "file", "alt"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9]*$",
+            "description": "Stable id; referenced by phases.*.defaultImage.",
+            "examples": ["sketching"]
+          },
+          "label": {
+            "type": "string",
+            "description": "Short label in the photo picker.",
+            "examples": ["Sketching"]
+          },
+          "file": {
+            "$ref": "#/$defs/filePath",
+            "description": "Photo file (JPEG recommended).",
+            "examples": ["assets/2027/photos/sketching.jpg"]
+          },
+          "alt": {
+            "type": "string",
+            "minLength": 8,
+            "description": "Alt text describing the photo (accessibility and the caption block).",
+            "examples": ["Attendees sketching ideas on paper around a table"]
+          }
+        }
+      }
+    },
+    "formats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["portrait", "square", "story"],
+      "propertyNames": { "pattern": "^(portrait|square|story|landscape|avatar)$" },
+      "description": "Output formats. Keep disabled formats fully configured so a maintainer can enable one by flipping \"enabled\" to true.",
+      "properties": {
+        "portrait": {
+          "$ref": "#/$defs/fullFormat",
+          "description": "1080×1350 (4:5) — the default for Instagram and LinkedIn feeds."
+        },
+        "square": {
+          "$ref": "#/$defs/fullFormat",
+          "description": "1080×1080 square."
+        },
+        "story": {
+          "$ref": "#/$defs/fullFormat",
+          "description": "1080×1920 story. Keep every box at least 250 px away from top and bottom (Instagram overlays UI there)."
+        },
+        "landscape": {
+          "$ref": "#/$defs/fullFormat",
+          "description": "1200×627 landscape for link previews (off by default)."
+        },
+        "avatar": {
+          "$ref": "#/$defs/avatarFormat",
+          "description": "Square avatar; its mask draws the brand ring (off by default)."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "phaseConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["headline", "defaultImage", "taglines"],
+      "properties": {
+        "headline": {
+          "type": "string",
+          "minLength": 4,
+          "description": "Headline drawn in the headline box during this phase.",
+          "examples": ["See you at UXcamp Europe 2027"]
+        },
+        "defaultImage": {
+          "type": "string",
+          "description": "id of the image (images[].id) preselected in this phase.",
+          "examples": ["sketching"]
+        },
+        "taglines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "description": "One tagline choice, e.g. \"I'll be pitching at\".",
+            "examples": ["I'll be pitching at"]
+          },
+          "description": "Tagline choices offered during this phase.",
+          "examples": [["I'll be pitching at", "Can't wait for"]]
+        },
+        "features": {
+          "$ref": "#/$defs/featureOverrides"
+        }
+      }
+    },
+    "featureToggles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ownName", "roleCompany", "sessionTitle", "customTagline", "variants", "caption"],
+      "description": "Optional features. All off = the simplest three-step flow. When off, a feature must not appear anywhere in the core flow.",
+      "properties": {
+        "ownName": {
+          "type": "boolean",
+          "description": "Optional \"your name\" input, drawn in each format's name box.",
+          "examples": [false]
+        },
+        "roleCompany": {
+          "type": "boolean",
+          "description": "Optional role/company input, drawn in the role box.",
+          "examples": [false]
+        },
+        "sessionTitle": {
+          "type": "boolean",
+          "description": "Optional session-title input, drawn in the sessionTitle box.",
+          "examples": [false]
+        },
+        "customTagline": {
+          "type": "boolean",
+          "description": "Allow writing a free-text tagline instead of picking one.",
+          "examples": [false]
+        },
+        "variants": {
+          "type": "boolean",
+          "description": "Offer the mask/color variants from brand.variants.",
+          "examples": [false]
+        },
+        "caption": {
+          "type": "boolean",
+          "description": "Show a ready-to-paste caption and alt text block.",
+          "examples": [false]
+        }
+      }
+    },
+    "featureOverrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Per-phase overrides of the global feature toggles; keys you omit fall back to the global value.",
+      "properties": {
+        "ownName": { "type": "boolean", "description": "ownName in this phase only.", "examples": [true] },
+        "roleCompany": { "type": "boolean", "description": "roleCompany in this phase only.", "examples": [false] },
+        "sessionTitle": { "type": "boolean", "description": "sessionTitle in this phase only.", "examples": [false] },
+        "customTagline": { "type": "boolean", "description": "customTagline in this phase only.", "examples": [false] },
+        "variants": { "type": "boolean", "description": "variants in this phase only.", "examples": [false] },
+        "caption": { "type": "boolean", "description": "caption in this phase only.", "examples": [false] }
+      }
+    },
+    "format": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "width", "height", "export", "mask", "photo"],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Offer this format in the UI and preview when true.",
+          "examples": [true]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 4096,
+          "description": "Canvas width in px.",
+          "examples": [1080]
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 4096,
+          "description": "Canvas height in px.",
+          "examples": [1350]
+        },
+        "export": {
+          "$ref": "#/$defs/exportSettings"
+        },
+        "mask": {
+          "$ref": "#/$defs/filePath",
+          "description": "Full-canvas PNG overlay with a transparent window where the photo shows.",
+          "examples": ["assets/2027/masks/portrait.png"]
+        },
+        "photo": {
+          "$ref": "#/$defs/photoBox",
+          "description": "Photo window; must match the mask's transparent area.",
+          "examples": [{ "x": 0, "y": 0, "width": 1080, "height": 1000 }]
+        },
+        "tagline": {
+          "$ref": "#/$defs/textBox",
+          "description": "Box for the chosen tagline."
+        },
+        "headline": {
+          "$ref": "#/$defs/textBox",
+          "description": "Box for the phase headline."
+        },
+        "logo": {
+          "$ref": "#/$defs/logoBox",
+          "description": "Logo placement."
+        },
+        "name": {
+          "$ref": "#/$defs/textBox",
+          "description": "Box for the ownName feature. The config check requires it when the feature is on."
+        },
+        "role": {
+          "$ref": "#/$defs/textBox",
+          "description": "Box for the roleCompany feature (required when the feature is on)."
+        },
+        "sessionTitle": {
+          "$ref": "#/$defs/textBox",
+          "description": "Box for the sessionTitle feature (required when the feature is on)."
+        }
+      }
+    },
+    "fullFormat": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/format" }],
+      "required": ["tagline", "headline", "logo"],
+      "description": "Format with tagline, headline and logo boxes."
+    },
+    "avatarFormat": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/format" }],
+      "required": ["logo"],
+      "description": "Avatar format: photo, ring mask and logo only."
+    },
+    "photoBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "width", "height"],
+      "description": "Rectangle the photo fills (cover-crop; the user pans and zooms inside it).",
+      "properties": {
+        "x": { "type": "integer", "minimum": 0, "description": "Left edge in px from the canvas left.", "examples": [0] },
+        "y": { "type": "integer", "minimum": 0, "description": "Top edge in px from the canvas top.", "examples": [0] },
+        "width": { "type": "integer", "minimum": 1, "description": "Window width in px.", "examples": [1080] },
+        "height": { "type": "integer", "minimum": 1, "description": "Window height in px.", "examples": [1000] }
+      }
+    },
+    "textBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "width", "height", "fontSize", "color"],
+      "description": "Text box; autofit shrinks the font from fontSize[0] down to fontSize[1] until the text fits.",
+      "properties": {
+        "x": { "type": "integer", "minimum": 0, "description": "Left edge in px from the canvas left.", "examples": [64] },
+        "y": { "type": "integer", "minimum": 0, "description": "Top edge in px from the canvas top.", "examples": [1020] },
+        "width": { "type": "integer", "minimum": 1, "description": "Box width in px.", "examples": [952] },
+        "height": { "type": "integer", "minimum": 1, "description": "Box height in px.", "examples": [130] },
+        "fontSize": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "integer", "minimum": 8, "maximum": 400, "description": "A font size in px." },
+          "description": "[max, min] font size in px.",
+          "examples": [[64, 40]]
+        },
+        "color": {
+          "type": "string",
+          "minLength": 2,
+          "description": "Color token name from brand.colors.",
+          "examples": ["ink"]
+        },
+        "family": {
+          "type": "string",
+          "description": "Font family from brand.fonts; omit to use the first font.",
+          "examples": ["Inter"]
+        },
+        "align": {
+          "type": "string",
+          "enum": ["left", "center", "right"],
+          "description": "Horizontal alignment inside the box.",
+          "examples": ["left"]
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 2,
+          "description": "Line-height multiplier.",
+          "examples": [1.15]
+        }
+      }
+    },
+    "logoBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "width", "height"],
+      "description": "Logo area; the logo is drawn contained (aspect ratio kept).",
+      "properties": {
+        "x": { "type": "integer", "minimum": 0, "description": "Left edge in px from the canvas left.", "examples": [820] },
+        "y": { "type": "integer", "minimum": 0, "description": "Top edge in px from the canvas top.", "examples": [1160] },
+        "width": { "type": "integer", "minimum": 1, "description": "Box width in px.", "examples": [196] },
+        "height": { "type": "integer", "minimum": 1, "description": "Box height in px.", "examples": [80] }
+      }
+    },
+    "exportSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mimeType"],
+      "description": "Export settings for this format.",
+      "properties": {
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/png"],
+          "description": "JPEG for photo-based images (smaller files); PNG only for graphics-only formats.",
+          "examples": ["image/jpeg"]
+        },
+        "quality": {
+          "type": "number",
+          "exclusiveMinimum": 0.5,
+          "maximum": 1,
+          "description": "JPEG quality; ignored for PNG.",
+          "examples": [0.9]
+        }
+      }
+    },
+    "font": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "file", "weight"],
+      "properties": {
+        "family": {
+          "type": "string",
+          "minLength": 2,
+          "description": "Family name; text boxes select it via their family field.",
+          "examples": ["Inter"]
+        },
+        "file": {
+          "$ref": "#/$defs/filePath",
+          "description": "WOFF2 file under assets/<year>/fonts/.",
+          "examples": ["assets/2027/fonts/Inter-Bold.woff2"]
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 900,
+          "description": "CSS font weight for this file (400 regular, 700 bold).",
+          "examples": [700]
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*$",
+          "description": "Stable variant id.",
+          "examples": ["default"]
+        },
+        "label": {
+          "type": "string",
+          "description": "Label shown in the variant picker.",
+          "examples": ["Default"]
+        },
+        "maskOverrides": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/filePath" },
+          "description": "Per-format mask file overrides, keyed by format name (portrait, square, …).",
+          "examples": [{ "portrait": "assets/2027/masks/portrait-invert.png" }]
+        },
+        "colorOverrides": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/hexColor" },
+          "description": "Color token overrides for this variant, keyed by token name.",
+          "examples": [{ "ink": "#FFFFFF" }]
+        }
+      }
+    },
+    "filePath": {
+      "type": "string",
+      "pattern": "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$",
+      "description": "Path relative to the repo root, inside assets/<year>/. Must exist — the config check verifies it.",
+      "examples": ["assets/2027/logo.svg"]
+    },
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "Hex color, 6 digits.",
+      "examples": ["#FF4D2E"]
+    }
+  }
+}

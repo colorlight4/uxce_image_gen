@@ -1,0 +1,111 @@
+# MAINTENANCE — the maintainer guide
+
+Everything you change lives in two places: **`config/<year>.json`** (the year config) and
+**`assets/<year>/`** (the asset folder). You never touch code. If a change seems to need code,
+open an issue instead.
+
+Edit in the GitHub web editor: open the file, click the pencil ✏️, edit, commit. Hover any field
+name — the schema shows a description and examples. Run nothing locally: the GitHub Action
+"Check config and deploy" validates on every push and blocks a broken deploy.
+
+## The config file at a glance
+
+```jsonc
+{
+  "event":      { "name": ..., "year": 2027, "hashtag": "#uxce27" },  // identity + captions
+  "phase":      { "mode": "auto", "auto": { "liveStart": ..., "postStart": ... } },
+  "phases":     { "pre": {...}, "live": {...}, "post": {...} },        // per-phase content
+  "features":   { "ownName": false, ... },                              // optional toggles
+  "caption":    { "template": "{tagline} {eventName} ..." },           // copy-caption block
+  "brand":      { "logo": ..., "colors": {...}, "fonts": [...], "variants": [...] },
+  "images":     [ { "id": "sketching", "file": "assets/2027/photos/sketching.jpg", ... } ],
+  "formats":    { "portrait": {...}, "square": {...}, "story": {...} } // sizes, boxes in px
+}
+```
+
+## Common changes
+
+### Add or change a tagline
+`phases.<pre|live|post>.taglines` — add a string to the array. Tip: keep 3–5 per phase; the
+tagline must read naturally before "UXcamp Europe 2027".
+
+### Change the headline
+`phases.<phase>.headline` — drawn in each format's `headline` box.
+
+### Swap a photo
+1. Add the new file under `assets/2027/photos/` (Upload file → commit).
+2. Point the `images[]` entry's `file` at it, update `label` + `alt` (alt text is required, ≥ 8
+   chars — it's the accessibility description).
+
+### Change colors
+`brand.colors` — edit the hex value of a token (e.g. `ink`). Boxes reference the token name, so
+text color changes everywhere at once. Add a new token only if you also point a box at it.
+
+### Replace the logo
+Overwrite `assets/2027/logo.svg` (keep the filename) or update `brand.logo` to the new path.
+
+### Swap a font
+1. Put the WOFF2 in `assets/2027/fonts/` — **check the license allows web embedding first**.
+2. Update `brand.fonts[0].file` (+ family/weight if it's a different typeface).
+Boxes without an explicit `family` use `brand.fonts[0]`.
+
+### Move/resize a text or logo box
+`formats.<format>.<box>` — x/y/width/height in px on that format's canvas. The validator rejects
+boxes that fall off the canvas, sit closer than 16px to an edge, reference an unknown color, or
+(story only) sit inside the top/bottom 250px safe zone.
+
+### Turn an optional feature on
+`features.<name>: true` — e.g. `ownName`. It appears everywhere at once. Turning it on requires
+the matching box in every enabled format (the validator tells you which format is missing one).
+
+### Adjust the copy-caption
+`caption.template` — placeholders: `{tagline}`, `{eventName}`, `{eventYear}`, `{eventDateLine}`,
+`{hashtags}`, `{url}`.
+
+### Point the site at a different year
+`config/active.json`: `{ "config": "config/2027.json" }` → `config/2028.json`.
+
+## Checklist: Set up a new year
+
+1. Copy `config/2027.json` → `config/<newYear>.json` (Add file → copy → paste, in the web editor).
+2. In the new file: `event.year` and `event.dateLine`, hashtags (`#uxce28`…), `phase.auto` dates,
+   headlines, taglines.
+3. Create `assets/<newYear>/` with: `logo.svg`, `fonts/*.woff2` (license!), `masks/*.png` (one
+   per format, exported from Figma at the exact canvas size), `photos/*.jpg`.
+4. Update every `assets/2027/...` path in the new config to `assets/<newYear>/...` (search &
+   replace "2027" in the file).
+5. `config/active.json` → point at the new file.
+6. Wait for the Action to go green, open the site, and walk through all three steps.
+7. Open `preview.html` and eyeball every format × phase.
+
+Gotcha: keep old `assets/<year>/` folders and old configs — they cost nothing and keep old years'
+links honest.
+
+## Checklist: Switch to recap mode
+
+The normal case is fully automatic: `phase.mode: "auto"` flips pre → live at `phase.auto.liveStart`
+(May 14, 5pm Berlin) and live → post at `postStart` (May 16, 5pm). Nothing to do.
+
+Manual switch (e.g. if you want recap early, or the dates were wrong):
+
+1. In `config/<year>.json`, set `"phase": { "mode": "post" }` (delete the `auto` block or leave it —
+   it's ignored in manual mode).
+2. Commit. The Action validates and deploys. Done — no code, no ceremony.
+3. Verify: open the site in a private window; it should show post taglines ("I've pitched at"…)
+   and the post default image. Add `?phase=live` to the URL to compare against the live phase.
+
+## Testing tools
+
+- `preview.html` — every enabled format × phase × organizer image. Public but unlisted.
+- `?phase=pre|live|post` on `index.html` — force a phase; a small "test phase" chip appears.
+- The validator errors name the exact field path — read them top to bottom; they're the whole
+  diagnosis.
+
+## If something breaks
+
+- **Action red** — read its log: the validator output lists every problem with field paths.
+- **Site loads with a red banner** — same list, in the browser. Fix the named fields, commit.
+- **An image is missing** — the UI names the file; check the path in the config matches the
+  uploaded file exactly (case-sensitive).
+- **Fonts look wrong after a swap** — check `brand.fonts[].weight` matches the actual font file,
+  and that there's no leftover `family` reference in a text box to an old family name.
