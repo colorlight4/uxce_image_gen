@@ -31,5 +31,5 @@ export function buildPreview(config, state) {
 
   state.subscribe(schedule);
   new ResizeObserver(schedule).observe(canvas);
-  return { el: root, refresh: schedule };
+  return { el: root, canvas, refresh: schedule };
 }

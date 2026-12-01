@@ -1,6 +1,7 @@
 // One render path for preview and (later) export: buildScene → loadAssets → renderScene.
 // renderScene draws in format pixels; the caller sets the ctx transform (preview: canvas.width / format.width, export: 1).
 import { fitText } from './text-layout.mjs';
+import { layout } from './crop.mjs';
 
 const imageCache = new Map(); // url → Promise<HTMLImageElement>; failures are evicted so a retry can succeed
 
@@ -43,17 +44,20 @@ export function buildScene(config, state, formatName = config.defaultFormat) {
     colors: config.brand.colors,
     fontFamily: font?.family,
     fontWeight: font?.weight ?? 700,
-    files: { photo: config.images.find((i) => i.id === state.imageId)?.file, mask: format.mask, logo: config.brand.logo },
+    crop: state.crop ?? { scale: 1, x: 0, y: 0 },
+    upload: state.upload ?? null, // user ImageBitmap (memory only); replaces the organizer photo
+    files: { photo: state.upload ? undefined : config.images.find((i) => i.id === state.imageId)?.file, mask: format.mask, logo: config.brand.logo },
     texts: { tagline: phase.taglines[state.taglineIndex] ?? '', headline: phase.headline },
   };
 }
 
 // Never rejects: missing files come back in `missing` (file + reason) so the UI can name them.
 export async function loadAssets(scene) {
-  const entries = Object.entries(scene.files);
+  const entries = Object.entries(scene.files).filter(([role]) => !(role === 'photo' && scene.upload));
   const results = await Promise.allSettled(entries.map(([, url]) => (url ? loadImage(url) : Promise.reject(new Error('no file configured')))));
   const assets = {};
   const missing = [];
+  if (scene.upload) assets.photo = scene.upload;
   results.forEach((r, i) => {
     if (r.status === 'fulfilled') assets[entries[i][0]] = r.value;
     else missing.push({ role: entries[i][0], file: entries[i][1], message: r.reason.message });
@@ -61,11 +65,9 @@ export async function loadAssets(scene) {
   return { assets, missing };
 }
 
-function drawCover(ctx, img, box) {
-  const k = Math.max(box.width / img.naturalWidth, box.height / img.naturalHeight);
-  const w = img.naturalWidth * k;
-  const h = img.naturalHeight * k;
-  ctx.drawImage(img, box.x + (box.width - w) / 2, box.y + (box.height - h) / 2, w, h);
+function drawCover(ctx, img, box, crop) {
+  const l = layout(img.naturalWidth ?? img.width, img.naturalHeight ?? img.height, box, crop);
+  ctx.drawImage(img, box.x + l.x, box.y + l.y, l.w, l.h);
 }
 
 function drawContain(ctx, img, box) {
@@ -105,7 +107,7 @@ export function renderScene(ctx, scene, assets) {
     ctx.beginPath();
     ctx.rect(format.photo.x, format.photo.y, format.photo.width, format.photo.height);
     ctx.clip();
-    drawCover(ctx, assets.photo, format.photo);
+    drawCover(ctx, assets.photo, format.photo, scene.crop);
     ctx.restore();
   }
   if (assets.mask) ctx.drawImage(assets.mask, 0, 0, format.width, format.height);

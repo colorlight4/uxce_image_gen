@@ -26,11 +26,12 @@ Status: todo | doing | review | done. Update this file every session (PLAYBOOK r
 | T-019 | M1 | Export portrait JPEG < 5MB + download | T-015 | S | Sonnet | toBlob + download wiring | done |
 | T-020 | M1 | Handoff: render core works for portrait | T-012..019 | S | Sonnet | Summarize session | done |
 | T-045 | M1 | Fix M1 review findings (handoff 005): (a) HIGH: invalid-config banner never visible — unhide #app + remove #loading in the src/main.mjs error branch, with a regression test; (b) MED: cross-check "defaultFormat missing" (schema does not require it; app crashes at load in buildPreview, no banner; scripts/validate-config.mjs); (c) MED: MAINTENANCE.md "Masks" section — mask size = format size, transparent window = formats.<f>.photo, paper fill is fallback only; (d) MED: check-assets.mjs mask PNG dimension vs format size check; (e) LOW: export.test.mjs 60s exit (revoke timer); (f) LOW: schema.json:5 "npm run check" description (no package.json exists); (g) LOW: ARCHITECTURE.md:74 mentions an overlap cross-check that does not exist — fix the sentence (real check is a T-026 question); (h) MED: validate-config.mjs catch — name CSP/EvalError explicitly (blocks T-036 decision (a)) | T-020 | M | Sonnet | Scoped review fixes + regression tests for the error paths | done |
-| T-021 | M2 | src/image-input.mjs — upload + createImageBitmap from-image + downscale 4000px | T-017 | M | Sonnet | EXIF/decode edge cases across browsers | todo |
-| T-022 | M2 | HEIC error path (detect decode failure → message) | T-021 | S | Haiku | Spec'd message, mechanical try/catch | todo |
-| T-023 | M2 | src/crop.mjs — pan/zoom math (pure) + tests | — | M | Sonnet | Geometry; needs correctness | todo |
-| T-024 | M2 | Pointer events wiring (pinch/drag) + slider + keyboard | T-023 | M | Sonnet | iOS pointer quirks | todo |
-| T-025 | M2 | Handoff: image input complete | T-021..024 | S | Sonnet | Summarize session | todo |
+| T-021 | M2 | src/image-input.mjs — upload + createImageBitmap from-image + downscale 4000px | T-017 | M | Sonnet | EXIF/decode edge cases across browsers | done |
+| T-022 | M2 | HEIC error path (detect decode failure → message) | T-021 | S | Haiku | Spec'd message, mechanical try/catch | done |
+| T-023 | M2 | src/crop.mjs — pan/zoom math (pure) + tests | — | M | Sonnet | Geometry; needs correctness | done |
+| T-024 | M2 | Pointer events wiring (pinch/drag) + slider + keyboard | T-023 | M | Sonnet | iOS pointer quirks | review |
+| T-025 | M2 | Handoff: image input complete | T-021..024 | S | Sonnet | Summarize session | done |
+| T-046 | M2 | Upload UI in src/ui/step-image.mjs: file input (accept=image/*) + drag-drop via loadUpload; upload becomes selected image + resets crop; decode errors in aria-live region; keyboard-usable, drag-over not color-only; privacy note (R5, R5b, R8); loadUpload HEIC rejection test | T-021, T-022, T-024 | M | Sonnet | UI + a11y + wiring upload into render | review |
 | T-026 | M3 | Square + story formats in config verified in render | T-015 | M | Sonnet | Layout per format | todo |
 | T-027 | M3 | Format switcher UI (radiogroup) + live re-render | T-017 | M | Sonnet | UI + state | todo |
 | T-028 | M3 | resolvePhase auto mode: boundary tests (mocked dates) + re-evaluate on state change so auto mode swaps without reload (SPEC R3; logic already exists from T-013, tests + wiring remain) | T-013 | S | Haiku | Pure function, clear spec, test-writer agent fits | todo |

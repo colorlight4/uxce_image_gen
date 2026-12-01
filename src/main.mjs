@@ -5,6 +5,7 @@ import { showConfigBanner } from './ui/banner.mjs';
 import { buildImageStep } from './ui/step-image.mjs';
 import { buildTaglineStep } from './ui/step-tagline.mjs';
 import { buildPreview } from './ui/preview.mjs';
+import { buildCropControl } from './ui/crop-control.mjs';
 import { buildDownloadStep } from './ui/step-download.mjs';
 import { loadFonts } from './fonts.mjs';
 import { announce } from './a11y.mjs';
@@ -21,7 +22,7 @@ if (!result.ok) {
   for (const [name, value] of Object.entries(config.brand.colors)) document.documentElement.style.setProperty(`--c-${name}`, value);
   const state = createState(initialState(config, new Date(), new URLSearchParams(location.search).get('phase')));
   const preview = buildPreview(config, state);
-  app.querySelector('#preview').append(preview.el);
+  app.querySelector('#preview').append(preview.el, buildCropControl(config, state, preview.canvas));
   const { phase, phaseIsTest } = state.get();
   if (phaseIsTest) app.querySelector('#phase-hint').append(h('p', { class: 'phase-hint' }, `phase: ${phase} (test)`));
   // Not awaited at load: a slow font must not block the UI. Render falls back to system font until it loads.
