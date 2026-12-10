@@ -1,0 +1,4 @@
+# Only takes effect at a domain root; on a GitHub Pages project path (/repo/) crawlers ignore it.
+# Do not Disallow preview.html: crawlers must be able to fetch it to see its noindex meta.
+User-agent: *
+Allow: /

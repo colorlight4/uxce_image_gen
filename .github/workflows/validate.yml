@@ -41,8 +41,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Build _site with only what the site loads
+        run: |
+          mkdir -p _site/scripts/vendor
+          cp index.html robots.txt favicon.svg _site/
+          [ -f preview.html ] && cp preview.html _site/ || true
+          cp -r css assets config _site/
+          cp -r src _site/src && find _site/src -name '*.test.mjs' -delete
+          cp scripts/validate-config.mjs _site/scripts/
+          cp scripts/vendor/config-validator.mjs _site/scripts/vendor/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - uses: actions/deploy-pages@v4
         id: deployment

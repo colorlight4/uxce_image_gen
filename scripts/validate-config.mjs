@@ -1,10 +1,5 @@
-// Browser-safe config validation: JSON Schema (vendored ajv) + semantic cross-checks.
+// Browser-safe config validation: JSON Schema (precompiled ajv, no eval, CSP-safe) + semantic cross-checks.
 // No node: imports, no process — shared by the CLI (check-config.mjs) and the app (src/config-loader.mjs).
-
-function loadAjv() {
-  // Vendored esbuild bundle of ajv 2020-12 + ajv-formats; runs in Node and the browser.
-  return import('./vendor/ajv2020.bundle.mjs');
-}
 
 // Semantic cross-checks the JSON Schema cannot express. Field paths in JSON Pointer style.
 export function crossChecks(c) {
@@ -60,24 +55,12 @@ export function crossChecks(c) {
   return errs;
 }
 
-export async function validateConfig(config, schema) {
-  const m = await loadAjv();
-  const Ajv2020 = m.Ajv2020 ?? m.default?.Ajv2020;
-  const addFormats = m.addFormats ?? m.default?.addFormats;
-  const ajv = new Ajv2020({ allErrors: true });
-  addFormats(ajv);
+// Precompiled by scripts/build-validator.mjs; check-config.mjs verifies it matches schema.json.
+// The schema argument is kept for caller compatibility but unused.
+export async function validateConfig(config) {
+  const { validate } = await import('./vendor/config-validator.mjs');
   const schemaErrs = [];
-  try {
-    const validate = ajv.compile(schema);
-    if (!validate(config)) {
-      for (const e of validate.errors || []) schemaErrs.push(`${e.instancePath || '/'} ${e.message}`);
-    }
-  } catch (e) {
-    const csp = e instanceof EvalError || /eval/i.test(e.message);
-    schemaErrs.push(csp
-      ? `validation could not run: ${e.message}. The Content-Security-Policy may be blocking validation (eval); this is not a config problem.`
-      : `schema itself is invalid: ${e.message}`);
-  }
+  if (!validate(config)) for (const e of validate.errors || []) schemaErrs.push(`${e.instancePath || '/'} ${e.message}`);
   const crossErrs = schemaErrs.length ? [] : crossChecks(config);
   return { ok: schemaErrs.length === 0 && crossErrs.length === 0, errors: [...schemaErrs, ...crossErrs] };
 }

@@ -22,7 +22,7 @@
   Alternative considered: a hand-rolled validator (~150 lines) — rejected because the schema
   already encodes the rules and the error messages ajv emits (field paths) are exactly what
   maintainers need. Vendoring (esbuild bundle of ajv+formats) avoids npm install in CI and keeps
-  the browser side zero-dependency; the bundle is committed at `scripts/vendor/ajv2020.bundle.mjs`.
+  the browser side zero-dependency; the bundle is committed at `scripts/vendor/config-validator.mjs (precompiled)`.
 
 ## Module structure
 
