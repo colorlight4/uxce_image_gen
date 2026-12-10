@@ -13,6 +13,8 @@ class El {
   removeAttribute(k) { delete this.attrs[k]; }
   append(...k) { this.kids.push(...k); }
   addEventListener(t, fn) { this.listeners[t] = fn; }
+  replaceChildren(...k) { this.kids = k; }
+  querySelectorAll() { return []; }
   click() { this.clicked = true; }
   getContext() { return noopCtx; }
   toBlob(cb, type) { cb({ type, size: 1000 }); }

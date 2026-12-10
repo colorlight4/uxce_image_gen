@@ -2,6 +2,7 @@
 import { h } from './dom.mjs';
 import { exportBlob } from '../export.mjs';
 import { announce } from '../a11y.mjs';
+import { buildLook, buildCaptionBlock } from './step-extras.mjs';
 
 export function buildDownloadStep(config, state, fontsReady) {
   let lastUrl;
@@ -28,5 +29,5 @@ export function buildDownloadStep(config, state, fontsReady) {
     announce(msg.textContent);
     btn.disabled = false;
   });
-  return h('div', { class: 'step' }, h('h2', { class: 'step-title' }, '3. Download'), btn, msg);
+  return h('div', { class: 'step' }, h('h2', { class: 'step-title' }, '3. Download'), buildLook(config, state), buildCaptionBlock(config, state), btn, msg);
 }

@@ -39,8 +39,8 @@ Status: todo | doing | review | done. Update this file every session (PLAYBOOK r
 | T-026 | M3 | Square + story formats in config verified in render | T-015 | M | Sonnet | Layout per format | done |
 | T-027 | M3 | Format switcher UI (radiogroup) + live re-render | T-017 | M | Sonnet | UI + state | done |
 | T-028 | M3 | resolvePhase auto mode: boundary tests (mocked dates) + re-evaluate on state change so auto mode swaps without reload (SPEC R3; logic already exists from T-013, tests + wiring remain) | T-013 | S | Haiku | Pure function, clear spec, test-writer agent fits | done |
-| T-029 | M3 | Optional features wiring (ownName, roleCompany, sessionTitle, customTagline, variants, caption) — each behind its toggle | T-015, T-027 | L | Sonnet | Six small features, UI decisions | in progress (text features done) |
-| T-030 | M3 | Handoff: formats + phases + features | T-026..029 | S | Sonnet | Summarize session | todo |
+| T-029 | M3 | Optional features wiring (ownName, roleCompany, sessionTitle, customTagline, variants, caption) — each behind its toggle | T-015, T-027 | L | Sonnet | Six small features, UI decisions | done |
+| T-030 | M3 | Handoff: formats + phases + features | T-026..029 | S | Sonnet | Summarize session | done |
 | T-031 | M4 | src/share.mjs — pre-generate blob, canShare, share, download fallback | T-019 | M | Sonnet | Share API edge cases | todo |
 | T-032 | M4 | src/in-app-browser.mjs — UA sniff → flags | — | S | Haiku | Mechanical UA list | todo |
 | T-033 | M4 | Fallback panel: "Open in browser" + copy link | T-031, T-032 | S | Sonnet | UX copy + wiring | todo |

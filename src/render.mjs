@@ -48,15 +48,18 @@ export function buildScene(config, state, formatName = state.format ?? config.de
   for (const [feature, key] of [['ownName', 'name'], ['roleCompany', 'role'], ['sessionTitle', 'sessionTitle']]) {
     if (features[feature] && t[key]?.trim()) extra[key] = t[key].trim();
   }
+  // Feature off → first variant always; unknown id falls back to it too.
+  const variants = config.brand.variants;
+  const variant = (features.variants && variants.find((v) => v.id === state.variant)) || variants[0];
   return {
     formatName,
     format,
-    colors: config.brand.colors,
+    colors: { ...config.brand.colors, ...variant.colorOverrides },
     fontFamily: font?.family,
     fontWeight: font?.weight ?? 700,
     crop: state.crops?.[formatName] ?? DEFAULT_CROP,
     upload: state.upload ?? null, // user ImageBitmap (memory only); replaces the organizer photo
-    files: { photo: state.upload ? undefined : config.images.find((i) => i.id === state.imageId)?.file, mask: format.mask, logo: config.brand.logo },
+    files: { photo: state.upload ? undefined : config.images.find((i) => i.id === state.imageId)?.file, mask: variant.maskOverrides?.[formatName] ?? format.mask, logo: config.brand.logo },
     texts: { tagline: custom || phase.taglines[Math.max(state.taglineIndex, 0)] || '', headline: phase.headline, ...extra },
   };
 }

@@ -43,3 +43,12 @@ h1 { font-size: 1.5rem; line-height: 1.2; }
 .choice-format { width: auto; }
 .choice-format:has(input:checked) { border-width: 3px; font-weight: 700; }
 .choice-format:has(input:checked) span::before { content: "✓ "; } /* selection not by colour alone */
+
+/* M3 text inputs + step-3 extras */
+.field { display: flex; flex-direction: column; gap: .25rem; width: 100%; font-weight: 700; }
+.field input, .field textarea, .caption-block textarea { min-height: 44px; width: 100%; padding: .5rem .75rem; font: inherit; color: var(--fg); background: var(--bg); border: 3px solid var(--line); border-radius: 6px; }
+.step > input[type="text"] { min-height: 44px; width: 100%; padding: .5rem .75rem; font: inherit; color: var(--fg); background: var(--bg); border: 3px solid var(--line); border-radius: 6px; }
+.field input:focus-visible, .field textarea:focus-visible, .caption-block textarea:focus-visible, .step > input[type="text"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.caption-block { display: flex; flex-direction: column; gap: .5rem; margin: 1.5rem 0; }
+.caption-block .btn { align-self: flex-start; }
+.step[hidden], .caption-block[hidden] { display: none; }

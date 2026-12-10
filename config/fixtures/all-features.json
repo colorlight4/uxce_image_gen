@@ -56,8 +56,8 @@
     "roleCompany": true,
     "sessionTitle": true,
     "customTagline": true,
-    "variants": false,
-    "caption": false
+    "variants": true,
+    "caption": true
   },
   "caption": {
     "template": "{tagline} {eventName} {eventYear} — {hashtags} · {url}"
@@ -80,6 +80,12 @@
       {
         "id": "default",
         "label": "Default"
+      },
+      {
+        "id": "dark",
+        "label": "Dark",
+        "colorOverrides": { "paper": "#141414", "ink": "#FAF7F2" },
+        "maskOverrides": { "portrait": "assets/2027/masks/story.png" }
       }
     ]
   },
