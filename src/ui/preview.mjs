@@ -3,9 +3,7 @@ import { h } from './dom.mjs';
 import { buildScene, loadAssets, renderScene } from '../render.mjs';
 
 export function buildPreview(config, state) {
-  const { width, height } = config.formats[config.defaultFormat];
   const canvas = h('canvas', { class: 'preview-canvas', role: 'img' });
-  canvas.style.aspectRatio = `${width} / ${height}`;
   const errors = h('div', { class: 'asset-errors' });
   const root = h('section', { class: 'preview', 'aria-label': 'Preview' }, canvas, errors);
 
@@ -15,8 +13,11 @@ export function buildPreview(config, state) {
     raf = 0;
     const mine = ++token;
     const scene = buildScene(config, state.get());
+    canvas.style.aspectRatio = `${scene.format.width} / ${scene.format.height}`; // before first paint
     const { assets, missing } = await loadAssets(scene);
     if (mine !== token) return; // a newer state superseded this render
+    if (scene.upload && scene.upload !== state.get().upload) return; // bitmap was closed by a replacement; the next draw is scheduled
+    canvas.style.aspectRatio = `${scene.format.width} / ${scene.format.height}`;
     const cssWidth = canvas.clientWidth || 360;
     canvas.width = Math.round(cssWidth * (window.devicePixelRatio || 1));
     canvas.height = Math.round(canvas.width * scene.format.height / scene.format.width);

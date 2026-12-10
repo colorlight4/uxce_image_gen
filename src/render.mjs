@@ -34,7 +34,9 @@ export function loadImage(url) {
 }
 
 // Pure: everything renderScene needs except the decoded images.
-export function buildScene(config, state, formatName = config.defaultFormat) {
+export const DEFAULT_CROP = { scale: 1, x: 0, y: 0 }; // cover fit, centred: always gap-free, so no clamp needed until the user edits
+
+export function buildScene(config, state, formatName = state.format ?? config.defaultFormat) {
   const format = config.formats[formatName];
   const phase = config.phases[state.phase];
   const font = config.brand.fonts[0];
@@ -44,7 +46,7 @@ export function buildScene(config, state, formatName = config.defaultFormat) {
     colors: config.brand.colors,
     fontFamily: font?.family,
     fontWeight: font?.weight ?? 700,
-    crop: state.crop ?? { scale: 1, x: 0, y: 0 },
+    crop: state.crops?.[formatName] ?? DEFAULT_CROP,
     upload: state.upload ?? null, // user ImageBitmap (memory only); replaces the organizer photo
     files: { photo: state.upload ? undefined : config.images.find((i) => i.id === state.imageId)?.file, mask: format.mask, logo: config.brand.logo },
     texts: { tagline: phase.taglines[state.taglineIndex] ?? '', headline: phase.headline },

@@ -5,7 +5,7 @@ export const MAX_BYTES = 5 * 1024 * 1024;
 
 // Resolves { blob, mimeType } or throws an Error with a user-readable message.
 // stateValues = state.get() (plain values), NOT the store.
-export async function exportBlob(config, stateValues, formatName = config.defaultFormat) {
+export async function exportBlob(config, stateValues, formatName = stateValues.format ?? config.defaultFormat) {
   const scene = buildScene(config, stateValues, formatName);
   const { assets, missing } = await loadAssets(scene);
   if (missing.length) throw new Error(`Cannot export, missing ${missing.map((m) => `${m.role} (${m.file ?? 'none configured'})`).join(', ')}.`);

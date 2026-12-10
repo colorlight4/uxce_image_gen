@@ -37,5 +37,5 @@ export function createState(initial) {
 
 export function initialState(config, now, urlParam) {
   const { phase, isTest } = resolvePhase(config, now, urlParam);
-  return { phase, phaseIsTest: isTest, imageId: config.phases[phase].defaultImage, taglineIndex: 0, upload: null, crop: { scale: 1, x: 0, y: 0 } };
+  return { phase, phaseIsTest: isTest, imageId: config.phases[phase].defaultImage, taglineIndex: 0, upload: null, format: config.defaultFormat, crops: {} };
 }

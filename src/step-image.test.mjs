@@ -29,7 +29,9 @@ assert.equal(drop.attrs.for, 'upload-input');
 assert.equal(error.attrs['aria-live'], undefined, 'error must not be a live region (would be read twice)');
 
 const pick = async () => { input.files = [{ name: 'p.jpg', type: 'image/jpeg' }]; input.listeners.change(); await new Promise((r) => setTimeout(r, 0)); };
+state.set({ crops: { portrait: { scale: 2, x: 5, y: 5 } } });
 await pick();
+assert.deepEqual(state.get().crops, {}, 'upload resets every format crop');
 assert.equal(live.textContent, 'Photo uploaded.');
 assert.equal(state.get().upload, bmp);
 fail = true;

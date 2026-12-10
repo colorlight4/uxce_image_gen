@@ -3,7 +3,6 @@ import { h } from './dom.mjs';
 import { announce } from '../a11y.mjs';
 import { loadUpload, decodeErrorMessage } from '../image-input.mjs';
 
-const RESET = { scale: 1, x: 0, y: 0 };
 
 export function buildImageStep(config, state) {
   const radios = config.images.map((img) =>
@@ -12,7 +11,7 @@ export function buildImageStep(config, state) {
       h('img', { src: img.file, alt: img.alt, width: 160, height: 120 }),
       h('span', {}, img.label)));
   const picker = h('div', { class: 'choices', role: 'radiogroup', 'aria-label': 'Organizer photos' }, ...radios);
-  picker.addEventListener('change', (e) => state.set({ imageId: e.target.value, upload: null, crop: RESET }));
+  picker.addEventListener('change', (e) => state.set({ imageId: e.target.value, upload: null, crops: {} }));
 
   const error = h('p', { class: 'upload-error' }); // no aria-live: announce() reads it, a live region would read it twice
   const input = h('input', { type: 'file', accept: 'image/*', id: 'upload-input', class: 'sr-only' });
@@ -26,7 +25,7 @@ export function buildImageStep(config, state) {
     try {
       const upload = await loadUpload(file);
       error.textContent = '';
-      state.set({ upload, crop: RESET });
+      state.set({ upload, crops: {} });
       announce('Photo uploaded.');
     } catch (err) {
       error.textContent = err.message || decodeErrorMessage(file); // previous image stays
