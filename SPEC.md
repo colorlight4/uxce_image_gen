@@ -33,7 +33,7 @@ Acceptance criteria:
 | avatar | 1080×1080 | off | circle ring via mask |
 
 - Export: JPEG q0.9 for photo formats, PNG for avatar, target < 5MB.
-- Instagram grid crops to 3:4 — key content vertically centered; the preview shows the grid crop.
+- Instagram's profile grid shows a 3:4 crop, which trims the sides of a 4:5 post — keep key content horizontally centered; the portrait preview shows the grid crop as dashed lines (preview only, never exported).
 - Acceptance: exporting each enabled format produces a file that opens in iOS Photos + Chrome.
 
 ### R3 — Phases

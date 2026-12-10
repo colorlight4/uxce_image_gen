@@ -16,6 +16,8 @@ class El {
   replaceChildren(...k) { this.kids = k; }
   querySelectorAll() { return []; }
   click() { this.clicked = true; }
+  focus() {}
+  select() { this.selected = true; }
   getContext() { return noopCtx; }
   toBlob(cb, type) { cb({ type, size: 1000 }); }
 }
@@ -25,7 +27,7 @@ globalThis.fetch = async () => ({ ok: true, text: async () => '<svg viewBox="0 0
 URL.createObjectURL = () => 'blob:stub';
 URL.revokeObjectURL = () => {};
 
-const { buildDownloadStep } = await import('./ui/step-download.mjs');
+const { buildDownloadStep, buildInAppNotice } = await import('./ui/step-download.mjs');
 const state = createState(initialState(config, new Date('2020-01-01'), 'live'));
 let exports = 0;
 const spy = async (...a) => { exports++; return (await import('./export.mjs')).exportBlob(...a); };
@@ -59,4 +61,49 @@ buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: sp
 const [only, sec2] = els.filter((e) => e.tag === 'button');
 await wait(50);
 assert.ok(only.textContent === 'Download image' && sec2.hidden);
+
+// T-033: in-app UA → panel only, no preparer, no export, no share/download buttons.
+const IG = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 300.0';
+const panelOf = async (clipboard) => {
+  els.length = 0;
+  exports = 0;
+  buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: { clipboard }, ua: IG, href: 'https://x.test/?a=1', delay: 5 });
+  await wait(30);
+  const btns = els.filter((e) => e.tag === 'button');
+  return { btns, status: els.find((e) => e.tag === 'p' && e.attrs.role === 'status'), input: els.find((e) => e.tag === 'input') };
+};
+let p = await panelOf({ writeText: async () => {} });
+assert.deepEqual(p.btns.map((b) => b.kids[0]), ['Copy link'], 'only Copy link in the fallback panel');
+assert.equal(exports, 0, 'no export in an in-app browser');
+assert.ok(els.some((e) => e.kids.includes('Open in your browser')));
+await p.btns[0].listeners.click();
+assert.equal(p.status.textContent, 'Link copied');
+p = await panelOf(undefined); // clipboard missing
+await p.btns[0].listeners.click();
+assert.equal(p.input.hidden, false);
+assert.ok(p.input.selected && p.input.value === 'https://x.test/?a=1', 'URL shown read-only and selected');
+p = await panelOf({ writeText: async () => { throw new Error('denied'); } });
+await p.btns[0].listeners.click();
+assert.equal(p.input.hidden, false);
+assert.ok(p.status.textContent.length > 0, 'never fail silently');
+assert.ok(buildInAppNotice({ ua: IG }) && !buildInAppNotice({ ua: 'Mozilla/5.0 Safari' }));
+
+// Export error: alert card shows, primary becomes "Try again" and re-runs the export; a state change leaves no empty card.
+els.length = 0;
+let fail = true;
+let runs = 0;
+const flaky = async (...a) => { runs++; if (fail) throw new Error('boom'); return spy(...a); };
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: flaky, nav, ua: 'Safari', delay: 5 });
+const [pb] = els.filter((e) => e.tag === 'button');
+const card = els.find((e) => e.attrs.role === 'alert');
+await wait(50);
+assert.ok(!card.hidden && card.textContent === 'boom');
+assert.ok(pb.textContent === 'Try again' && !pb.disabled);
+fail = false;
+const before2 = runs;
+pb.listeners.click();
+await wait(50);
+assert.ok(runs > before2, 'Try again must re-run the export');
+assert.ok(card.hidden && card.textContent === '', 'no empty error card left');
+assert.equal(pb.textContent, 'Share image');
 console.log('export tests passed');

@@ -24,15 +24,17 @@ export async function shareOrDownload(nav, file, download) {
 
 // Keeps one pre-generated export. schedule() (call on every state change / fonts ready) invalidates
 // it at once and rebuilds `delay` ms after the last call. A token drops results of older runs, so a
-// stale blob can never become current. Blob URLs are revoked when replaced.
+// stale blob can never become current. Replaced blob URLs are revoked after revokeDelay ms (not at
+// once: a download that just started must not be cut off). `later` is injectable for tests.
 // make() → { blob, mimeType }. onChange() fires whenever get()/error change.
-export function createPreparer({ make, onChange = () => {}, delay = 400, urls = URL }) {
+const defaultLater = (fn, ms) => { setTimeout(fn, ms).unref?.(); }; // unref: don't hold Node open
+export function createPreparer({ make, onChange = () => {}, delay = 400, urls = URL, revokeDelay = 30_000, later = defaultLater }) {
   let token = 0;
   let timer;
   let current = null;
   let error = null;
   const drop = () => {
-    if (current) urls.revokeObjectURL(current.url);
+    if (current) { const u = current.url; later(() => urls.revokeObjectURL(u), revokeDelay); }
     current = null;
     error = null;
   };

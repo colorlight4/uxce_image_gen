@@ -28,7 +28,9 @@ assert.equal(downloads, 1);
 const revoked = [];
 const urls = { createObjectURL: (b) => `blob:${b.id}`, revokeObjectURL: (u) => revoked.push(u) };
 const resolvers = [];
-const prep = createPreparer({ make: () => new Promise((res) => resolvers.push(res)), delay: 0, urls });
+const timers = [];
+const later = (fn, ms) => timers.push({ fn, ms });
+const prep = createPreparer({ make: () => new Promise((res) => resolvers.push(res)), delay: 0, urls, later });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 prep.schedule();
 await wait(5); // run #1 in flight
@@ -43,5 +45,9 @@ assert.equal(prep.get().url, 'blob:new', 'stale blob must not replace the curren
 assert.ok(!revoked.includes('blob:old') && revoked.length === 0);
 prep.schedule(); // invalidates immediately and frees the previous URL
 assert.equal(prep.get(), null);
+assert.deepEqual(revoked, [], 'revoke must wait for the delay');
+assert.equal(timers.length, 1);
+assert.equal(timers[0].ms, 30_000);
+timers[0].fn();
 assert.deepEqual(revoked, ['blob:new']);
 console.log('share tests passed');

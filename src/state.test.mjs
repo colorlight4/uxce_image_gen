@@ -1,7 +1,7 @@
 // Run: node src/state.test.mjs — phase override swaps headline, default image, taglines (T-018).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { initialState, createState, resolvePhase, phasePatch, resolveFeatures } from './state.mjs';
+import { initialState, createState, resolvePhase, phasePatch, resolveFeatures, applyPhaseTick } from './state.mjs';
 import { buildScene } from './render.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../config/2027.json', import.meta.url)));
@@ -99,4 +99,17 @@ assert.deepEqual(resolveFeatures(fcfg(G, { ownName: false }), 'pre'), G);
 const bogus = resolveFeatures(fcfg(G, { notAFeature: true }), 'live');
 for (const k of Object.keys(G)) assert.equal(bogus[k], G[k], k);
 assert.equal(resolveFeatures(fcfg(G, {}), 'live').notAFeature, undefined); // unknown name never resolves on
+// applyPhaseTick: announces once on a change, never when unchanged.
+{
+  const said = [];
+  const st = createState(pst({}));
+  assert.equal(applyPhaseTick(config, st, at(L, -1), (m) => said.push(m)), false);
+  assert.equal(said.length, 0);
+  assert.equal(applyPhaseTick(config, st, at(L, 0), (m) => said.push(m)), true);
+  assert.equal(st.get().phase, 'live');
+  assert.equal(said.length, 1);
+  assert.match(said[0], /live/);
+  assert.equal(applyPhaseTick(config, st, at(L, 1), (m) => said.push(m)), false);
+  assert.equal(said.length, 1);
+}
 console.log('state tests passed');

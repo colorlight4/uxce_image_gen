@@ -1,11 +1,15 @@
 // Preview canvas: renders via renderScene, rAF-batched, sized to CSS width × devicePixelRatio.
 import { h } from './dom.mjs';
+import { gridCropRect } from '../grid-crop.mjs';
 import { buildScene, loadAssets, renderScene } from '../render.mjs';
 
 export function buildPreview(config, state) {
   const canvas = h('canvas', { class: 'preview-canvas', role: 'img' });
   const errors = h('div', { class: 'asset-errors' });
-  const root = h('section', { class: 'preview', 'aria-label': 'Preview' }, canvas, errors);
+  const caption = h('p', { class: 'preview-caption' }, 'Dashed lines: what your profile grid shows.');
+  caption.hidden = true;
+  const root = h('section', { class: 'preview', 'aria-label': 'Preview' }, canvas, caption, errors);
+  let shownKey = '';
 
   let raf = 0;
   let token = 0;
@@ -24,7 +28,12 @@ export function buildPreview(config, state) {
     const ctx = canvas.getContext('2d');
     ctx.setTransform(canvas.width / scene.format.width, 0, 0, canvas.width / scene.format.width, 0, 0);
     renderScene(ctx, scene, assets);
+    caption.hidden = scene.formatName !== 'portrait';
+    if (!caption.hidden) drawGridCrop(ctx, scene.format);
     canvas.setAttribute('aria-label', `Preview: ${scene.texts.tagline} ${scene.texts.headline}`);
+    const key = missing.map((m) => `${m.role}:${m.file}`).join('|');
+    if (key === shownKey) return; // same list: don't rebuild, or screen readers re-announce the alerts
+    shownKey = key;
     errors.replaceChildren(...missing.map((m) =>
       h('p', { class: 'error-card', role: 'alert' }, `Missing ${m.role} file: `, h('code', {}, m.file ?? '(none configured)'), ` — ${m.message}`)));
   }
@@ -33,4 +42,20 @@ export function buildPreview(config, state) {
   state.subscribe(schedule);
   new ResizeObserver(schedule).observe(canvas);
   return { el: root, canvas, refresh: schedule };
+}
+
+// Preview-only (never exported): Instagram's 3:4 profile-grid crop as two dashed lines, white over dark so they show on any photo.
+function drawGridCrop(ctx, { width, height }) {
+  const { x, w } = gridCropRect(width, height);
+  ctx.save();
+  ctx.lineWidth = 2;
+  for (const [color, offset] of [['rgba(0,0,0,.6)', 0], ['rgba(255,255,255,.9)', 8]]) {
+    ctx.strokeStyle = color;
+    ctx.setLineDash([8, 8]);
+    ctx.lineDashOffset = offset;
+    ctx.beginPath();
+    for (const lx of [x, x + w]) { ctx.moveTo(lx, 0); ctx.lineTo(lx, height); }
+    ctx.stroke();
+  }
+  ctx.restore();
 }

@@ -67,9 +67,9 @@ check-assets.mjs + vendored ajv bundle, placeholder assets.
 **Done when:**
 - [ ] Share sheet works on iOS Safari (real device)
 - [ ] canShare false → download works on desktop (all 4 browsers)
-- [ ] Instagram/LinkedIn in-app browsers show the fallback panel with "Open in browser" + copy link
-- [ ] Blob is generated before the share tap (no activation-burning work on tap)
-- [ ] Handoff file + TASKS.md updated
+- [x] Instagram/LinkedIn in-app browsers show the fallback panel (unit-tested; device check open) with "Open in browser" + copy link
+- [x] Blob is generated before the share tap (no activation-burning work on tap)
+- [x] Handoff file + TASKS.md updated
 
 ## M5 — preview.html + CI + deploy
 

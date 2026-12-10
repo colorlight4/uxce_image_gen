@@ -1,13 +1,13 @@
 // Bootstrap: load + validate config, build state and UI. Invalid config → banner, nothing else starts.
 import { loadConfig } from './config-loader.mjs';
-import { createState, initialState, phasePatch } from './state.mjs';
+import { createState, initialState, applyPhaseTick } from './state.mjs';
 import { showConfigBanner } from './ui/banner.mjs';
 import { buildImageStep } from './ui/step-image.mjs';
 import { buildTaglineStep } from './ui/step-tagline.mjs';
 import { buildPreview } from './ui/preview.mjs';
 import { buildFormatPicker } from './ui/format-picker.mjs';
 import { buildCropControl } from './ui/crop-control.mjs';
-import { buildDownloadStep } from './ui/step-download.mjs';
+import { buildDownloadStep, buildInAppNotice } from './ui/step-download.mjs';
 import { loadFonts } from './fonts.mjs';
 import { announce } from './a11y.mjs';
 import { h } from './ui/dom.mjs';
@@ -27,14 +27,14 @@ if (!result.ok) {
   const { phase, phaseIsTest } = state.get();
   // Auto mode: move to the next phase on an open page (SPEC R3). Skipped for ?phase= tests.
   if (config.phase.mode === 'auto' && !phaseIsTest) {
-    const tick = () => { const p = phasePatch(config, state.get(), new Date()); if (p) state.set(p); };
+    const tick = () => applyPhaseTick(config, state, new Date(), announce);
     setInterval(tick, 60_000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   }
   if (phaseIsTest) app.querySelector('#phase-hint').append(h('p', { class: 'phase-hint' }, `phase: ${phase} (test)`));
   // Not awaited at load: a slow font must not block the UI. Render falls back to system font until it loads.
   const fontsReady = loadFonts(config);
-  app.querySelector('#steps').append(buildImageStep(config, state), buildTaglineStep(config, state), buildDownloadStep(config, state, fontsReady));
+  app.querySelector('#steps').append(...[buildInAppNotice()].filter(Boolean), buildImageStep(config, state), buildTaglineStep(config, state), buildDownloadStep(config, state, fontsReady));
   app.hidden = false;
   document.getElementById('loading').remove();
   preview.refresh();
