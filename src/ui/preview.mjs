@@ -29,7 +29,7 @@ export function buildPreview(config, state) {
     ctx.setTransform(canvas.width / scene.format.width, 0, 0, canvas.width / scene.format.width, 0, 0);
     renderScene(ctx, scene, assets);
     caption.hidden = scene.formatName !== 'portrait';
-    if (!caption.hidden) drawGridCrop(ctx, scene.format);
+    if (!caption.hidden) drawGridCrop(ctx, scene.format, canvas);
     canvas.setAttribute('aria-label', `Preview: ${scene.texts.tagline} ${scene.texts.headline}`);
     const key = missing.map((m) => `${m.role}:${m.file}`).join('|');
     if (key === shownKey) return; // same list: don't rebuild, or screen readers re-announce the alerts
@@ -45,13 +45,16 @@ export function buildPreview(config, state) {
 }
 
 // Preview-only (never exported): Instagram's 3:4 profile-grid crop as two dashed lines, white over dark so they show on any photo.
-function drawGridCrop(ctx, { width, height }) {
+function drawGridCrop(ctx, { width, height }, canvas) {
   const { x, w } = gridCropRect(width, height);
+  // format px per CSS px, so the line is 2 CSS px and dashes 6 CSS px at any preview size (1 if hidden/tests)
+  const cssW = canvas.getBoundingClientRect?.().width;
+  const s = cssW ? canvas.width / cssW : 1;
   ctx.save();
-  ctx.lineWidth = 2;
-  for (const [color, offset] of [['rgba(0,0,0,.6)', 0], ['rgba(255,255,255,.9)', 8]]) {
+  ctx.lineWidth = 2 * s;
+  for (const [color, offset] of [['rgba(0,0,0,.6)', 0], ['rgba(255,255,255,.9)', 6 * s]]) {
     ctx.strokeStyle = color;
-    ctx.setLineDash([8, 8]);
+    ctx.setLineDash([6 * s, 6 * s]);
     ctx.lineDashOffset = offset;
     ctx.beginPath();
     for (const lx of [x, x + w]) { ctx.moveTo(lx, 0); ctx.lineTo(lx, height); }

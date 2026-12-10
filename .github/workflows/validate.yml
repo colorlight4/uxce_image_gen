@@ -23,6 +23,9 @@ jobs:
         run: node scripts/check-config.mjs
       - name: Check referenced asset files exist
         run: node scripts/check-assets.mjs
+      - name: Run unit tests
+        run: |
+          for f in src/*.test.mjs; do node "$f" || exit 1; done
 
   deploy:
     # GitHub Pages deploy. Needs only if: main branch pushes — but keep the config gate.

@@ -106,4 +106,24 @@ await wait(50);
 assert.ok(runs > before2, 'Try again must re-run the export');
 assert.ok(card.hidden && card.textContent === '', 'no empty error card left');
 assert.equal(pb.textContent, 'Share image');
+// T-055: state change during a pending share, then a non-Abort rejection → no throw, message, no stale download.
+els.length = 0;
+let rejectShare;
+const slowNav = { canShare: () => true, share: () => new Promise((_, rej) => { rejectShare = rej; }) };
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: slowNav, ua: 'Safari', delay: 5 });
+const [rp, rs] = els.filter((e) => e.tag === 'button');
+const rmsg = els.find((e) => e.tag === 'p' && e.attrs.role === 'status');
+await wait(50);
+const pending = rp.listeners.click();
+assert.ok(rp.disabled && rs.disabled, 'buttons disabled while share is pending');
+state.set({ taglineIndex: 0 }); // prep drops its result
+await wait(50); // rebuild finishes mid-share; buttons must stay disabled
+assert.ok(rp.disabled && rs.disabled, 'onChange must not re-enable during a pending share');
+state.set({ taglineIndex: 1 }); // result is null again at rejection time
+rejectShare(new Error('NotAllowedError'));
+await pending; // must not throw
+assert.equal(rmsg.textContent, 'Preparing image… try again in a moment.');
+assert.ok(!els.some((e) => e.tag === 'a' && e.clicked), 'no anchor click with the old URL');
+await wait(50);
+assert.ok(!rp.disabled && !rs.disabled, 'buttons enabled after the share settled');
 console.log('export tests passed');

@@ -58,6 +58,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   errCard.hidden = true;
   const setMsg = (text) => { msg.textContent = text; };
   const setErr = (text) => { errCard.textContent = text; errCard.hidden = !text; };
+  let busy = false; // a share is pending: onChange must not re-enable the buttons
   let retry = false; // primary acts as "Try again" after an export error
 
   const prep = createPreparer({
@@ -80,20 +81,23 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
         setErr(err.message);
         retry = true;
         primary.textContent = 'Try again';
-        primary.disabled = false;
+        primary.disabled = busy;
       } else if (r) {
         r.file = new File([r.blob], `uxcamp-europe-sharepic.${r.mimeType === 'image/png' ? 'png' : 'jpg'}`, { type: r.mimeType });
         const share = shareMode(nav, r.file) === 'share';
         primary.textContent = share ? 'Share image' : 'Download image';
         secondary.hidden = !share;
-        primary.disabled = false;
+        primary.disabled = busy;
       }
     },
   });
 
+  // Re-reads prep.get(): a state change during a pending share drops the result. Returns false if there is none.
   const download = () => {
     const r = prep.get();
+    if (!r) { setMsg('Preparing image… try again in a moment.'); return false; }
     h('a', { href: r.url, download: r.file.name }).click();
+    return true;
   };
   primary.addEventListener('click', async () => {
     if (retry) return prep.schedule();
@@ -104,13 +108,23 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
       setMsg(`Done (${Math.round(r.blob.size / 1024)} KB). Check your downloads.`);
       return;
     }
-    const res = await shareOrDownload(nav, r.file, download);
-    if (res.message) setMsg(res.message);
+    busy = true;
+    primary.disabled = secondary.disabled = true;
+    let downloaded = true;
+    try {
+      const res = await shareOrDownload(nav, r.file, () => { downloaded = download(); });
+      if (res.message && downloaded) setMsg(res.message); // else keep the "Preparing…" message
+    } finally {
+      busy = false;
+      primary.disabled = !prep.get() && !retry;
+      secondary.disabled = false;
+    }
   });
   secondary.addEventListener('click', () => {
-    if (!prep.get()) return;
+    const r = prep.get();
+    if (!r) return;
     download();
-    setMsg(`Done (${Math.round(prep.get().blob.size / 1024)} KB). Check your downloads.`);
+    setMsg(`Done (${Math.round(r.blob.size / 1024)} KB). Check your downloads.`);
   });
 
   state.subscribe(prep.schedule);
