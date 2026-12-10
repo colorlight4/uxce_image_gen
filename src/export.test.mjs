@@ -27,11 +27,36 @@ URL.revokeObjectURL = () => {};
 
 const { buildDownloadStep } = await import('./ui/step-download.mjs');
 const state = createState(initialState(config, new Date('2020-01-01'), 'live'));
-buildDownloadStep(config, state, Promise.resolve({ ok: true }));
-const btn = els.find((e) => e.tag === 'button');
+let exports = 0;
+const spy = async (...a) => { exports++; return (await import('./export.mjs')).exportBlob(...a); };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const nav = { share: async () => {}, canShare: () => true };
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav, delay: 5 });
+const [btn, secondary] = els.filter((e) => e.tag === 'button');
 const msg = els.find((e) => e.tag === 'p');
+assert.ok(btn.disabled && btn.textContent === 'Preparing image…', 'button must be disabled while preparing');
+await wait(50);
+assert.ok(!btn.disabled && btn.textContent === 'Share image' && !secondary.hidden, 'share mode when canShare is true');
+const before = exports;
+assert.ok(before >= 1);
 await btn.listeners.click();
-assert.ok(!/error-card/.test(msg.className), `export failed: ${msg.textContent}`);
+assert.equal(exports, before, 'tap path must not call exportBlob');
+assert.equal(msg.textContent, '', 'cancelled/successful share shows no message');
+// state change → stale at once, ready again after the debounce
+state.set({ taglineIndex: 1 });
+assert.ok(btn.disabled && btn.textContent === 'Preparing image…', 'stale blob must disable the button');
+await wait(50);
+assert.ok(!btn.disabled);
+secondary.listeners.click();
 assert.ok(els.find((e) => e.tag === 'a')?.clicked, 'download anchor was not clicked');
 assert.match(msg.textContent, /^Done/);
+// no announce() channel: only the status paragraph carries the result
+assert.ok(!/error-card/.test(msg.className), `export failed: ${msg.textContent}`);
+
+// canShare false → single "Download image" button
+els.length = 0;
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: {}, delay: 5 });
+const [only, sec2] = els.filter((e) => e.tag === 'button');
+await wait(50);
+assert.ok(only.textContent === 'Download image' && sec2.hidden);
 console.log('export tests passed');

@@ -1,33 +1,74 @@
-// Step 3 (M1): download button. Share sheet replaces/extends this in M4.
+// Step 3: share (where the browser can share files) or download, from a pre-generated blob.
+// The tap handlers never render: that would burn the user activation iOS needs for share().
 import { h } from './dom.mjs';
-import { exportBlob } from '../export.mjs';
-import { announce } from '../a11y.mjs';
+import { exportBlob as realExport } from '../export.mjs';
+import { createPreparer, shareMode, shareOrDownload } from '../share.mjs';
 import { buildLook, buildCaptionBlock } from './step-extras.mjs';
 
-export function buildDownloadStep(config, state, fontsReady) {
-  let lastUrl;
-  const btn = h('button', { type: 'button', class: 'btn' }, 'Download image');
+// deps are injectable for tests: { exportBlob, nav, delay }
+export function buildDownloadStep(config, state, fontsReady, deps = {}) {
+  const { exportBlob = realExport, nav = globalThis.navigator, delay } = deps;
+  const primary = h('button', { type: 'button', class: 'btn' }, 'Preparing image…');
+  primary.disabled = true;
+  const secondary = h('button', { type: 'button', class: 'btn btn-secondary' }, 'Download instead');
+  secondary.hidden = true;
+  // One announcement channel only (T-052c): this role=status/alert paragraph, not announce().
   const msg = h('p', { class: 'export-msg', role: 'status' });
-  btn.addEventListener('click', async () => {
-    btn.disabled = true;
-    msg.className = 'export-msg';
-    msg.setAttribute('role', 'status');
-    msg.textContent = 'Creating image…';
-    try {
-      await fontsReady; // never rejects; export must not draw with the fallback font while the real one loads
-      const { blob, mimeType } = await exportBlob(config, state.get());
-      if (lastUrl) URL.revokeObjectURL(lastUrl);
-      lastUrl = URL.createObjectURL(blob);
-      const a = h('a', { href: lastUrl, download: `uxcamp-europe-sharepic.${mimeType === 'image/png' ? 'png' : 'jpg'}` });
-      a.click();
-      msg.textContent = `Done (${Math.round(blob.size / 1024)} KB). Check your downloads.`;
-    } catch (e) {
-      msg.className = 'export-msg error-card';
-      msg.setAttribute('role', 'alert');
-      msg.textContent = e.message;
-    }
-    announce(msg.textContent);
-    btn.disabled = false;
+  const setMsg = (text, isError = false) => {
+    msg.className = isError ? 'export-msg error-card' : 'export-msg';
+    msg.setAttribute('role', isError ? 'alert' : 'status');
+    msg.textContent = text;
+  };
+
+  const prep = createPreparer({
+    make: async () => {
+      await fontsReady; // never rejects; don't draw with the fallback font while the real one loads
+      return exportBlob(config, state.get());
+    },
+    delay,
+    onChange() {
+      const r = prep.get();
+      const err = prep.getError();
+      msg.textContent = '';
+      secondary.hidden = true;
+      primary.disabled = true;
+      primary.textContent = 'Preparing image…';
+      if (err) {
+        setMsg(err.message, true);
+        primary.textContent = 'Download image';
+      } else if (r) {
+        r.file = new File([r.blob], `uxcamp-europe-sharepic.${r.mimeType === 'image/png' ? 'png' : 'jpg'}`, { type: r.mimeType });
+        const share = shareMode(nav, r.file) === 'share';
+        primary.textContent = share ? 'Share image' : 'Download image';
+        secondary.hidden = !share;
+        primary.disabled = false;
+      }
+    },
   });
-  return h('div', { class: 'step' }, h('h2', { class: 'step-title' }, '3. Download'), buildLook(config, state), buildCaptionBlock(config, state), btn, msg);
+
+  const download = () => {
+    const r = prep.get();
+    h('a', { href: r.url, download: r.file.name }).click();
+  };
+  primary.addEventListener('click', async () => {
+    const r = prep.get();
+    if (!r) return;
+    if (shareMode(nav, r.file) !== 'share') {
+      download();
+      setMsg(`Done (${Math.round(r.blob.size / 1024)} KB). Check your downloads.`);
+      return;
+    }
+    const res = await shareOrDownload(nav, r.file, download);
+    if (res.message) setMsg(res.message);
+  });
+  secondary.addEventListener('click', () => {
+    if (!prep.get()) return;
+    download();
+    setMsg(`Done (${Math.round(prep.get().blob.size / 1024)} KB). Check your downloads.`);
+  });
+
+  state.subscribe(prep.schedule);
+  fontsReady.then(prep.schedule);
+  prep.schedule();
+  return h('div', { class: 'step' }, h('h2', { class: 'step-title' }, '3. Download'), buildLook(config, state), buildCaptionBlock(config, state), primary, secondary, msg);
 }
