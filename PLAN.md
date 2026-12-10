@@ -20,11 +20,10 @@ check-assets.mjs + vendored ajv bundle, placeholder assets.
 ## M1 — Config + validator in browser + render core (one format: portrait)
 
 **Done when:**
-- [ ] `index.html` loads config, validates in browser, shows banner on invalid config (tested with
-      a deliberately broken config committed under `config/` — no, tested via a temporary local
-      edit; nothing broken ships on main). **M1 review (handoff 005): the banner exists but cannot
-      display — `#app` keeps its `hidden` attribute on the error path (src/main.mjs) and `#loading`
-      is never removed. Fix in T-045, then tick.**
+- [x] `index.html` loads config, validates in browser, shows banner on invalid config (tested via a
+      temporary local edit; nothing broken ships on main). *(M1 review found the banner invisible —
+      fixed in T-045, commit b68cbbc; regression test src/main.test.mjs passes — ticked in the M2
+      review, handoff 011.)*
 - [x] Portrait preview renders photo (organizer image) → mask → tagline → headline → logo at
       correct boxes from config
 - [x] `?phase=live` swaps headline/default image/taglines; hint text shows the test phase
@@ -34,12 +33,13 @@ check-assets.mjs + vendored ajv bundle, placeholder assets.
 ## M2 — Image input: upload, HEIC, EXIF, pinch
 
 **Done when:**
-- [ ] Upload via file input + drag-drop works on desktop and iOS Safari
-- [ ] EXIF-rotated portrait photos render upright (tested with a real iPhone photo)
-- [ ] Undecodable HEIC shows the clear error message, no crash
-- [ ] Pan (pointer drag) + pinch zoom + zoom slider + keyboard arrows all adjust the crop
-- [ ] Huge images downscale to ≤ 4000px edge silently
-- [ ] Handoff file + TASKS.md updated
+- [x] Upload via file input + drag-drop works on desktop and iOS Safari *(Felix, on device — handoff 011)*
+- [x] EXIF-rotated portrait photos render upright (tested with a real iPhone photo) *(Felix, on device)*
+- [x] Undecodable HEIC shows the clear error message, no crash *(Felix, on device)*
+- [x] Pan (pointer drag) + pinch zoom + zoom slider + keyboard arrows all adjust the crop *(Felix,
+      on device. M2 review: pinch anchor is off by the box-vs-canvas centre offset — fix in T-047.)*
+- [x] Huge images downscale to ≤ 4000px edge silently *(Felix, on device)*
+- [x] Handoff file + TASKS.md updated *(handoffs 007–011; T-047–T-049 rows added)*
 
 ## M3 — Formats + phases + optional features
 
