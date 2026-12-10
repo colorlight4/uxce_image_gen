@@ -1,7 +1,7 @@
 // Run: node src/state.test.mjs — phase override swaps headline, default image, taglines (T-018).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { initialState, createState } from './state.mjs';
+import { initialState, createState, resolvePhase, phasePatch } from './state.mjs';
 import { buildScene } from './render.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../config/2027.json', import.meta.url)));
@@ -30,4 +30,58 @@ st.set({ imageId: 'y' }); // phase/default image change keeps the upload
 assert.equal(b.closes, 0);
 st.set({ upload: null, imageId: 'z' }); // upload -> organizer photo
 assert.deepEqual([a.closes, b.closes], [1, 1]);
+
+// resolvePhase: auto boundaries are inclusive (>= start); checked 1 ms either side.
+const L = config.phase.auto.liveStart;
+const P = config.phase.auto.postStart;
+const at = (iso, ms = 0) => new Date(Date.parse(iso) + ms);
+assert.equal(Date.parse(L), Date.parse('2027-05-14T15:00:00Z')); // 17:00 Berlin (+02:00)
+assert.equal(Date.parse(P), Date.parse('2027-05-16T15:00:00Z'));
+assert.deepEqual(resolvePhase(config, at(L, -1)), { phase: 'pre', isTest: false });
+assert.deepEqual(resolvePhase(config, at(L, 0)), { phase: 'live', isTest: false });
+assert.deepEqual(resolvePhase(config, at(L, 1)), { phase: 'live', isTest: false });
+assert.deepEqual(resolvePhase(config, at(P, -1)), { phase: 'live', isTest: false });
+assert.deepEqual(resolvePhase(config, at(P, 0)), { phase: 'post', isTest: false });
+assert.deepEqual(resolvePhase(config, at(P, 1)), { phase: 'post', isTest: false });
+
+// Fixed modes ignore the clock, at any time.
+const withMode = (mode) => ({ ...config, phase: { ...config.phase, mode } });
+for (const mode of ['pre', 'live', 'post']) {
+  for (const t of [at(L, -1), at(P, 1)]) {
+    assert.deepEqual(resolvePhase(withMode(mode), t), { phase: mode, isTest: false });
+  }
+}
+
+// ?phase= override wins over fixed mode and auto; sets isTest. Empty/unknown falls through.
+assert.deepEqual(resolvePhase(withMode('pre'), at(P, 1), 'post'), { phase: 'post', isTest: true });
+assert.deepEqual(resolvePhase(withMode('post'), at(L, -1), 'pre'), { phase: 'pre', isTest: true });
+assert.deepEqual(resolvePhase(config, at(P, 1), 'live'), { phase: 'live', isTest: true });
+assert.deepEqual(resolvePhase(config, at(L, -1), ''), { phase: 'pre', isTest: false });
+assert.deepEqual(resolvePhase(config, at(L, -1), 'bogus'), { phase: 'pre', isTest: false });
+
+// phasePatch: null when the phase is unchanged.
+const pst = (over) => ({ phase: 'pre', imageId: 'sketching', taglineIndex: 2, upload: null, format: 'portrait', crops: { a: 1 }, ...over });
+assert.equal(phasePatch(config, pst({}), at(L, -1)), null);
+assert.equal(phasePatch(config, pst({ phase: 'live', imageId: 'audience' }), at(L, 0)), null);
+
+// pre -> live while on pre's default image: swap to live's default, reset tagline and crops.
+assert.deepEqual(phasePatch(config, pst({}), at(L, 0)), {
+  phase: 'live', taglineIndex: 0, crops: {}, imageId: 'audience',
+});
+
+// pre -> live with an upload: photo is kept (no imageId key).
+const withUpload = phasePatch(config, pst({ upload: { close() {} } }), at(L, 0));
+assert.equal(withUpload.phase, 'live');
+assert.equal('imageId' in withUpload, false);
+
+// pre -> live on a user-chosen (non-default) photo: photo is kept.
+const chosen = phasePatch(config, pst({ imageId: 'schedule' }), at(L, 0));
+assert.equal(chosen.phase, 'live');
+assert.equal('imageId' in chosen, false);
+
+// Stale state jumping two phases at once lands on post's default.
+assert.deepEqual(phasePatch(config, pst({}), at(P, 0)), {
+  phase: 'post', taglineIndex: 0, crops: {}, imageId: 'schedule',
+});
+
 console.log('state tests passed');

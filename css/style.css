@@ -38,3 +38,8 @@ h1 { font-size: 1.5rem; line-height: 1.2; }
 .dropzone.is-dragover .dropzone-idle { display: none; }
 .dropzone.is-dragover .dropzone-active { display: inline; }
 .upload-error:not(:empty) { border: 3px solid #b00020; border-radius: 6px; padding: .75rem 1rem; }
+.format-picker { border: 0; padding: 0; margin: 0 0 .75rem; }
+.format-picker legend { font-weight: 700; padding: 0; margin-bottom: .5rem; }
+.choice-format { width: auto; }
+.choice-format:has(input:checked) { border-width: 3px; font-weight: 700; }
+.choice-format:has(input:checked) span::before { content: "✓ "; } /* selection not by colour alone */

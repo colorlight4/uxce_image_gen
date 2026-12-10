@@ -50,4 +50,25 @@ for (const b of [s.photo, s.tagline, s.headline, s.logo]) assert.ok(b.y >= 250 &
 // image change resets every crop (step-image sets crops: {})
 st.set({ imageId: 'other', upload: null, crops: {} });
 assert.deepEqual(st.get().crops, {});
+
+// T-027: switching state.format re-targets export; labels; enabled formats only
+const { formatLabel } = await import('./ui/format-picker.mjs');
+assert.deepEqual(Object.entries(config.formats).filter(([, f]) => f.enabled !== false).map(([id, f]) => formatLabel(id, f)), ['Portrait 4:5', 'Square 1:1', 'Story 9:16']);
+const sw = createState(initialState(config, new Date('2020-01-01'), null));
+for (const name of ['story', 'square', 'portrait']) {
+  sw.set({ format: name });
+  const { blob } = await exportBlob(config, sw.get());
+  assert.deepEqual([blob.w, blob.h], [config.formats[name].width, config.formats[name].height]);
+}
+
+// T-028: mocked clock crossing liveStart swaps phase, headline, taglines, default image in state
+const { phasePatch } = await import('./state.mjs');
+const pre = createState(initialState(config, new Date(Date.parse(config.phase.auto.liveStart) - 1), null));
+assert.equal(phasePatch(config, pre.get(), new Date(Date.parse(config.phase.auto.liveStart) - 1)), null);
+pre.set(phasePatch(config, pre.get(), new Date(config.phase.auto.liveStart)));
+const sc = buildScene(config, pre.get());
+assert.equal(pre.get().phase, 'live');
+assert.equal(sc.texts.headline, config.phases.live.headline);
+assert.equal(sc.texts.tagline, config.phases.live.taglines[0]);
+assert.equal(pre.get().imageId, config.phases.live.defaultImage);
 console.log('format tests passed');
