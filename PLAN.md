@@ -65,11 +65,19 @@ check-assets.mjs + vendored ajv bundle, placeholder assets.
 ## M4 — Share/download + in-app browser handling
 
 **Done when:**
-- [ ] Share sheet works on iOS Safari (real device)
-- [ ] canShare false → download works on desktop (all 4 browsers)
+- [ ] Share sheet works on iOS Safari (real device) *(logic verified: blob + File exist before the tap,
+      tap handler awaits nothing before `share()` — tested src/export.test.mjs:39-46; device item
+      moves to M6 → T-057a)*
+- [ ] canShare false → download works on desktop (all 4 browsers) *(download path unit-tested incl.
+      secondary "Download instead"; 4-browser pass is M6 → T-057b)*
 - [x] Instagram/LinkedIn in-app browsers show the fallback panel (unit-tested; device check open) with "Open in browser" + copy link
+      *(panel replaces step 3 entirely: no export, no share/download buttons, no Look/caption —
+      tested src/export.test.mjs:65-89; UA tokens are hand-written, real-device check → T-057c)*
 - [x] Blob is generated before the share tap (no activation-burning work on tap)
-- [x] Handoff file + TASKS.md updated
+      *(createPreparer rebuilds 400 ms after the last state change; `onChange` builds the `File` at
+      ready time; tap asserts exportBlob is not re-called — src/export.test.mjs:44-45. One latent
+      race (state change mid-share) filed as T-055, not a blocker)*
+- [x] Handoff file + TASKS.md updated *(handoffs 020/021; T-055–T-057 added by the M4 review)*
 
 ## M5 — preview.html + CI + deploy
 
