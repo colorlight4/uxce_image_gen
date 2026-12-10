@@ -2,6 +2,7 @@
 // renderScene draws in format pixels; the caller sets the ctx transform (preview: canvas.width / format.width, export: 1).
 import { fitText } from './text-layout.mjs';
 import { layout } from './crop.mjs';
+import { resolveFeatures } from './state.mjs';
 
 const imageCache = new Map(); // url → Promise<HTMLImageElement>; failures are evicted so a retry can succeed
 
@@ -40,6 +41,13 @@ export function buildScene(config, state, formatName = state.format ?? config.de
   const format = config.formats[formatName];
   const phase = config.phases[state.phase];
   const font = config.brand.fonts[0];
+  const features = resolveFeatures(config, state.phase);
+  const t = state.texts ?? {};
+  const custom = features.customTagline && state.taglineIndex === -1 ? t.customTagline?.trim() : '';
+  const extra = {};
+  for (const [feature, key] of [['ownName', 'name'], ['roleCompany', 'role'], ['sessionTitle', 'sessionTitle']]) {
+    if (features[feature] && t[key]?.trim()) extra[key] = t[key].trim();
+  }
   return {
     formatName,
     format,
@@ -49,7 +57,7 @@ export function buildScene(config, state, formatName = state.format ?? config.de
     crop: state.crops?.[formatName] ?? DEFAULT_CROP,
     upload: state.upload ?? null, // user ImageBitmap (memory only); replaces the organizer photo
     files: { photo: state.upload ? undefined : config.images.find((i) => i.id === state.imageId)?.file, mask: format.mask, logo: config.brand.logo },
-    texts: { tagline: phase.taglines[state.taglineIndex] ?? '', headline: phase.headline },
+    texts: { tagline: custom || phase.taglines[Math.max(state.taglineIndex, 0)] || '', headline: phase.headline, ...extra },
   };
 }
 
@@ -115,5 +123,6 @@ export function renderScene(ctx, scene, assets) {
   if (assets.mask) ctx.drawImage(assets.mask, 0, 0, format.width, format.height);
   drawText(ctx, scene, format.tagline, scene.texts.tagline);
   drawText(ctx, scene, format.headline, scene.texts.headline);
+  for (const key of ['name', 'role', 'sessionTitle']) drawText(ctx, scene, format[key], scene.texts[key]);
   if (assets.logo && format.logo) drawContain(ctx, assets.logo, format.logo);
 }

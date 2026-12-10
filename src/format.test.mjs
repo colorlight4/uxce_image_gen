@@ -71,4 +71,50 @@ assert.equal(pre.get().phase, 'live');
 assert.equal(sc.texts.headline, config.phases.live.headline);
 assert.equal(sc.texts.tagline, config.phases.live.taglines[0]);
 assert.equal(pre.get().imageId, config.phases.live.defaultImage);
+// Text features: buildScene adds name/role/sessionTitle only when the feature is on and the text is non-empty.
+const fx = JSON.parse(readFileSync(new URL('../config/fixtures/all-features.json', import.meta.url)));
+const fxTexts = { name: '  Ada Lovelace ', role: 'Designer, Acme', sessionTitle: 'Calm UX', customTagline: 'Hi' };
+const fxState = (over = {}) => ({ ...initialState(fx, new Date('2020-01-01'), 'live'), texts: fxTexts, ...over });
+const keysOf = (sc) => Object.keys(sc.texts).sort();
+const EXTRA = ['name', 'role', 'sessionTitle'];
+
+for (const format of ['portrait', 'square', 'story']) {
+  for (const k of EXTRA) assert.ok(fx.formats[format][k], `${format} has ${k} box`);
+  const scn = buildScene(fx, fxState({ format }));
+  assert.equal(scn.formatName, format);
+  assert.deepEqual(keysOf(scn), ['headline', 'name', 'role', 'sessionTitle', 'tagline']);
+  assert.equal(scn.texts.name, 'Ada Lovelace'); // trimmed
+  assert.equal(scn.texts.role, 'Designer, Acme');
+  assert.equal(scn.texts.sessionTitle, 'Calm UX');
+}
+
+// feature off: text dropped even when set; only the switched-off key goes away
+const offCfg = { ...fx, features: { ...fx.features, ownName: false, roleCompany: false, sessionTitle: false } };
+assert.deepEqual(keysOf(buildScene(offCfg, fxState())), ['headline', 'tagline']);
+const oneOff = { ...fx, features: { ...fx.features, roleCompany: false } };
+assert.deepEqual(keysOf(buildScene(oneOff, fxState())), ['headline', 'name', 'sessionTitle', 'tagline']);
+
+// empty input: no texts at all, or empty/whitespace-only texts, add no extra keys
+assert.deepEqual(keysOf(buildScene(fx, fxState({ texts: {} }))), ['headline', 'tagline']);
+assert.deepEqual(keysOf(buildScene(fx, fxState({ texts: { name: '   ', role: '', sessionTitle: '\t' } }))), ['headline', 'tagline']);
+
+// shipped config: all four text features are off, so only tagline and headline remain
+const shipped = buildScene(config, { ...initialState(config, new Date('2020-01-01'), 'live'), texts: fxTexts });
+assert.deepEqual(keysOf(shipped), ['headline', 'tagline']);
+const shippedCustom = buildScene(config, { ...initialState(config, new Date('2020-01-01'), 'live'), taglineIndex: -1, texts: fxTexts });
+assert.equal(shippedCustom.texts.tagline, config.phases.live.taglines[0]); // customTagline off: custom ignored
+
+// customTagline (fixture, feature on): index -1 uses the typed text; empty falls back to taglines[0]
+const tagline = (taglineIndex, customTagline) => buildScene(fx, fxState({ taglineIndex, texts: { customTagline } })).texts.tagline;
+assert.equal(tagline(-1, 'Hi'), 'Hi');
+assert.equal(tagline(-1, ''), fx.phases.live.taglines[0]);
+assert.equal(tagline(-1, '   '), fx.phases.live.taglines[0]);
+assert.equal(tagline(-1, undefined), fx.phases.live.taglines[0]);
+assert.equal(tagline(1, 'Hi'), fx.phases.live.taglines[1]); // custom text only applies at index -1
+
+// export size per format with all text features on
+for (const format of ['portrait', 'square', 'story']) {
+  const { blob } = await exportBlob(fx, fxState({ format }));
+  assert.deepEqual([blob.w, blob.h], [fx.formats[format].width, fx.formats[format].height], format);
+}
 console.log('format tests passed');

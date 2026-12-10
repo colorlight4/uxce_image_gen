@@ -1,7 +1,7 @@
 // Run: node src/state.test.mjs — phase override swaps headline, default image, taglines (T-018).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { initialState, createState, resolvePhase, phasePatch } from './state.mjs';
+import { initialState, createState, resolvePhase, phasePatch, resolveFeatures } from './state.mjs';
 import { buildScene } from './render.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../config/2027.json', import.meta.url)));
@@ -73,15 +73,30 @@ assert.deepEqual(phasePatch(config, pst({}), at(L, 0)), {
 const withUpload = phasePatch(config, pst({ upload: { close() {} } }), at(L, 0));
 assert.equal(withUpload.phase, 'live');
 assert.equal('imageId' in withUpload, false);
+assert.equal('crops' in withUpload, false);
 
 // pre -> live on a user-chosen (non-default) photo: photo is kept.
 const chosen = phasePatch(config, pst({ imageId: 'schedule' }), at(L, 0));
 assert.equal(chosen.phase, 'live');
 assert.equal('imageId' in chosen, false);
+assert.equal('crops' in chosen, false);
 
 // Stale state jumping two phases at once lands on post's default.
 assert.deepEqual(phasePatch(config, pst({}), at(P, 0)), {
   phase: 'post', taglineIndex: 0, crops: {}, imageId: 'schedule',
 });
 
+// resolveFeatures: global toggles are the baseline; the phase's features{} overrides per key, in either direction.
+const fcfg = (global, liveFeatures) => ({ features: global, phases: { pre: { features: {} }, live: { features: liveFeatures } } });
+const G = { ownName: true, roleCompany: false, sessionTitle: false, customTagline: true, variants: false, caption: false };
+assert.deepEqual(resolveFeatures(fcfg(G, {}), 'live'), G); // global only
+assert.deepEqual(resolveFeatures(fcfg(G, {}), 'pre'), G);
+assert.deepEqual(resolveFeatures(fcfg(G, { caption: true }), 'live'), { ...G, caption: true }); // phase override on
+assert.deepEqual(resolveFeatures(fcfg(G, { caption: true }), 'pre'), G); // other phases untouched
+assert.deepEqual(resolveFeatures(fcfg(G, { ownName: false }), 'live'), { ...G, ownName: false }); // phase override off
+assert.deepEqual(resolveFeatures(fcfg(G, { ownName: false }), 'pre'), G);
+// unknown key in a phase override: every known toggle keeps its value (schema rejects such keys; see check-config)
+const bogus = resolveFeatures(fcfg(G, { notAFeature: true }), 'live');
+for (const k of Object.keys(G)) assert.equal(bogus[k], G[k], k);
+assert.equal(resolveFeatures(fcfg(G, {}), 'live').notAFeature, undefined); // unknown name never resolves on
 console.log('state tests passed');

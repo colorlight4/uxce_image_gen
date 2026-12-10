@@ -37,7 +37,7 @@ export function createState(initial) {
 
 export function initialState(config, now, urlParam) {
   const { phase, isTest } = resolvePhase(config, now, urlParam);
-  return { phase, phaseIsTest: isTest, imageId: config.phases[phase].defaultImage, taglineIndex: 0, upload: null, format: config.defaultFormat, crops: {} };
+  return { phase, phaseIsTest: isTest, imageId: config.phases[phase].defaultImage, taglineIndex: 0, upload: null, format: config.defaultFormat, crops: {}, texts: {} };
 }
 
 // Pure. null if the phase is unchanged; else the state patch for the new phase. The photo is swapped only if the user still sits on the old default with no upload.
@@ -46,7 +46,7 @@ export function phasePatch(config, state, now = new Date()) {
   if (phase === state.phase) return null;
   const onDefault = !state.upload && state.imageId === config.phases[state.phase].defaultImage;
   return {
-    phase, taglineIndex: 0, crops: {},
-    ...(onDefault && { imageId: config.phases[phase].defaultImage }),
+    phase, taglineIndex: 0,
+    ...(onDefault && { imageId: config.phases[phase].defaultImage, crops: {} }), // crops belong to the photo
   };
 }
