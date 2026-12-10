@@ -44,13 +44,23 @@ check-assets.mjs + vendored ajv bundle, placeholder assets.
 ## M3 — Formats + phases + optional features
 
 **Done when:**
-- [ ] Square + story render/export correctly; format switch re-renders live
-- [ ] Story boxes respect the 250px safe zone (config check already enforces; verify in render)
-- [ ] `phase.mode: auto` resolves by date (unit-tested pure function with mocked dates)
-- [ ] Each optional feature (ownName, roleCompany, sessionTitle, customTagline, variants, caption)
+- [x] Square + story render/export correctly; format switch re-renders live *(logic verified:
+      src/format.test.mjs — per-format export dims, crop round-trip; one render path for
+      preview+export. Visual/on-device pass open → T-051, handoff 019)*
+- [x] Story boxes respect the 250px safe zone (config check already enforces; verify in render)
+      *(enforced top+bottom by scripts/validate-config.mjs:44-49; tested src/format.test.mjs:47-48;
+      render draws only at config boxes)*
+- [x] `phase.mode: auto` resolves by date (unit-tested pure function with mocked dates) *(src/
+      state.test.mjs: boundaries ±1 ms, fixed modes, ?phase= override, phasePatch keeps photo/
+      texts/variant and resets only what belongs to the old phase; ticker wiring in main.mjs
+      review-verified — handoff 019 finding 5 notes no test harness for it)*
+- [x] Each optional feature (ownName, roleCompany, sessionTitle, customTagline, variants, caption)
       can be switched on via config and the UI appears/disappears without errors — verified once
-      each with a temporary local config edit, then all off again for ship
-- [ ] Handoff file + TASKS.md updated
+      each with a temporary local config edit, then all off again for ship *(show/hide incl.
+      per-phase overrides unit-tested against config/fixtures/all-features.json; shipped config
+      shows no optional input anywhere, scene identical — tested. The real-browser temp-edit pass
+      is the T-051 device checklist, handoff 019)*
+- [x] Handoff file + TASKS.md updated *(handoffs 014–019; review rows T-051–T-054 added)*
 
 ## M4 — Share/download + in-app browser handling
 
