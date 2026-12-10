@@ -55,3 +55,9 @@ h1 { font-size: 1.5rem; line-height: 1.2; }
 .caption-block { display: flex; flex-direction: column; gap: .5rem; margin: 1.5rem 0; }
 .caption-block .btn { align-self: flex-start; }
 .step[hidden], .caption-block[hidden] { display: none; }
+
+/* preview.html (maintainers) */
+.preview-grid { display: flex; flex-wrap: wrap; gap: 1rem; }
+.preview-cell { margin: 0; width: 20rem; max-width: 100%; }
+.preview-cell-canvas { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+main.wide { max-width: none; }
