@@ -25,3 +25,10 @@ export function zoomTo(imgW, imgH, box, crop, newScale, px = 0, py = 0) {
   const s = Math.min(MAX_SCALE, Math.max(1, newScale)), r = s / crop.scale;
   return clampCrop(imgW, imgH, box, { scale: s, x: px - (px - crop.x) * r, y: py - (py - crop.y) * r });
 }
+
+// Pinch midpoint → zoomTo anchor. (mx, my) = midpoint minus canvas centre in CSS px; k = format px per CSS px.
+// Result is in format px relative to the photo-box centre (box = format.photo, format = full canvas size).
+export const pinchAnchor = (mx, my, k, box, format) => [
+  mx * k - (box.x + box.width / 2 - format.width / 2),
+  my * k - (box.y + box.height / 2 - format.height / 2),
+];

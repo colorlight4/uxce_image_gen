@@ -1,7 +1,7 @@
 // Crop interaction (SPEC R5/R8): drag + pinch (Pointer Events), zoom slider, keyboard (arrows, +/-).
 // Math lives in crop.mjs; offsets are format px, so CSS-px pointer deltas are scaled by format.width / clientWidth.
 import { h } from './dom.mjs';
-import { panBy, zoomTo, MAX_SCALE } from '../crop.mjs';
+import { panBy, zoomTo, pinchAnchor, MAX_SCALE } from '../crop.mjs';
 import { loadImage } from '../render.mjs';
 
 export function buildCropControl(config, state, canvas) {
@@ -51,7 +51,7 @@ export function buildCropControl(config, state, canvas) {
       const prev = lastDist; lastDist = dist;
       if (!prev) return;
       const [cx, cy] = centre();
-      const mx = ((a.x + b.x) / 2 - cx) * k, my = ((a.y + b.y) / 2 - cy) * k;
+      const [mx, my] = pinchAnchor((a.x + b.x) / 2 - cx, (a.y + b.y) / 2 - cy, k, box, format);
       update((w, hh, c) => zoomTo(w, hh, box, c, c.scale * dist / prev, mx, my));
     }
   });

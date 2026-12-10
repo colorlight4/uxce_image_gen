@@ -33,6 +33,7 @@ export async function loadUpload(file, max = MAX_EDGE) {
     bmp.close();
     return out;
   } catch (err) {
+    bmp.close();
     if (max <= 2000) throw err;
     return loadUpload(file, 2000);
   }

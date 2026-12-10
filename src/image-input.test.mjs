@@ -21,4 +21,11 @@ assert.match(GENERIC_MESSAGE, /JPEG or PNG/);
 globalThis.createImageBitmap = async () => { throw new Error('decode failed'); };
 await assert.rejects(loadUpload({ name: 'IMG_1.heic', type: 'image/heic' }), { message: HEIC_MESSAGE });
 await assert.rejects(loadUpload({ name: 'x.jpg', type: 'image/jpeg' }), { message: GENERIC_MESSAGE });
+
+// retry path: first bitmap closed when the canvas step fails (max 4000 -> 2000 retry, then throw)
+let closes = 0;
+globalThis.createImageBitmap = async (x) => (x instanceof Object && x.name ? { width: 5000, height: 100, close() { closes++; } } : Promise.reject(new Error('canvas')));
+globalThis.document = { createElement: () => ({ getContext: () => ({ drawImage() {} }) }) };
+await assert.rejects(loadUpload({ name: 'big.jpg', type: 'image/jpeg' }));
+assert.equal(closes, 2, 'one close per failed attempt (4000px try + 2000px retry)');
 console.log('image-input tests passed');

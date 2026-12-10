@@ -22,7 +22,10 @@ export function createState(initial) {
   return {
     get: () => state,
     set(patch) {
+      const old = state.upload;
       state = { ...state, ...patch };
+      // Free the replaced upload bitmap (iOS canvas memory); never the one now in state. A render already in flight may still hold it; the next draw recovers.
+      if (old && old !== state.upload) old.close?.();
       subs.forEach((fn) => fn(state));
     },
     subscribe(fn) {
