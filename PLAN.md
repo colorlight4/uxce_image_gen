@@ -82,10 +82,21 @@ check-assets.mjs + vendored ajv bundle, placeholder assets.
 ## M5 — preview.html + CI + deploy
 
 **done when:**
-- [ ] preview.html renders every enabled format × phase × image
-- [ ] CI green on push to main; deploy to Pages works (first deploy done)
-- [ ] `robots.txt` + noindex on preview.html; favicon present (self-hosted)
-- [ ] Handoff file + TASKS.md updated
+- [x] preview.html renders every enabled format × phase × image *(cells verified: previewCells
+      unit tests 30 = 3 formats × 3 phases × 3 images + 3 upload cells, phase-major, disabled
+      formats excluded — src/preview-cells.test.mjs:59-76; sequential per-cell render with
+      per-cell try/catch error card — src/preview-page.mjs:39-61; live page serves the HEAD
+      preview-page.mjs byte-identical. Visual look in a browser → Felix checklist, handoff 026)*
+- [x] CI green on push to main; deploy to Pages works (first deploy done) *(GitHub API: run for
+      HEAD 0a95074 success 2026-12-11, ff73be1 success; the 2026-11-29 failure is pre-M5 b68cbbc.
+      validate.yml: check job runs check-config → check-assets → all src/*.test.mjs, deploy job
+      needs check + main-push only; live = HEAD for index/preview/css/preview.mjs/preview-page.mjs;
+      live curl set all 200/404 as specced, handoff 026)*
+- [x] `robots.txt` + noindex on preview.html; favicon present (self-hosted) *(robots.txt
+      root-allow with honest path limitation note; noindex meta verified in the live
+      preview.html; favicon.svg self-hosted, referenced in both pages, 200 live)*
+- [x] Handoff file + TASKS.md updated *(handoffs 023–026; T-035/T-036/T-037 done; review rows
+      T-058–T-061 added)*
 
 ## M6 — A11y/privacy audit + device tests + MAINTENANCE.md
 
