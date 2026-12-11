@@ -1,6 +1,6 @@
 // Preview canvas: renders via renderScene, rAF-batched, sized to CSS width × devicePixelRatio.
 import { h } from './dom.mjs';
-import { gridCropRect } from '../grid-crop.mjs';
+import { gridCropRect, gridCropScale } from '../grid-crop.mjs';
 import { buildScene, loadAssets, renderScene } from '../render.mjs';
 
 export function buildPreview(config, state) {
@@ -47,9 +47,8 @@ export function buildPreview(config, state) {
 // Preview-only (never exported): Instagram's 3:4 profile-grid crop as two dashed lines, white over dark so they show on any photo.
 function drawGridCrop(ctx, { width, height }, canvas) {
   const { x, w } = gridCropRect(width, height);
-  // format px per CSS px, so the line is 2 CSS px and dashes 6 CSS px at any preview size (1 if hidden/tests)
-  const cssW = canvas.getBoundingClientRect?.().width;
-  const s = cssW ? canvas.width / cssW : 1;
+  // format px per CSS px; the ctx transform then scales to device px, so the line is 2 CSS px and dashes 6 CSS px at any size/dpr
+  const s = gridCropScale(width, canvas.getBoundingClientRect?.().width);
   ctx.save();
   ctx.lineWidth = 2 * s;
   for (const [color, offset] of [['rgba(0,0,0,.6)', 0], ['rgba(255,255,255,.9)', 6 * s]]) {

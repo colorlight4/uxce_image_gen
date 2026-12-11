@@ -17,7 +17,7 @@ if (!result.ok) {
   for (const [name, value] of Object.entries(config.brand.colors)) document.documentElement.style.setProperty(`--c-${name}`, value);
   await loadFonts(config); // failures fall back to a system font, as in the app
   // Neutral grey checkerboard standing in for a user photo.
-  const c = new OffscreenCanvas(800, 800);
+  const c = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(800, 800) : Object.assign(document.createElement('canvas'), { width: 800, height: 800 });
   const x = c.getContext('2d');
   for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.fillStyle = (i + j) % 2 ? '#bbb' : '#888'; x.fillRect(i * 100, j * 100, 100, 100); }
   const placeholder = await createImageBitmap(c);
