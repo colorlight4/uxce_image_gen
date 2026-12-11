@@ -15,8 +15,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Validate config against schema + cross-checks
@@ -39,8 +39,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v6
       - name: Build _site with only what the site loads
         run: |
           mkdir -p _site/scripts/vendor
@@ -50,8 +50,8 @@ jobs:
           cp -r src _site/src && find _site/src -name '*.test.mjs' -delete
           cp scripts/validate-config.mjs _site/scripts/
           cp scripts/vendor/config-validator.mjs _site/scripts/vendor/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deployment
