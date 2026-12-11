@@ -108,7 +108,7 @@ assert.equal(resolveFeatures(fcfg(G, {}), 'live').notAFeature, undefined); // un
   assert.equal(applyPhaseTick(config, st, at(L, 0), (m) => said.push(m)), true);
   assert.equal(st.get().phase, 'live');
   assert.equal(said.length, 1);
-  assert.match(said[0], /live/);
+  assert.match(said[0], /^Now showing: during the event\./);
   assert.equal(applyPhaseTick(config, st, at(L, 1), (m) => said.push(m)), false);
   assert.equal(said.length, 1);
 }

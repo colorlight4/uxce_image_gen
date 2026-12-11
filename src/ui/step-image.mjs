@@ -38,7 +38,7 @@ export function buildImageStep(config, state) {
   drop.addEventListener('drop', (e) => { e.preventDefault(); handle(e.dataTransfer.files[0]); });
 
   const group = h('fieldset', { class: 'step' },
-    h('legend', {}, '1. Pick an image'), picker, drop, error,
+    h('legend', {}, h('h2', { class: 'step-title' }, '1. Pick an image')), picker, drop, error,
     h('p', { class: 'privacy' }, 'Your photo stays on your device: no uploads, no analytics.'));
   const sync = (s) => radios.forEach((l) => { l.firstChild.checked = !s.upload && l.firstChild.value === s.imageId; });
   state.subscribe(sync);

@@ -30,7 +30,7 @@ export function buildPreview(config, state) {
     renderScene(ctx, scene, assets);
     caption.hidden = scene.formatName !== 'portrait';
     if (!caption.hidden) drawGridCrop(ctx, scene.format, canvas);
-    canvas.setAttribute('aria-label', `Preview: ${scene.texts.tagline} ${scene.texts.headline}`);
+    canvas.setAttribute('aria-label', `Preview, ${scene.formatName} format: ${scene.texts.tagline} ${scene.texts.headline}`);
     const key = missing.map((m) => `${m.role}:${m.file}`).join('|');
     if (key === shownKey) return; // same list: don't rebuild, or screen readers re-announce the alerts
     shownKey = key;

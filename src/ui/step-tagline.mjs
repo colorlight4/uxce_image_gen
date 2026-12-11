@@ -4,7 +4,7 @@ import { resolveFeatures } from '../state.mjs';
 import { buildDetails } from './step-details.mjs';
 
 export function buildTaglineStep(config, state) {
-  const group = h('fieldset', { class: 'step', role: 'radiogroup' });
+  const group = h('fieldset', { class: 'step' });
   let shownPhase;
   let customInput;
   const render = (s) => {
@@ -23,7 +23,7 @@ export function buildTaglineStep(config, state) {
         kids.push(h('label', { class: 'choice choice-text' },
           h('input', { type: 'radio', name: 'tagline', value: -1 }), h('span', {}, 'Write your own')), customInput);
       }
-      group.replaceChildren(h('legend', {}, '2. Pick a tagline'), ...kids, ...buildDetails(features, state));
+      group.replaceChildren(h('legend', {}, h('h2', { class: 'step-title' }, '2. Pick a tagline')), ...kids, ...buildDetails(features, state));
     }
     group.querySelectorAll('input[name="tagline"]').forEach((r) => { r.checked = Number(r.value) === s.taglineIndex; });
     if (customInput) customInput.hidden = s.taglineIndex !== -1;

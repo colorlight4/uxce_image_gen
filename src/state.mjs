@@ -51,11 +51,13 @@ export function phasePatch(config, state, now = new Date()) {
   };
 }
 
+const PHASE_WORDS = { pre: 'before the event', live: 'during the event', post: 'after the event' };
+
 // Auto-phase ticker body: apply a pending phase patch and say so once (SPEC R8). Returns true if applied.
 export function applyPhaseTick(config, state, now, say) {
   const p = phasePatch(config, state.get(), now);
   if (!p) return false;
   state.set(p);
-  say(`The event phase changed to ${p.phase}. Taglines and headline were updated.`);
+  say(`Now showing: ${PHASE_WORDS[p.phase]}. Taglines and headline were updated.`);
   return true;
 }

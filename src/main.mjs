@@ -41,7 +41,7 @@ if (!result.ok) {
   fontsReady.then(({ ok, failed }) => {
     if (!ok) {
       const msg = `Font could not be loaded (${failed.map((f) => f.file).join(', ')}); using a system font instead.`;
-      app.querySelector('#notice').replaceChildren(h('p', { class: 'notice', role: 'status' }, msg));
+      app.querySelector('#notice').replaceChildren(h('p', { class: 'notice' }, msg));
       announce(msg);
     }
     preview.refresh();

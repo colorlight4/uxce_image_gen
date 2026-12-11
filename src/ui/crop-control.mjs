@@ -62,6 +62,7 @@ export function buildCropControl(config, state, canvas) {
 
   slider.addEventListener('input', () => update((w, hh, c, box) => zoomTo(w, hh, box, c, Number(slider.value))));
   canvas.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // keep browser zoom (Ctrl/Cmd +/-) working
     const step = 20 * unit(), arrows = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
     if (arrows[e.key]) { e.preventDefault(); update((w, hh, c, box) => panBy(w, hh, box, c, ...arrows[e.key])); }
     else if (e.key === '+' || e.key === '=') { e.preventDefault(); update((w, hh, c, box) => zoomTo(w, hh, box, c, c.scale + 0.1)); }
