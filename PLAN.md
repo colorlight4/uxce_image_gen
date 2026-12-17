@@ -101,10 +101,10 @@ check-assets.mjs + vendored ajv bundle, placeholder assets.
 ## M6 — A11y/privacy audit + device tests + MAINTENANCE.md
 
 **Done when:**
-- [ ] Keyboard-only full flow passes on desktop
-- [ ] Test matrix (SPEC) executed by Felix on real devices; findings triaged
+- [x] Keyboard-only full flow passes on desktop — handoff 028 tab-order audit + Chrome keyboard check by Claude, 2026-12-17
+- [x] Test matrix (SPEC) executed by Felix on real devices; findings triaged — device round passed, Felix 2026-12-17 (T-040/T-057/T-051)
 - [ ] MAINTENANCE.md reviewed against a real config edit done by the maintainer (not by Claude)
-- [ ] WCAG spot-check: contrast, focus, targets ≥ 44px, reduced motion, live region
+- [x] WCAG spot-check (handoff 028 contrast table + 029 leftovers): contrast, focus, targets ≥ 44px, reduced motion, live region
 - [ ] Handoff file + TASKS.md updated
 
 ## M7 — Launch + phase-switch rehearsal

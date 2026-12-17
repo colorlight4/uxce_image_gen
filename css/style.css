@@ -13,6 +13,9 @@ h1 { font-size: 1.5rem; line-height: 1.2; }
 .choice img { display: block; width: 8rem; height: auto; aspect-ratio: 4/3; object-fit: cover; border: 3px solid var(--line); border-radius: 6px; }
 .choice-text { flex-direction: row; align-items: center; width: 100%; padding: .6rem .9rem; border: 3px solid var(--line); border-radius: 6px; }
 .choice:has(input:checked) img, .choice-text:has(input:checked) { border-color: var(--fg); }
+/* selection not by colour alone (WCAG 1.4.1): outer ring (no layout shift) + ✓ badge, decorative */
+.choice-image:has(input:checked) img { box-shadow: 0 0 0 2px var(--fg); }
+.choice-image:has(input:checked)::after { content: "✓" / ""; position: absolute; top: .4rem; left: .4rem; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; font-weight: 700; line-height: 1; color: var(--bg); background: var(--fg); border-radius: 50%; }
 .choice:has(input:focus-visible) img, .choice-text:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .banner { border: 4px solid var(--err); padding: 1rem; border-radius: 6px; }
 .banner code { white-space: pre-wrap; word-break: break-word; }
@@ -47,7 +50,7 @@ h1 { font-size: 1.5rem; line-height: 1.2; }
 .format-picker legend { font-weight: 700; padding: 0; margin-bottom: .5rem; }
 .choice-format { width: auto; }
 .choice-format:has(input:checked) { font-weight: 700; }
-.choice-text:has(input:checked) span::before { content: "✓ "; } /* selection not by colour alone */
+.choice-text:has(input:checked) span::before { content: "✓ " / ""; } /* selection not by colour alone */
 
 /* M3 text inputs + step-3 extras */
 .field { display: flex; flex-direction: column; gap: .25rem; width: 100%; font-weight: 700; }

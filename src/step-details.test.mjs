@@ -8,6 +8,8 @@ class El {
   append(...k) { this.kids.push(...k.map((x) => (typeof x === 'string' ? { text: x } : x))); }
   replaceChildren(...k) { this.kids = []; this.append(...k); }
   addEventListener(t, fn) { this.listeners[t] = fn; }
+  focus() { document.activeElement = this; }
+  contains(n) { return this === n || this.all().includes(n); }
   all() { return this.kids.flatMap((k) => (k.all ? [k, ...k.all()] : [])); }
   querySelectorAll(sel) { const n = sel.match(/name="(\w+)"/)[1]; return this.all().filter((e) => e.tag === 'input' && e.attrs.name === n); }
 }
@@ -47,4 +49,12 @@ ss.set({ phase: 'post', taglineIndex: 0 });
 assert.equal(textInputs(g2).length, 0);
 ss.set({ phase: 'live' });
 assert.equal(textInputs(g2).length, 4);
+// focus inside the group survives a phase rebuild (T-064); focus outside is left alone
+const rad = () => g2.querySelectorAll('input[name="tagline"]');
+document.activeElement = rad()[0];
+ss.set({ phase: 'post' });
+assert.ok(rad().includes(document.activeElement) && document.activeElement !== undefined);
+document.activeElement = null;
+ss.set({ phase: 'live' });
+assert.equal(document.activeElement, null);
 console.log('step-details tests passed');
