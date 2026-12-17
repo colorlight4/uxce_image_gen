@@ -4,9 +4,10 @@ Everything you change lives in two places: **`config/<year>.json`** (the year co
 **`assets/<year>/`** (the asset folder). You never touch code. If a change seems to need code,
 open an issue instead.
 
-Edit in the GitHub web editor: open the file, click the pencil ✏️, edit, commit. Hover any field
-name — the schema shows a description and examples. Run nothing locally: the GitHub Action
-"Check config and deploy" validates on every push and blocks a broken deploy.
+Edit in the GitHub web editor: open the file, click the pencil ✏️, edit, commit. Run nothing
+locally: the GitHub Action "Check config and deploy" validates on every push and blocks a broken
+deploy. Field descriptions and examples are in `config/schema.json` — GitHub's web editor shows
+field help only if you install a JSON-schema extension in VS Code; the raw schema always has it.
 
 ## The config file at a glance
 
@@ -70,8 +71,8 @@ the matching box in every enabled format (the validator tells you which format i
 Each format has a mask PNG (`formats.<f>.mask`) drawn over the photo:
 
 - **Size:** the mask must be exactly the format size (`formats.<f>.width` × `height`). It is
-  stretched over the whole canvas, so a wrong size distorts it. `node scripts/check-assets.mjs`
-  checks this.
+  stretched over the whole canvas, so a wrong size distorts it. The GitHub Action checks this
+  on every push (`check-assets` step); `node scripts/check-assets.mjs` does the same locally.
 - **Window:** the transparent area must match `formats.<f>.photo` exactly. Outside it the mask is
   what people see (solid brand color, or a semi-transparent scrim).
 - **`brand.colors.paper`** is only the fallback fill behind anything the mask does not cover. Where
@@ -85,7 +86,7 @@ Each format has a mask PNG (`formats.<f>.mask`) drawn over the photo:
 3. Create `assets/<newYear>/` with: `logo.svg`, `fonts/*.woff2` (license!), `masks/*.png` (one
    per format, exported from Figma at the exact canvas size), `photos/*.jpg`.
 4. Update every `assets/2027/...` path in the new config to `assets/<newYear>/...` (search &
-   replace "2027" in the file).
+   replace "2027" in the file — `event.year`, date lines, hashtags and `phase.auto` dates too).
 5. `config/active.json` → point at the new file.
 6. Wait for the Action to go green, open the site, and walk through all three steps.
 7. Open `preview.html` and eyeball every format × phase.
@@ -111,7 +112,9 @@ Manual switch (e.g. if you want recap early, or the dates were wrong):
 - `preview.html` — every enabled format × phase × organizer image. Public but unlisted.
 - `?phase=pre|live|post` on `index.html` — force a phase; a small "test phase" chip appears.
 - The validator errors name the exact field path — read them top to bottom; they're the whole
-  diagnosis.
+  diagnosis. Schema errors are shown first; the deeper cross-checks (boxes, colors, feature
+  boxes) run only once the schema passes — fix the first list, commit, and the next list
+  appears.
 
 ## If something breaks
 

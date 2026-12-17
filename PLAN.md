@@ -103,9 +103,15 @@ check-assets.mjs + vendored ajv bundle, placeholder assets.
 **Done when:**
 - [x] Keyboard-only full flow passes on desktop — handoff 028 tab-order audit + Chrome keyboard check by Claude, 2026-12-17
 - [x] Test matrix (SPEC) executed by Felix on real devices; findings triaged — device round passed, Felix 2026-12-17 (T-040/T-057/T-051)
-- [ ] MAINTENANCE.md reviewed against a real config edit done by the maintainer (not by Claude)
+- [x] MAINTENANCE.md reviewed against a real config edit done by the maintainer (not by Claude)
+      *(Felix's web-editor test is recorded in git — commits e3ab7a3/868e1db (tagline added; alt
+      removed to see the validator error) + reverts 3b6d479/3aff4cf, 2026-12-17; his written notes
+      were lost in the paste. Session-4 audit of every doc claim against code fixed the provables:
+      hover-help is schema-file-only (GitHub web editor has none), validator runs cross-checks
+      only after the schema passes, Action-not-local wording, new-year search&replace hint.)*
 - [x] WCAG spot-check (handoff 028 contrast table + 029 leftovers): contrast, focus, targets ≥ 44px, reduced motion, live region
-- [ ] Handoff file + TASKS.md updated
+- [x] Handoff file + TASKS.md updated *(handoffs 027–030; T-058–T-064 done; M6 review rows
+      T-065+ added where needed)*
 
 ## M7 — Launch + phase-switch rehearsal
 
