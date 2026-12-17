@@ -57,8 +57,9 @@ export function crossChecks(c) {
 
 // Precompiled by scripts/build-validator.mjs; check-config.mjs verifies it matches schema.json.
 // The schema argument is kept for caller compatibility but unused.
-export async function validateConfig(config) {
-  const { validate } = await import('./vendor/config-validator.mjs');
+// `buildId` (browser only) versions the import URL so it matches the config the deploy shipped with.
+export async function validateConfig(config, _schema, buildId = '') {
+  const { validate } = await import(buildId ? `./vendor/config-validator.mjs?v=${encodeURIComponent(buildId)}` : './vendor/config-validator.mjs');
   const schemaErrs = [];
   if (!validate(config)) for (const e of validate.errors || []) schemaErrs.push(`${e.instancePath || '/'} ${e.message}`);
   const crossErrs = schemaErrs.length ? [] : crossChecks(config);

@@ -23,8 +23,7 @@ export function buildHeader(config) {
 export function buildFooter(config) {
   const kids = [];
   for (const it of footerItems(config)) {
-    if (kids.length) kids.push(' · ');
-    kids.push(it.href ? h('a', { href: it.href, rel: 'noopener' }, it.text) : it.text);
+    kids.push(it.href ? h('a', { href: it.href, rel: 'noopener' }, it.text) : h('span', {}, it.text));
   }
   return h('footer', { class: 'site-footer' }, h('p', {}, ...kids));
 }

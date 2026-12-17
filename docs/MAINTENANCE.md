@@ -132,6 +132,12 @@ Manual switch (e.g. if you want recap early, or the dates were wrong):
   boxes) run only once the schema passes — fix the first list, commit, and the next list
   appears.
 
+## After a deploy
+
+Every deploy stamps the commit id into the site, and the page asks for the config, schema and
+validator with that id. So after a deploy visitors get the new files together, never a new config
+next to an old validator; a normal reload is enough. Nothing to do for maintainers.
+
 ## If something breaks
 
 - **Action red** — read its log: the validator output lists every problem with field paths.

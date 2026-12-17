@@ -2,7 +2,11 @@
 @media (prefers-color-scheme: dark) { :root { --bg: #141414; --fg: #f4f4f4; --muted: #b5b5b5; --line: #8a8a8a; --focus: #8ab4f8; --err: #ff6b81; --warn: #f0a030; } }
 * { box-sizing: border-box; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; } /* safety net: slider, links, url-box, summary */
-html { scroll-padding-top: 46vh; } @media (min-width: 900px) { html { scroll-padding-top: 1rem; } }
+/* T-079: pinned phone preview height. --pin-h = canvas height; --pin-extra = crop slider row when shown. */
+:root { --pin-h: clamp(180px, 30vh, 280px); --pin-extra: 0px; }
+@supports (height: 1svh) { :root { --pin-h: clamp(180px, 30svh, 280px); } } /* svh: stays put while Safari's toolbar moves */
+html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 1rem + 8px); }
+@media (min-width: 900px) { html { scroll-padding-top: 1rem; } }
 body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
 main { max-width: 70rem; margin: 0 auto; padding: 0 1rem 1rem; }
 h1, h2, legend { font-family: var(--font-heading, system-ui, sans-serif); }
@@ -13,19 +17,21 @@ h1 { font-size: 1.5rem; line-height: 1.2; margin: .5rem 0 .25rem; }
 .site-header a { display: inline-block; min-height: 44px; }
 .site-header img { display: block; height: 32px; width: auto; margin: 6px 0; }
 .site-footer { max-width: 70rem; margin: 0 auto; padding: 0 1rem 1rem; font-size: .875rem; color: var(--muted); }
-.site-footer p { margin: 0; }
+.site-footer p { margin: 0; display: flex; flex-wrap: wrap; column-gap: 1.25rem; align-items: center; } /* whole items wrap; no separators to dangle */
 .site-footer a { display: inline-block; line-height: 44px; color: var(--fg); }
-/* T-071 layout. Phones: #preview is pinned (sticky) above the scrolling choices, height-capped. */
-#preview { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: .5rem 0 0; }
-#preview .preview-canvas { max-width: none; width: min(100%, calc(40vh * var(--ar, .8))); width: min(100%, calc(40dvh * var(--ar, .8))); margin: 0 auto .5rem; }
+/* T-071/T-079 layout. Phones: #preview is pinned (sticky), full-bleed, opaque, canvas height = --pin-h. */
+#preview { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 6px 8px -6px rgba(0,0,0,.35); margin-inline: -1rem; padding: .5rem 1rem 0; }
+#preview .preview-canvas { max-width: none; width: min(100%, calc(var(--pin-h) * var(--ar, .8))); margin: 0 auto .5rem; }
 #preview .crop-control { margin-bottom: .25rem; }
-/* Crop slider (~56px) stays in the pinned block only while 40vh + 56px <= 50vh, i.e. viewport height >= 560px */
-@media (max-height: 559px) { #preview { display: contents; } .preview { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding-top: .5rem; } }
+html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
+/* Short viewports (landscape): only the canvas is pinned, the slider scrolls away. */
+@media (max-height: 559px) { html:has(#preview .crop-control:not([hidden])) { --pin-extra: 0px; } #preview { display: contents; } .preview { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 6px 8px -6px rgba(0,0,0,.35); margin-inline: -1rem; padding: .5rem 1rem 0; } }
 @media (min-width: 900px) {
   #app:not([hidden]) { display: grid; grid-template-columns: minmax(0, 27.5rem) minmax(0, 1fr); column-gap: 3rem; align-items: start; }
   .intro { grid-column: 1 / -1; }
   #steps { grid-column: 1; grid-row: 2; }
-  #preview { grid-column: 2; grid-row: 2; top: 1rem; border-bottom: 0; padding: 0; display: block; }
+  #preview { grid-column: 2; grid-row: 2; top: 1rem; border-bottom: 0; box-shadow: none; margin-inline: 0; padding: 0; display: block; }
+  .preview { position: static; box-shadow: none; border: 0; margin-inline: 0; padding: 0; }
   #preview .preview-canvas { width: min(100%, calc((100vh - 9rem) * var(--ar, .8))); width: min(100%, calc((100dvh - 9rem) * var(--ar, .8))); margin: 0 auto 1rem; }
   #preview .crop-control { margin-bottom: 0; }
 }

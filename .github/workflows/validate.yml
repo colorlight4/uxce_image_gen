@@ -50,6 +50,9 @@ jobs:
           cp -r src _site/src && find _site/src -name '*.test.mjs' -delete
           cp scripts/validate-config.mjs _site/scripts/
           cp scripts/vendor/config-validator.mjs _site/scripts/vendor/
+          # one build id for config + schema + validator (cache consistency, T-078)
+          sed -i "s/BUILD_ID = ''/BUILD_ID = '${GITHUB_SHA}'/" _site/src/build-id.mjs
+          grep -q "BUILD_ID = '${GITHUB_SHA}'" _site/src/build-id.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
