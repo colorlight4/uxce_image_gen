@@ -40,7 +40,7 @@ scripts/
   vendor/ajv2020.bundle.mjs
 src/
   main.mjs              Bootstrap: load config, validate, build UI, wire events
-  config-loader.mjs     fetch config/active.json → year config → validate → cache
+  config-loader.mjs     fetch config/active.json → year config → validate (build-id.json → ?v= on every file, see T-078)
   state.mjs             App state (phase, format, image, crop, features), pub/sub
   render.mjs            renderScene(ctx, scene): photo → mask → texts → logo
   text-layout.mjs       Auto-fit font size (max→min) + wrapping for a box

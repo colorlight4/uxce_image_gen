@@ -51,8 +51,8 @@ jobs:
           cp scripts/validate-config.mjs _site/scripts/
           cp scripts/vendor/config-validator.mjs _site/scripts/vendor/
           # one build id for config + schema + validator (cache consistency, T-078)
-          sed -i "s/BUILD_ID = ''/BUILD_ID = '${GITHUB_SHA}'/" _site/src/build-id.mjs
-          grep -q "BUILD_ID = '${GITHUB_SHA}'" _site/src/build-id.mjs
+          echo "{\"id\":\"${GITHUB_SHA}\"}" > _site/build-id.json
+          grep -q "\"id\":\"${GITHUB_SHA}\"" _site/build-id.json
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

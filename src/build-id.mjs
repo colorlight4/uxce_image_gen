@@ -1,5 +1,2 @@
-// The deploy job replaces the empty id below with the commit sha, so config, schema and validator
-// are requested as one set (?v=<sha>). Empty (local, tests) = URLs unchanged.
-export const BUILD_ID = '';
-
-export const versioned = (path, id = BUILD_ID) => (id ? `${path}?v=${encodeURIComponent(id)}` : path);
+// Pure helper: append ?v=<id> only when an id is set (the deploy writes it to /build-id.json).
+export const versioned = (path, id = '') => (id ? `${path}?v=${encodeURIComponent(id)}` : path);
