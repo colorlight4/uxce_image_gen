@@ -14,10 +14,16 @@ export function footerItems(config) {
   ].filter(Boolean);
 }
 
+// The logo is a CSS mask filled with currentColor (works in light and dark mode). The hidden <img> only gives
+// the box its size; the accessible name sits on the link (or the span), because a hidden img is not announced.
 export function buildHeader(config) {
-  const img = h('img', { src: config.brand.logo, alt: config.event.name, height: 32 });
+  const img = h('img', { src: config.brand.logo, alt: '', height: 32 });
+  const logo = h('span', { class: 'site-logo' }, img);
+  logo.style.setProperty('--logo-url', `url("${new URL(config.brand.logo, document.baseURI).href}")`); // absolute: a url() in a custom property resolves against the stylesheet; CSSOM, so style-src 'self' stays untouched
   const { homeUrl } = config.site ?? {};
-  return h('header', { class: 'site-header' }, homeUrl ? h('a', { href: homeUrl, rel: 'noopener' }, img) : img);
+  if (homeUrl) logo.setAttribute('aria-hidden', 'true');
+  else { logo.setAttribute('role', 'img'); logo.setAttribute('aria-label', config.event.name); }
+  return h('header', { class: 'site-header' }, homeUrl ? h('a', { href: homeUrl, rel: 'noopener', 'aria-label': config.event.name }, logo) : logo);
 }
 
 export function buildFooter(config) {

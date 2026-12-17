@@ -53,9 +53,11 @@ Acceptance criteria:
 
 ### R4 — Config-only maintenance
 
-- One year config (`config/<year>.json`) + `assets/<year>/` control: masks, colors, logo, fonts,
+- One year config (`config/<year>.json`) + `assets/<year>/` control: masks, colors, logo,
   images, taglines, headlines, formats, layout boxes, feature toggles, phase dates, caption
   template, event meta.
+- `assets/shared/` holds what is the same every year (brand fonts + their OFL texts); config may
+  reference it. Per year: logo, colors, photos, masks. Brand checklist: `docs/MAINTENANCE.md`.
 - `config/active.json` points to the active year.
 - Validated in the browser at load (banner with field-path errors) and in CI
   (`node scripts/check-config.mjs`) on every push/PR.
@@ -97,15 +99,19 @@ Acceptance criteria:
 
 ### R7 — Branding from config
 
-- Logo (SVG), fonts (WOFF2, self-hosted, preloaded with `document.fonts.load` + timeout and visible
+- Logo (SVG preferred, PNG works; per year; optional `brand.logoColor` tints a single-colour logo in
+  the picture, the page header tints it with a CSS mask), fonts (WOFF2, self-hosted, preloaded with `document.fonts.load` + timeout and visible
   error), colors (named tokens), masks (PNG with transparent window), per-format layout boxes in px.
 - Acceptance: swapping `brand.logo` in config changes the preview without code changes.
 
-### R7b — Fonts (placeholder policy)
+### R7b — Fonts
 
-- Placeholder font is Inter (OFL). The final 2027 font is pending from Felix (answer 1c: fall back
-  to an OFL font if the brand font's license doesn't allow web embedding).
-- The license check for the shipped font is a launch checklist item (M7).
+- Brand fonts are the website's: Mulish 900 (headings, picture text), Poppins 500/700 (page text),
+  all SIL OFL 1.1, self-hosted WOFF2 in `assets/shared/fonts/` (same every year), licence texts
+  alongside, sources and hashes in `THIRD_PARTY_NOTICES.md`. `brand.fonts[0]` = headings and
+  picture text; the page body uses the family of `brand.fonts[1]`. Fallback: system-ui.
+- Placeholder policy closed (T-080): Inter is no longer used. Logo is UXcamp Europe's own interim
+  PNG until the final SVG (T-041).
 
 ### R8 — Accessibility (WCAG 2.2 AA)
 

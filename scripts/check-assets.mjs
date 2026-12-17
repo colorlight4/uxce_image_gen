@@ -1,5 +1,5 @@
 // Checks that every file the config references actually exists (JSON Schema cannot).
-// Also flags orphans: files under assets/<year>/ the config does not reference.
+// Referenced files under assets/shared/ must exist too. Orphan check: assets/<year>/ only (shared files serve every year).
 
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

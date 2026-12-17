@@ -7,7 +7,30 @@ SIL Open Font License 1.1. Placeholder until the 2027 brand font is confirmed (s
 It is `web/Inter-Bold.woff2` from the official rsms/inter release v4.1
 (https://github.com/rsms/inter/releases/tag/v4.1, `Inter-4.1.zip`, sha256
 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e), full character set (2852 glyphs, Latin incl.
-umlauts/ß/typographic punctuation). It replaces an earlier Google Fonts subset that was mostly Cyrillic.
+umlauts/ß/typographic punctuation). It replaces an earlier Google Fonts subset that was mostly Cyrillic. No longer referenced by config/2027.json; kept in the repo as an unused file.
+
+## Poppins and Mulish (brand fonts)
+
+`assets/shared/fonts/` contains Poppins and Mulish, licensed under the SIL Open Font License 1.1
+(texts: `assets/shared/fonts/OFL-Poppins.txt`, `assets/shared/fonts/OFL-Mulish.txt`).
+
+Source: npm packages `@fontsource/poppins` 5.3.1 and `@fontsource/mulish` 5.3.1 (`npm pack`, WOFF2,
+latin subset, from the package's `files/` folder). Files with sha256:
+- `poppins-latin-500-normal.woff2`  cd36de204aca2d5fa263a731f7c20009b5e3d754ba1f1e03c33e93a48f3e7446
+- `poppins-latin-700-normal.woff2`  9338e65fc077355c7a87ae0d64cc101e23b9bf8ad78ae65f0f319c857311b526
+- `mulish-latin-900-normal.woff2`   994de9ca5eefec67908068fd2281f8160bbb02e385574b77aba2ecee7c63ec67
+
+Used because these are the typefaces on https://www.uxcampeurope.org/ (checked 2026-12-17). All three
+contain ä ö ü ß – ’ … (verified with fontTools). Nothing is loaded from the website or a CDN at runtime.
+
+## UXcamp Europe logo (interim PNG)
+
+`assets/2027/logo.png` is UXcamp Europe's own logo, interim PNG. Source URL:
+https://images.squarespace-cdn.com/content/v1/67715146f9dee9435d91946a/b84f92a7-c1ee-44bf-9d57-56af63caa4d5/Group+27.png
+(fetched with `Accept: image/png`; the CDN otherwise serves WebP), downloaded 2026-12-17, 2500×672 px
+RGBA, near-white single colour, sha256 bdcc32712380cfd2760018184f09c567ddd807433d9a9b82ae7706df38274b5b.
+Owned by UXcamp Europe, not open-licensed; used with the organisers' own tool. Interim until the final
+SVG (see TASKS.md T-041). The picture tints it with `brand.logoColor`; the page header tints it via CSS mask.
 
 ## ajv + ajv-formats (config validation)
 

@@ -7,15 +7,17 @@
 @supports (height: 1svh) { :root { --pin-h: clamp(180px, 30svh, 280px); } } /* svh: stays put while Safari's toolbar moves */
 html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 1rem + 8px); }
 @media (min-width: 900px) { html { scroll-padding-top: 1rem; } }
-body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+body { margin: 0; font: 16px/1.5 var(--font-body, system-ui, sans-serif); background: var(--bg); color: var(--fg); }
 main { max-width: 70rem; margin: 0 auto; padding: 0 1rem 1rem; }
-h1, h2, legend { font-family: var(--font-heading, system-ui, sans-serif); }
+h1, h2, legend, .btn-primary { font-family: var(--font-heading, system-ui, sans-serif); }
 h1 { font-size: 1.5rem; line-height: 1.2; margin: .5rem 0 .25rem; }
 .subtitle { margin: 0 0 .75rem; color: var(--muted); }
 .privacy { color: var(--muted); font-size: .875rem; margin: .25rem 0 0; width: 100%; }
 .site-header { max-width: 70rem; margin: 0 auto; padding: .75rem 1rem 0; }
-.site-header a { display: inline-block; min-height: 44px; }
-.site-header img { display: block; height: 32px; width: auto; margin: 6px 0; }
+.site-header a { display: inline-block; min-height: 44px; color: inherit; }
+/* logo tinted with the text colour (T-080): the PNG is only a mask, so light and dark mode both work */
+.site-logo { display: block; width: fit-content; margin: 6px 0; background: currentColor; -webkit-mask: var(--logo-url) center / contain no-repeat; mask: var(--logo-url) center / contain no-repeat; }
+.site-logo img { display: block; height: 32px; width: auto; visibility: hidden; }
 .site-footer { max-width: 70rem; margin: 0 auto; padding: 0 1rem 1rem; font-size: .875rem; color: var(--muted); }
 .site-footer p { margin: 0; display: flex; flex-wrap: wrap; column-gap: 1.25rem; align-items: center; } /* whole items wrap; no separators to dangle */
 .site-footer a { display: inline-block; line-height: 44px; color: var(--fg); }
@@ -44,7 +46,7 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .choice-text { flex-direction: row; align-items: center; width: 100%; padding: .6rem .9rem; border: 3px solid var(--line); border-radius: 6px; }
 .choice-text:has(input:checked) { border-color: var(--fg); }
 /* selection not by colour alone (WCAG 1.4.1): outer ring (no layout shift) + ✓ badge, decorative */
-.choice-image:has(input:checked) img { box-shadow: 0 0 0 3px var(--accent); }
+.choice-image:has(input:checked) img { box-shadow: 0 0 0 3px var(--accent), 0 0 0 4px var(--fg); } /* 1px outer line: accent alone is under 3:1 on white */
 .choice-image:has(input:checked)::after { content: "✓" / ""; position: absolute; top: .4rem; left: .4rem; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; font-weight: 700; line-height: 1; color: var(--on-accent, var(--bg)); background: var(--accent, var(--fg)); border-radius: 50%; }
 .choice:has(input:focus-visible) img, .choice-text:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 4px; }
 .banner { border: 4px solid var(--err); padding: 1rem; border-radius: 6px; }
@@ -102,7 +104,7 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .choice-format:has(input:checked) { border-color: var(--fg); font-weight: 700; }
 
 /* M6b T-070: one full-width primary, small secondary, spinner in the primary, info line */
-.btn-primary { width: 100%; min-height: 56px; font-size: 1.0625rem; color: var(--on-accent, var(--bg)); background: var(--accent, var(--fg)); border: 0; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: .6rem; }
+.btn-primary { font-family: var(--font-heading, system-ui, sans-serif); width: 100%; min-height: 56px; font-size: 1.0625rem; color: var(--on-accent, var(--bg)); background: var(--accent, var(--fg)); border: 0; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: .6rem; }
 .btn-icon { display: inline-flex; }
 .icon { width: 24px; height: 24px; flex: none; }
 .btn-spinner { width: 1em; height: 1em; border: .18em solid currentColor; border-right-color: transparent; border-radius: 50%; animation: btn-spin .8s linear infinite; }
@@ -112,7 +114,7 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 
 /* M6b T-076: uploaded photo tile (the drop zone's selected face) */
 .dropzone.is-uploaded { border: 0; padding: 0; justify-content: flex-start; width: auto; }
-.upload-thumb { display: block; width: 5.5rem; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; box-shadow: 0 0 0 3px var(--accent); }
+.upload-thumb { display: block; width: 5.5rem; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; box-shadow: 0 0 0 3px var(--accent), 0 0 0 4px var(--fg); } /* 1px outer line: accent alone is under 3:1 on white */
 .upload-thumb[hidden] { display: none; }
 .dropzone.is-uploaded .dropzone-idle, .dropzone.is-uploaded .dropzone-active { display: none; }
 /* ✓ badge like the organizer tiles (selection not by colour alone, WCAG 1.4.1) */

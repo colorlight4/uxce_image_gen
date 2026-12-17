@@ -52,18 +52,17 @@
     "privacyUrl": "https://www.uxcampeurope.org/privacy"
   },
   "brand": {
-    "logo": "assets/2027/logo.svg",
+    "logo": "assets/2027/logo.png",
+    "logoColor": "ink",
     "colors": {
       "ink": "#141414",
       "paper": "#FAF7F2",
-      "accent": "#FF4D2E"
+      "accent": "#A7AB4F"
     },
     "fonts": [
-      {
-        "family": "Inter",
-        "file": "assets/2027/fonts/inter-bold.woff2",
-        "weight": 700
-      }
+      { "family": "Mulish", "file": "assets/shared/fonts/mulish-latin-900-normal.woff2", "weight": 900 },
+      { "family": "Poppins", "file": "assets/shared/fonts/poppins-latin-500-normal.woff2", "weight": 500 },
+      { "family": "Poppins", "file": "assets/shared/fonts/poppins-latin-700-normal.woff2", "weight": 700 }
     ],
     "variants": [
       { "id": "default", "label": "Default" }

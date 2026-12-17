@@ -57,6 +57,7 @@ export function buildScene(config, state, formatName = state.format ?? config.de
     colors: { ...config.brand.colors, ...variant.colorOverrides },
     fontFamily: font?.family,
     fontWeight: font?.weight ?? 700,
+    logoColor: config.brand.logoColor,
     crop: state.crops?.[formatName] ?? DEFAULT_CROP,
     upload: state.upload ?? null, // user ImageBitmap (memory only); replaces the organizer photo
     files: { photo: state.upload ? undefined : config.images.find((i) => i.id === state.imageId)?.file, mask: variant.maskOverrides?.[formatName] ?? format.mask, logo: config.brand.logo },
@@ -83,11 +84,20 @@ function drawCover(ctx, img, box, crop) {
   ctx.drawImage(img, box.x + l.x, box.y + l.y, l.w, l.h);
 }
 
-function drawContain(ctx, img, box) {
+// tint: optional CSS color; paints the image's shape in that color (source-in on an offscreen canvas).
+function drawContain(ctx, img, box, tint) {
   const k = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
   const w = img.naturalWidth * k;
   const h = img.naturalHeight * k;
-  ctx.drawImage(img, box.x + (box.width - w) / 2, box.y + (box.height - h) / 2, w, h);
+  const [x, y] = [box.x + (box.width - w) / 2, box.y + (box.height - h) / 2];
+  if (!tint) return void ctx.drawImage(img, x, y, w, h);
+  const c = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(Math.ceil(w), Math.ceil(h)) : Object.assign(document.createElement('canvas'), { width: Math.ceil(w), height: Math.ceil(h) });
+  const t = c.getContext('2d');
+  t.drawImage(img, 0, 0, w, h);
+  t.globalCompositeOperation = 'source-in';
+  t.fillStyle = tint;
+  t.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(c, x, y, w, h);
 }
 
 function drawText(ctx, scene, box, text) {
@@ -127,5 +137,5 @@ export function renderScene(ctx, scene, assets) {
   drawText(ctx, scene, format.tagline, scene.texts.tagline);
   drawText(ctx, scene, format.headline, scene.texts.headline);
   for (const key of ['name', 'role', 'sessionTitle']) drawText(ctx, scene, format[key], scene.texts[key]);
-  if (assets.logo && format.logo) drawContain(ctx, assets.logo, format.logo);
+  if (assets.logo && format.logo) drawContain(ctx, assets.logo, format.logo, scene.colors[scene.logoColor]);
 }

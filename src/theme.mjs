@@ -20,5 +20,7 @@ export function applyBrand(config, root = document.documentElement) {
   set('--ink', ink);
   set('--paper', paper);
   set('--on-accent', pickOnAccent(accent, ink));
-  set('--font-heading', `"${config.brand.fonts[0].family}", system-ui, sans-serif`);
+  const { fonts } = config.brand;
+  set('--font-heading', `"${fonts[0].family}", system-ui, sans-serif`);
+  set('--font-body', `"${(fonts[1] ?? fonts[0]).family}", system-ui, sans-serif`);
 }

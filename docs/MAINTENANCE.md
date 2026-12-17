@@ -43,10 +43,13 @@ tagline must read naturally before "UXcamp Europe 2027".
 text color changes everywhere at once. Add a new token only if you also point a box at it.
 
 ### Replace the logo
-Overwrite `assets/2027/logo.svg` (keep the filename) or update `brand.logo` to the new path.
+Overwrite `assets/2027/logo.png` (keep the filename) or update `brand.logo` to the new path. PNG or
+SVG both work. If the logo is one colour (e.g. white), set `brand.logoColor` to a `brand.colors`
+token so the picture tints it; the page header tints it automatically.
 
 ### Swap a font
-1. Put the WOFF2 in `assets/2027/fonts/` — **check the license allows web embedding first**.
+Fonts are shared across years and live in `assets/shared/fonts/`.
+1. Put the WOFF2 in `assets/shared/fonts/` — **check the license allows web embedding first**.
 2. Update `brand.fonts[0].file` (+ family/weight if it's a different typeface).
 Boxes without an explicit `family` use `brand.fonts[0]`.
 
@@ -99,7 +102,7 @@ Each format has a mask PNG (`formats.<f>.mask`) drawn over the photo:
 1. Copy `config/2027.json` → `config/<newYear>.json` (Add file → copy → paste, in the web editor).
 2. In the new file: `event.year` and `event.dateLine`, hashtags (`#uxce28`…), `phase.auto` dates,
    headlines, taglines.
-3. Create `assets/<newYear>/` with: `logo.svg`, `fonts/*.woff2` (license!), `masks/*.png` (one
+3. Create `assets/<newYear>/` with: `logo.png` (or .svg; fonts are shared, see the brand checklist), `masks/*.png` (one
    per format, exported from Figma at the exact canvas size), `photos/*.jpg`.
 4. Update every `assets/2027/...` path in the new config to `assets/<newYear>/...` (search &
    replace "2027" in the file — `event.year`, date lines, hashtags and `phase.auto` dates too).
@@ -109,6 +112,23 @@ Each format has a mask PNG (`formats.<f>.mask`) drawn over the photo:
 
 Gotcha: keep old `assets/<year>/` folders and old configs — they cost nothing and keep old years'
 links honest.
+
+## New year: brand checklist
+
+**Replace every year** (in `assets/<year>/` and `config/<year>.json`):
+- **Logo** (`brand.logo`). If it is white or one colour, set `brand.logoColor` to a `brand.colors`
+  token so the picture tints it. The page header tints it automatically.
+- **Colours** (`brand.colors`, incl. `accent`). Then check contrast: button text on `accent` ≥ 4.5:1,
+  and the selection ring against the page background ≥ 3:1.
+- **Photos** (`images[]`).
+- **Masks** (`formats.<f>.mask`): one PNG per format at exact canvas size.
+- **Dates and event text**: `event.*`, `phase.auto`, hashtags.
+
+**Stays the same** (`assets/shared/`):
+- **Fonts** (`brand.fonts` points at `assets/shared/fonts/…`). Mulish 900 for headings, Poppins 500/700
+  for text (SIL OFL). First entry = headings; the second entry's family = page text. Only touch these
+  if the website's typefaces change; then follow "Swap a font" and update `THIRD_PARTY_NOTICES.md`.
+- **UI icons**: built into the code.
 
 ## Checklist: Switch to recap mode
 

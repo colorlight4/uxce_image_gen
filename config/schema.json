@@ -163,8 +163,13 @@
       "properties": {
         "logo": {
           "$ref": "#/$defs/filePath",
-          "description": "Logo file drawn into each format's logo box (SVG preferred).",
-          "examples": ["assets/2027/logo.svg"]
+          "description": "Logo file drawn into each format's logo box (SVG preferred, PNG works). Per year: lives in assets/<year>/.",
+          "examples": ["assets/2027/logo.png"]
+        },
+        "logoColor": {
+          "type": "string",
+          "description": "Optional. Name of a brand.colors token. The picture draws the (single-colour) logo tinted with that color; unset draws the logo as it is. Use it when the logo file is white or the wrong color for the picture background.",
+          "examples": ["ink"]
         },
         "colors": {
           "type": "object",
@@ -177,8 +182,8 @@
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/font" },
-          "description": "Self-hosted WOFF2 fonts. The first entry is the default for text boxes without a family. All files must live under assets/<year>/fonts/ (check the license before adding).",
-          "examples": [[{ "family": "Inter", "file": "assets/2027/fonts/Inter-Bold.woff2", "weight": 700 }]]
+          "description": "Self-hosted WOFF2 fonts. The first entry is the heading font and the default for picture text; the page body uses the family of the second entry (or the first if there is only one). Fonts are the same every year, so files live under assets/shared/fonts/ (check the license before adding).",
+          "examples": [[{ "family": "Mulish", "file": "assets/shared/fonts/mulish-latin-900-normal.woff2", "weight": 900 }]]
         },
         "variants": {
           "type": "array",
@@ -527,8 +532,8 @@
         },
         "file": {
           "$ref": "#/$defs/filePath",
-          "description": "WOFF2 file under assets/<year>/fonts/.",
-          "examples": ["assets/2027/fonts/Inter-Bold.woff2"]
+          "description": "WOFF2 file, normally under assets/shared/fonts/ (fonts are the same every year).",
+          "examples": ["assets/shared/fonts/poppins-latin-500-normal.woff2"]
         },
         "weight": {
           "type": "integer",
@@ -578,9 +583,9 @@
     },
     "filePath": {
       "type": "string",
-      "pattern": "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$",
-      "description": "Path relative to the repo root, inside assets/<year>/. Must exist — the config check verifies it.",
-      "examples": ["assets/2027/logo.svg"]
+      "pattern": "^assets/([0-9]{4}|shared)/[A-Za-z0-9._\\-/]+$",
+      "description": "Path relative to the repo root, inside assets/<year>/ (changes every year) or assets/shared/ (same every year, e.g. fonts). Must exist — the config check verifies it.",
+      "examples": ["assets/2027/logo.png", "assets/shared/fonts/poppins-latin-500-normal.woff2"]
     },
     "hexColor": {
       "type": "string",

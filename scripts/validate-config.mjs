@@ -17,6 +17,8 @@ export function crossChecks(c) {
     else if (!f.enabled) errs.push(`defaultFormat: "${c.defaultFormat}" is disabled (formats.${c.defaultFormat}.enabled is false)`);
   }
   const colorNames = Object.keys((c.brand || {}).colors || {});
+  const lc = (c.brand || {}).logoColor;
+  if (lc !== undefined && !colorNames.includes(lc)) errs.push(`brand.logoColor: "${lc}" is not one of brand.colors ([${colorNames.join(', ')}])`);
   const fontFams = new Set(((c.brand || {}).fonts || []).map((f) => f.family));
   for (const [fName, f] of Object.entries(c.formats || {})) {
     for (const b of ['tagline', 'headline', 'name', 'role', 'sessionTitle']) {
