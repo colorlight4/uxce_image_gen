@@ -1,4 +1,5 @@
 // Preview canvas: renders via renderScene, rAF-batched, sized to CSS width × devicePixelRatio.
+// T-068: the dashed grid-crop lines + caption appear only when features.gridOverlay is on.
 import { h } from './dom.mjs';
 import { gridCropRect, gridCropScale } from '../grid-crop.mjs';
 import { buildScene, loadAssets, renderScene } from '../render.mjs';
@@ -9,6 +10,7 @@ export function buildPreview(config, state) {
   const caption = h('p', { class: 'preview-caption' }, 'Dashed lines: what your profile grid shows.');
   caption.hidden = true;
   const root = h('section', { class: 'preview', 'aria-label': 'Preview' }, canvas, caption, errors);
+  const showGrid = config.features.gridOverlay === true;
   let shownKey = '';
 
   let raf = 0;
@@ -28,9 +30,12 @@ export function buildPreview(config, state) {
     const ctx = canvas.getContext('2d');
     ctx.setTransform(canvas.width / scene.format.width, 0, 0, canvas.width / scene.format.width, 0, 0);
     renderScene(ctx, scene, assets);
-    caption.hidden = scene.formatName !== 'portrait';
-    if (!caption.hidden) drawGridCrop(ctx, scene.format, canvas);
-    canvas.setAttribute('aria-label', `Preview, ${scene.formatName} format: ${scene.texts.tagline} ${scene.texts.headline}`);
+    const show = showGrid && scene.formatName === 'portrait';
+    caption.hidden = !show;
+    if (show) drawGridCrop(ctx, scene.format, canvas);
+    // Headline is optional (T-075): the alt text reads tagline → headline (if any) → logo.
+    const texts = [scene.texts.tagline, scene.texts.headline, assets.logo ? 'logo' : ''].filter(Boolean).join(' ');
+    canvas.setAttribute('aria-label', `Preview, ${scene.formatName} format: ${texts}`);
     const key = missing.map((m) => `${m.role}:${m.file}`).join('|');
     if (key === shownKey) return; // same list: don't rebuild, or screen readers re-announce the alerts
     shownKey = key;

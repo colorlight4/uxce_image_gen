@@ -1,5 +1,11 @@
 // Step 3: share (where the browser can share files) or download, from a pre-generated blob.
 // The tap handlers never render: that would burn the user activation iOS needs for share().
+// T-070: one full-width primary + one small secondary, split by device. Desktop (fine pointer):
+// "Download image" primary, "Share image" secondary. Share-capable touch device: "Save or share"
+// primary (the OS sheet holds "Save Image" + Instagram), "Download instead" secondary.
+// The primary keeps its label while preparing (aria-disabled + spinner, no "Preparing…" swap).
+// A tap on a download button during prep runs once the blob is ready; a tap on share during prep
+// shows the "try again in a moment" message (never await before share()).
 import { h } from './dom.mjs';
 import { exportBlob as realExport } from '../export.mjs';
 import { createPreparer, shareMode, shareOrDownload } from '../share.mjs';
@@ -12,6 +18,9 @@ const HINTS = {
   facebook: 'Tap the ••• menu at the top right, then choose "Open in browser".',
 };
 const userAgent = (deps = {}) => deps.ua ?? (deps.nav ?? globalThis.navigator)?.userAgent;
+const finePointer = (mm = globalThis.matchMedia) => { try { return !!mm?.('(pointer: fine)')?.matches; } catch { return false; } };
+const MIME_NAMES = { 'image/jpeg': 'JPG', 'image/png': 'PNG' };
+const DONE = (r) => `Done (${Math.round(r.blob.size / 1024)} KB). Check your downloads.`;
 
 // One-line notice at the top of the steps for in-app users, so nobody builds a picture and gets stuck.
 export function buildInAppNotice(deps = {}) {
@@ -43,23 +52,46 @@ function buildFallbackPanel(app, deps) {
     h('p', {}, "This in-app browser can't save images."), h('p', {}, HINTS[app]), copy, urlBox, status);
 }
 
-// deps are injectable for tests: { exportBlob, nav, delay, ua, href, later }
+// deps are injectable for tests: { exportBlob, nav, delay, ua, href, later, matchMedia }
 export function buildDownloadStep(config, state, fontsReady, deps = {}) {
-  const { exportBlob = realExport, nav = globalThis.navigator, delay, later } = deps;
+  const { exportBlob = realExport, nav = globalThis.navigator, delay, later, matchMedia } = deps;
   const { inApp, app } = detectInAppBrowser(userAgent(deps));
   if (inApp) return buildFallbackPanel(app, deps);
-  const primary = h('button', { type: 'button', class: 'btn' }, 'Preparing image…');
-  primary.disabled = true;
-  const secondary = h('button', { type: 'button', class: 'btn btn-secondary' }, 'Download instead');
+  const desktop = finePointer(matchMedia);
+  const label = h('span', { class: 'btn-label' });
+  const spinner = h('span', { class: 'btn-spinner', 'aria-hidden': 'true' });
+  spinner.hidden = true;
+  const primary = h('button', { type: 'button', class: 'btn btn-primary' }, label, spinner);
+  primary.setAttribute('aria-disabled', 'true');
+  const secondary = h('button', { type: 'button', class: 'btn btn-secondary' }, 'Share image');
   secondary.hidden = true;
   // One announcement channel only (T-052c). Results: status paragraph. Errors: separate alert card, hidden when empty.
   const msg = h('p', { class: 'export-msg', role: 'status' });
   const errCard = h('p', { class: 'error-card', role: 'alert' });
   errCard.hidden = true;
+  // Quiet info line under the buttons (T-070): file type + size of the current format.
+  const info = h('p', { class: 'export-info' });
+  const setInfo = (s) => {
+    const f = config.formats[s.format];
+    info.textContent = `${MIME_NAMES[f.export.mimeType] ?? f.export.mimeType} · ${f.width} × ${f.height} · ready for Instagram and LinkedIn`;
+  };
   const setMsg = (text) => { msg.textContent = text; };
   const setErr = (text) => { errCard.textContent = text; errCard.hidden = !text; };
+  const setPreparing = (on) => {
+    spinner.hidden = !on;
+    primary.setAttribute('aria-disabled', on ? 'true' : 'false');
+  };
   let busy = false; // a share is pending: onChange must not re-enable the buttons
   let retry = false; // primary acts as "Try again" after an export error
+  let downloadWhenReady = false; // download tapped during prep: run it once the blob is ready
+
+  // Which button does what (T-070 device split). shareNow is refined on every ready result.
+  let shareNow = shareMode(nav, new File([new Blob()], 'sharepic.jpg', { type: 'image/jpeg' })) === 'share';
+  const actionSet = () => desktop
+    ? { main: 'Download image', mainShares: false, alt: 'Share image', showAlt: shareNow, altShares: true }
+    : shareNow
+      ? { main: 'Save or share', mainShares: true, alt: 'Download instead', showAlt: true, altShares: false }
+      : { main: 'Download image', mainShares: false, alt: '', showAlt: false, altShares: false };
 
   const prep = createPreparer({
     make: async () => {
@@ -69,26 +101,39 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
     delay,
     later,
     onChange() {
+      const wasRetry = retry;
       const r = prep.get();
       const err = prep.getError();
       setMsg('');
       setErr('');
       retry = false;
-      secondary.hidden = true;
-      primary.disabled = true;
-      primary.textContent = 'Preparing image…';
       if (err) {
         setErr(err.message);
         retry = true;
-        primary.textContent = 'Try again';
-        primary.disabled = busy;
+        label.textContent = 'Try again';
+        setPreparing(false);
       } else if (r) {
         r.file = new File([r.blob], `uxcamp-europe-sharepic.${r.mimeType === 'image/png' ? 'png' : 'jpg'}`, { type: r.mimeType });
-        const share = shareMode(nav, r.file) === 'share';
-        primary.textContent = share ? 'Share image' : 'Download image';
-        secondary.hidden = !share;
-        primary.disabled = busy;
+        shareNow = shareMode(nav, r.file) === 'share';
+        const a = actionSet();
+        label.textContent = a.main;
+        secondary.textContent = a.alt;
+        secondary.hidden = !a.showAlt;
+        setPreparing(false);
+        if (downloadWhenReady && !busy) {
+          downloadWhenReady = false;
+          download();
+        }
+      } else {
+        // Preparing: the label keeps its meaning (R4) — no "Preparing image…" swap. Spinner +
+        // aria-disabled say "not ready"; a download tap during prep is deferred, not lost.
+        const a = actionSet();
+        if (wasRetry || !label.textContent) label.textContent = a.main;
+        secondary.textContent = a.alt;
+        secondary.hidden = !a.showAlt;
+        setPreparing(true);
       }
+      primary.disabled = secondary.disabled = busy; // a pending share keeps both truly disabled
     },
   });
 
@@ -97,15 +142,21 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
     const r = prep.get();
     if (!r) { setMsg('Preparing image… try again in a moment.'); return false; }
     h('a', { href: r.url, download: r.file.name }).click();
+    setMsg(DONE(r));
     return true;
+  };
+  // A tap while the blob is still building: download waits for the ready blob; share never awaits
+  // before share() (activation), so it only gets the "try again" message.
+  const tapWhilePreparing = (shares) => {
+    if (shares) setMsg('Preparing image… try again in a moment.');
+    else downloadWhenReady = true;
   };
   primary.addEventListener('click', async () => {
     if (retry) return prep.schedule();
     const r = prep.get();
-    if (!r) return;
-    if (shareMode(nav, r.file) !== 'share') {
+    if (!r) return tapWhilePreparing(actionSet().mainShares);
+    if (!actionSet().mainShares) {
       download();
-      setMsg(`Done (${Math.round(r.blob.size / 1024)} KB). Check your downloads.`);
       return;
     }
     busy = true;
@@ -116,19 +167,19 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
       if (res.message && downloaded) setMsg(res.message); // else keep the "Preparing…" message
     } finally {
       busy = false;
-      primary.disabled = !prep.get() && !retry;
-      secondary.disabled = false;
+      primary.disabled = secondary.disabled = false;
     }
   });
   secondary.addEventListener('click', () => {
     const r = prep.get();
-    if (!r) return;
+    if (!r) return tapWhilePreparing(actionSet().altShares);
     download();
-    setMsg(`Done (${Math.round(r.blob.size / 1024)} KB). Check your downloads.`);
   });
 
   state.subscribe(prep.schedule);
+  state.subscribe(setInfo);
+  setInfo(state.get());
   fontsReady.then(prep.schedule);
   prep.schedule();
-  return h('div', { class: 'step' }, h('h2', { class: 'step-title' }, '3. Share or download'), buildLook(config, state), buildCaptionBlock(config, state), primary, secondary, msg, errCard);
+  return h('div', { class: 'step' }, h('h2', { class: 'step-title' }, '3. Share or download'), buildLook(config, state), buildCaptionBlock(config, state), primary, secondary, msg, errCard, info);
 }

@@ -34,9 +34,9 @@ for (const [w, h] of [[1600, 1200], [1200, 1600], [4000, 500]]) {
   assert.ok(l.x <= 1e-9 && l.y <= 1e-9 && l.x + l.w >= box.width - 1e-9 && l.y + l.h >= box.height - 1e-9);
 }
 
-// every enabled format: export size matches config/R2, story boxes inside the safe zone
+// every R2 format (all three stay fully configured even while square/story are disabled): export size matches config/R2
 const R2 = { portrait: [1080, 1350], square: [1080, 1080], story: [1080, 1920] };
-for (const [name, f] of Object.entries(config.formats).filter(([, f]) => f.enabled)) {
+for (const [name, f] of Object.entries(config.formats).filter(([n]) => n in R2)) {
   const { blob } = await exportBlob(config, { ...st.get(), format: name });
   assert.deepEqual([blob.w, blob.h], R2[name], name);
   assert.deepEqual([f.width, f.height], R2[name]);
@@ -51,9 +51,9 @@ for (const b of [s.photo, s.tagline, s.headline, s.logo]) assert.ok(b.y >= 250 &
 st.set({ imageId: 'other', upload: null, crops: {} });
 assert.deepEqual(st.get().crops, {});
 
-// T-027: switching state.format re-targets export; labels; enabled formats only
+// T-027/T-069: labels say the use first ("Post"), ratio as secondary text; disabled formats are not offered
 const { formatLabel } = await import('./ui/format-picker.mjs');
-assert.deepEqual(Object.entries(config.formats).filter(([, f]) => f.enabled !== false).map(([id, f]) => formatLabel(id, f)), ['Portrait 4:5', 'Square 1:1', 'Story 9:16']);
+assert.deepEqual(['portrait', 'square', 'story'].map((id) => formatLabel(id, config.formats[id])), ['Post 4:5', 'Square 1:1', 'Story 9:16']);
 const sw = createState(initialState(config, new Date('2020-01-01'), null));
 for (const name of ['story', 'square', 'portrait']) {
   sw.set({ format: name });
@@ -61,16 +61,20 @@ for (const name of ['story', 'square', 'portrait']) {
   assert.deepEqual([blob.w, blob.h], [config.formats[name].width, config.formats[name].height]);
 }
 
-// T-028: mocked clock crossing liveStart swaps phase, headline, taglines, default image in state
+// T-028: mocked clock crossing liveStart swaps phase, taglines, default image in state (headline optional, T-075)
 const { phasePatch } = await import('./state.mjs');
 const pre = createState(initialState(config, new Date(Date.parse(config.phase.auto.liveStart) - 1), null));
 assert.equal(phasePatch(config, pre.get(), new Date(Date.parse(config.phase.auto.liveStart) - 1)), null);
 pre.set(phasePatch(config, pre.get(), new Date(config.phase.auto.liveStart)));
 const sc = buildScene(config, pre.get());
 assert.equal(pre.get().phase, 'live');
-assert.equal(sc.texts.headline, config.phases.live.headline);
+assert.equal(sc.texts.headline, undefined, 'shipped config has no headline (tagline → logo)');
 assert.equal(sc.texts.tagline, config.phases.live.taglines[0]);
 assert.equal(pre.get().imageId, config.phases.live.defaultImage);
+// a headline re-added to a phase in the year config comes back with no code change
+const withHead = structuredClone(config);
+withHead.phases.live.headline = 'See you at UXcamp Europe 2027';
+assert.equal(buildScene(withHead, pre.get()).texts.headline, 'See you at UXcamp Europe 2027');
 // Text features: buildScene adds name/role/sessionTitle only when the feature is on and the text is non-empty.
 const fx = JSON.parse(readFileSync(new URL('../config/fixtures/all-features.json', import.meta.url)));
 const fxTexts = { name: '  Ada Lovelace ', role: 'Designer, Acme', sessionTitle: 'Calm UX', customTagline: 'Hi' };
@@ -98,9 +102,9 @@ assert.deepEqual(keysOf(buildScene(oneOff, fxState())), ['headline', 'name', 'se
 assert.deepEqual(keysOf(buildScene(fx, fxState({ texts: {} }))), ['headline', 'tagline']);
 assert.deepEqual(keysOf(buildScene(fx, fxState({ texts: { name: '   ', role: '', sessionTitle: '\t' } }))), ['headline', 'tagline']);
 
-// shipped config: all four text features are off, so only tagline and headline remain
+// shipped config: all four text features are off and no headline is set (T-075), so only the tagline remains
 const shipped = buildScene(config, { ...initialState(config, new Date('2020-01-01'), 'live'), texts: fxTexts });
-assert.deepEqual(keysOf(shipped), ['headline', 'tagline']);
+assert.deepEqual(keysOf(shipped), ['tagline']);
 const shippedCustom = buildScene(config, { ...initialState(config, new Date('2020-01-01'), 'live'), taglineIndex: -1, texts: fxTexts });
 assert.equal(shippedCustom.texts.tagline, config.phases.live.taglines[0]); // customTagline off: custom ignored
 

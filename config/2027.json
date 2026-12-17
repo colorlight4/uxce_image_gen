@@ -18,19 +18,16 @@
   },
   "phases": {
     "pre": {
-      "headline": "See you at UXcamp Europe 2027",
       "defaultImage": "sketching",
       "taglines": ["I'll be pitching at", "Can't wait for", "See you at"],
       "features": {}
     },
     "live": {
-      "headline": "See you at UXcamp Europe 2027",
       "defaultImage": "audience",
       "taglines": ["I'm at", "I'm pitching at right now", "Join my session at"],
       "features": {}
     },
     "post": {
-      "headline": "See you at UXcamp Europe 2027",
       "defaultImage": "schedule",
       "taglines": ["I've pitched at", "Made friends at", "Had fun at"],
       "features": {}
@@ -42,7 +39,9 @@
     "sessionTitle": false,
     "customTagline": false,
     "variants": false,
-    "caption": false
+    "caption": false,
+    "gridOverlay": false,
+    "organizerCrop": false
   },
   "caption": {
     "template": "{tagline} {eventName} {eventYear} — {hashtags} · {url}"
@@ -104,7 +103,7 @@
       "logo": { "x": 820, "y": 1180, "width": 196, "height": 80 }
     },
     "square": {
-      "enabled": true,
+      "enabled": false,
       "width": 1080,
       "height": 1080,
       "export": { "mimeType": "image/jpeg", "quality": 0.9 },
@@ -121,7 +120,7 @@
       "logo": { "x": 820, "y": 995, "width": 196, "height": 60 }
     },
     "story": {
-      "enabled": true,
+      "enabled": false,
       "width": 1080,
       "height": 1920,
       "export": { "mimeType": "image/jpeg", "quality": 0.9 },

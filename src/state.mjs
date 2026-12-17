@@ -58,6 +58,6 @@ export function applyPhaseTick(config, state, now, say) {
   const p = phasePatch(config, state.get(), now);
   if (!p) return false;
   state.set(p);
-  say(`Now showing: ${PHASE_WORDS[p.phase]}. Taglines and headline were updated.`);
+  say(`Now showing: ${PHASE_WORDS[p.phase]}. Taglines were updated.`);
   return true;
 }

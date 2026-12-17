@@ -1,0 +1,193 @@
+// Run: node src/visibility.test.mjs — T-068/T-069/T-070 visibility rules: picker <2 formats hidden, crop control per organizerCrop/upload, button labels per device mode.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+class El {
+  constructor(tag) { this.tag = tag; this.attrs = {}; this.kids = []; this.listeners = {}; this.textContent = ''; this.hidden = false; this.disabled = false; }
+  setAttribute(k, v) { this.attrs[k] = v; if (k === 'hidden') this.hidden = v !== 'false'; else this[k] = v; }
+  removeAttribute(k) { delete this.attrs[k]; }
+  append(...k) { this.kids.push(...k); this.textContent = k.filter((x) => typeof x === 'string').join(''); }
+  replaceChildren(...k) { this.kids = k; }
+  get firstChild() { return this.kids[0]; }
+  querySelectorAll() { return []; }
+  addEventListener(t, fn) { this.listeners[t] = fn; }
+  getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; }
+  focus() {}
+  select() {}
+  click() { this.clicked = true; }
+}
+const live = new El('div');
+globalThis.document = { createElement: (t) => new El(t), getElementById: (id) => (id === 'live' ? live : null) };
+URL.createObjectURL = () => 'blob:stub';
+URL.revokeObjectURL = () => {};
+
+const { buildFormatPicker } = await import('./ui/format-picker.mjs');
+const { buildCropControl } = await import('./ui/crop-control.mjs');
+const { buildDownloadStep } = await import('./ui/step-download.mjs');
+const { createState, initialState } = await import('./state.mjs');
+
+const config = JSON.parse(readFileSync(new URL('../config/2027.json', import.meta.url)));
+const clone = () => structuredClone(config);
+const all = (el, out = []) => {
+  out.push(el);
+  (el.kids ?? []).forEach((k) => { if (typeof k === 'object') all(k, out); });
+  return out;
+};
+const cls = (e, name) => (e.attrs?.class ?? '').split(' ').includes(name);
+
+// ---------- 1. buildFormatPicker ----------
+{
+  const state = createState(initialState(config, new Date('2020-01-01'), 'live'));
+
+  // shipped 2027 config: only portrait enabled -> hidden, no radios
+  const hiddenPicker = buildFormatPicker(config, state);
+  assert.equal(hiddenPicker.hidden, true, 'one enabled format: picker hidden');
+  assert.equal(all(hiddenPicker).filter((e) => e.attrs?.type === 'radio').length, 0, 'one enabled format: no radios in DOM');
+
+  // empty formats -> hidden, no radios (no crash on Object.entries({}))
+  const emptyCfg = clone();
+  emptyCfg.formats = {};
+  const emptyPicker = buildFormatPicker(emptyCfg, state);
+  assert.equal(emptyPicker.hidden, true, 'no formats: picker hidden');
+  assert.equal(all(emptyPicker).filter((e) => e.attrs?.type === 'radio').length, 0, 'no formats: no radios');
+
+  // deliberately wrong input: story explicitly disabled must not show up as a choice
+  const wrongCfg = clone();
+  wrongCfg.formats.story.enabled = false;
+  const wrongPicker = buildFormatPicker(wrongCfg, state);
+  assert.equal(wrongPicker.hidden, true, 'story disabled: still hidden');
+  assert.ok(!all(wrongPicker).some((e) => e.textContent === 'Story 9:16'), 'disabled story is not offered');
+
+  // re-enable path: story on -> 2 choices with visible labels
+  const cfg = clone();
+  cfg.formats.story.enabled = true;
+  const picker = buildFormatPicker(cfg, state);
+  assert.equal(picker.hidden, false, 'two enabled formats: picker shown');
+  const choices = all(picker).filter((e) => cls(e, 'choice-format'));
+  assert.equal(choices.length, 2, 'two enabled formats: two choices');
+  const labels = choices.map((c) => c.kids.find((k) => k.tag === 'span').textContent);
+  assert.deepEqual(labels, ['Post 4:5', 'Story 9:16'], 'visible labels: word first, ratio second');
+  const radios = all(picker).filter((e) => e.attrs?.type === 'radio');
+  assert.deepEqual(radios.map((r) => r.attrs.name), ['format', 'format']);
+  assert.deepEqual(radios.map((r) => r.attrs.value), ['portrait', 'story']);
+  assert.equal(radios[0].checked, true, 'current format (portrait) is checked');
+  assert.equal(radios[1].checked, false);
+
+  // change event on the group writes the format to the store
+  picker.listeners.change({ target: { value: 'story' } });
+  assert.equal(state.get().format, 'story', 'change event sets state.format');
+  assert.equal(radios[1].checked, true, 'store change re-syncs the checked radio');
+  assert.equal(radios[0].checked, false);
+}
+
+// ---------- 2. buildCropControl ----------
+{
+  const makeState = (patch = {}) => {
+    let s = { upload: null, crops: {}, format: 'portrait', imageId: 'x', ...patch };
+    const subs = new Set();
+    return {
+      get: () => s,
+      set(p) { s = { ...s, ...p }; subs.forEach((fn) => fn(s)); },
+      subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
+    };
+  };
+  const cropCfg = (organizerCrop) => {
+    const c = clone();
+    c.features.organizerCrop = organizerCrop;
+    return c;
+  };
+
+  // (a) organizer photo, organizerCrop off -> hidden, not focusable
+  {
+    const canvas = new El('canvas');
+    const state = makeState();
+    const root = buildCropControl(cropCfg(false), state, canvas);
+    assert.equal(root.hidden, true, '(a) organizerCrop off, no upload: root hidden');
+    assert.equal(canvas.tabIndex, -1, '(a) organizerCrop off, no upload: canvas not in tab order');
+    assert.equal(canvas.attrs['aria-describedby'], 'crop-help', 'canvas is described by the help text');
+
+    // (b) upload -> shown and focusable
+    state.set({ upload: {} });
+    assert.equal(root.hidden, false, '(b) upload: root shown');
+    assert.equal(canvas.tabIndex, 0, '(b) upload: canvas in tab order');
+
+    // (d) back to organizer photo -> hidden again
+    state.set({ upload: null });
+    assert.equal(root.hidden, true, '(d) upload removed: root hidden again');
+    assert.equal(canvas.tabIndex, -1, '(d) upload removed: canvas out of tab order');
+  }
+
+  // (c) organizerCrop on, no upload -> shown and focusable
+  {
+    const canvas = new El('canvas');
+    const root = buildCropControl(cropCfg(true), makeState(), canvas);
+    assert.equal(root.hidden, false, '(c) organizerCrop on, no upload: root shown');
+    assert.equal(canvas.tabIndex, 0, '(c) organizerCrop on: canvas focusable');
+  }
+
+  // deliberately wrong input: organizerCrop as the string 'true' must not enable the control
+  {
+    const canvas = new El('canvas');
+    const badCfg = clone();
+    badCfg.features.organizerCrop = 'true';
+    const root = buildCropControl(badCfg, makeState(), canvas);
+    assert.equal(root.hidden, true, 'organizerCrop "true" (string) is not the boolean true');
+  }
+}
+
+// ---------- 3. buildDownloadStep ----------
+{
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const exportBlob = async () => ({ blob: { size: 1000 }, mimeType: 'image/jpeg' });
+  const build = (matches, nav) => {
+    const state = createState(initialState(config, new Date('2020-01-01'), 'live'));
+    const root = buildDownloadStep(config, state, Promise.resolve({ ok: true }), {
+      exportBlob, nav, delay: 5, matchMedia: () => ({ matches }),
+    });
+    const buttons = all(root).filter((e) => e.tag === 'button');
+    const [primary, secondary] = buttons;
+    const labelOf = (b) => b.kids.find((k) => k.attrs?.class === 'btn-label').textContent;
+    return { primary, secondary, labelOf };
+  };
+  const shareNav = { share: async () => {}, canShare: () => true };
+
+  // desktop + share-capable
+  {
+    const { primary, secondary, labelOf } = build(true, shareNav);
+    assert.equal(primary.attrs['aria-disabled'], 'true', 'preparing: primary aria-disabled');
+    assert.equal(labelOf(primary), 'Download image', 'preparing: label keeps "Download image" on desktop');
+    await wait(50);
+    assert.equal(primary.attrs['aria-disabled'], 'false', 'ready: primary enabled');
+    assert.equal(labelOf(primary), 'Download image', 'desktop primary label');
+    assert.equal(secondary.hidden, false, 'desktop + canShare: secondary visible');
+    assert.equal(secondary.textContent, 'Share image', 'desktop secondary label');
+  }
+
+  // touch + share-capable
+  {
+    const { primary, secondary, labelOf } = build(false, shareNav);
+    assert.equal(labelOf(primary), 'Save or share', 'preparing (touch): label is the action, not "Preparing image…"');
+    await wait(50);
+    assert.equal(labelOf(primary), 'Save or share', 'touch + canShare: primary "Save or share"');
+    assert.equal(secondary.hidden, false, 'touch + canShare: secondary visible');
+    assert.equal(secondary.textContent, 'Download instead', 'touch secondary label');
+  }
+
+  // touch + no share support
+  {
+    const { primary, secondary, labelOf } = build(false, {});
+    await wait(50);
+    assert.equal(labelOf(primary), 'Download image', 'touch without share: primary "Download image"');
+    assert.equal(secondary.hidden, true, 'touch without share: secondary hidden');
+  }
+
+  // deliberately wrong input: a nav whose canShare throws must fall back to download, not crash
+  {
+    const { primary, secondary, labelOf } = build(false, { share: async () => {}, canShare: () => { throw new Error('nope'); } });
+    await wait(50);
+    assert.equal(labelOf(primary), 'Download image', 'throwing canShare: falls back to "Download image"');
+    assert.equal(secondary.hidden, true, 'throwing canShare: no secondary share button');
+  }
+}
+
+console.log('visibility tests passed');

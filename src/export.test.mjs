@@ -8,7 +8,7 @@ const config = JSON.parse(readFileSync(new URL('../config/2027.json', import.met
 const noopCtx = new Proxy({}, { get: (t, k) => (k === 'measureText' ? () => ({ width: 10 }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
 const els = [];
 class El {
-  constructor(tag) { this.tag = tag; this.attrs = {}; this.listeners = {}; this.kids = []; this.textContent = ''; els.push(this); }
+  constructor(tag) { this.tag = tag; this.attrs = {}; this.listeners = {}; this.kids = []; this.textContent = ''; this.hidden = false; els.push(this); }
   setAttribute(k, v) { this.attrs[k] = v; }
   removeAttribute(k) { delete this.attrs[k]; }
   append(...k) { this.kids.push(...k); }
@@ -32,35 +32,82 @@ const state = createState(initialState(config, new Date('2020-01-01'), 'live'));
 let exports = 0;
 const spy = async (...a) => { exports++; return (await import('./export.mjs')).exportBlob(...a); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const nav = { share: async () => {}, canShare: () => true };
-buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav, delay: 5 });
-const [btn, secondary] = els.filter((e) => e.tag === 'button');
-const msg = els.find((e) => e.tag === 'p');
-assert.ok(btn.disabled && btn.textContent === 'Preparing image…', 'button must be disabled while preparing');
+const mm = (fine) => (query) => ({ matches: fine && query === '(pointer: fine)' });
+const labelOf = (btn) => btn.kids.find((k) => k?.tag === 'span')?.textContent ?? btn.textContent;
+const infoOf = (els2) => els2.find((e) => e.attrs.class === 'export-info')?.textContent ?? '';
+const spinnerOf = (btn) => btn.kids.find((k) => k?.attrs?.class === 'btn-spinner');
+
+// Desktop (pointer fine) + canShare: primary "Download image", secondary "Share image".
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: { share: async () => {}, canShare: () => true }, delay: 5, matchMedia: mm(true) });
+const btn = els.filter((e) => e.tag === 'button')[0];
+const secondary = els.filter((e) => e.tag === 'button')[1];
+const msg = els.find((e) => e.tag === 'p' && e.attrs.role === 'status');
+assert.ok(spinnerOf(btn).hidden === false, 'spinner visible while preparing');
+assert.equal(btn.attrs['aria-disabled'], 'true', 'aria-disabled while preparing');
+assert.equal(labelOf(btn), 'Download image', 'primary label is meaningful from the start, never "Preparing image…"');
 await wait(50);
-assert.ok(!btn.disabled && btn.textContent === 'Share image' && !secondary.hidden, 'share mode when canShare is true');
+assert.ok(spinnerOf(btn).hidden, 'spinner hidden once ready');
+assert.equal(btn.attrs['aria-disabled'], 'false');
+assert.equal(labelOf(btn), 'Download image', 'desktop primary is Download');
+assert.equal(secondary.textContent, 'Share image', 'desktop secondary is Share');
+assert.ok(!secondary.hidden, 'secondary visible when canShare');
+assert.equal(infoOf(els), 'JPG · 1080 × 1350 · ready for Instagram and LinkedIn', 'info line shows format + type');
 const before = exports;
 assert.ok(before >= 1);
 await btn.listeners.click();
 assert.equal(exports, before, 'tap path must not call exportBlob');
-assert.equal(msg.textContent, '', 'cancelled/successful share shows no message');
-// state change → stale at once, ready again after the debounce
+assert.match(msg.textContent, /^Done/, 'download result message');
+// state change → stale at once; label must NOT change while preparing (R4)
+const labelBefore = labelOf(btn);
 state.set({ taglineIndex: 1 });
-assert.ok(btn.disabled && btn.textContent === 'Preparing image…', 'stale blob must disable the button');
+assert.equal(labelOf(btn), labelBefore, 'primary label stays stable across a state change');
+assert.equal(btn.attrs['aria-disabled'], 'true', 'aria-disabled again while re-preparing');
+assert.equal(spinnerOf(btn).hidden, false, 'spinner back while re-preparing');
 await wait(50);
-assert.ok(!btn.disabled);
-secondary.listeners.click();
-assert.ok(els.find((e) => e.tag === 'a')?.clicked, 'download anchor was not clicked');
+assert.equal(btn.attrs['aria-disabled'], 'false');
+await secondary.listeners.click();
+assert.ok(els.find((e) => e.tag === 'a')?.clicked, 'download anchor was clicked');
 assert.match(msg.textContent, /^Done/);
 // no announce() channel: only the status paragraph carries the result
 assert.ok(!/error-card/.test(msg.className), `export failed: ${msg.textContent}`);
 
-// canShare false → single "Download image" button
+// Touch device (coarse pointer) + canShare: primary "Save or share", secondary "Download instead".
 els.length = 0;
-buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: {}, delay: 5 });
-const [only, sec2] = els.filter((e) => e.tag === 'button');
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: { share: async () => {}, canShare: () => true }, delay: 5, matchMedia: mm(false) });
+const [tP, tS] = els.filter((e) => e.tag === 'button');
+const tMsg = els.find((e) => e.tag === 'p' && e.attrs.role === 'status');
 await wait(50);
-assert.ok(only.textContent === 'Download image' && sec2.hidden);
+assert.equal(labelOf(tP), 'Save or share', 'touch primary opens the share sheet');
+assert.equal(tS.textContent, 'Download instead', 'touch secondary is Download');
+assert.ok(!tS.hidden);
+let shared = 0;
+const touchNav = { share: async () => { shared++; }, canShare: () => true };
+els.length = 0;
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: touchNav, delay: 5, matchMedia: mm(false) });
+const [sP, sS] = els.filter((e) => e.tag === 'button');
+await wait(50);
+await sP.listeners.click();
+assert.equal(shared, 1, 'touch primary calls share()');
+assert.equal(sMsg0(els).textContent, '', 'successful share shows no message');
+function sMsg0(list) { return list.find((e) => e.tag === 'p' && e.attrs.role === 'status'); }
+await sS.listeners.click();
+assert.match(sMsg0(els).textContent, /^Done/, 'touch secondary downloads');
+
+// Touch + canShare false (e.g. in-app browser without share of files): single Download primary.
+els.length = 0;
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: {}, delay: 5, matchMedia: mm(false) });
+const [dP, dS] = els.filter((e) => e.tag === 'button');
+await wait(50);
+assert.equal(labelOf(dP), 'Download image');
+assert.ok(dS.hidden, 'no secondary without share capability');
+
+// Desktop + canShare false: same single Download primary.
+els.length = 0;
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: {}, delay: 5, matchMedia: mm(true) });
+const [wP, wS] = els.filter((e) => e.tag === 'button');
+await wait(50);
+assert.equal(labelOf(wP), 'Download image');
+assert.ok(wS.hidden);
 
 // T-033: in-app UA → panel only, no preparer, no export, no share/download buttons.
 const IG = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 300.0';
@@ -93,25 +140,28 @@ els.length = 0;
 let fail = true;
 let runs = 0;
 const flaky = async (...a) => { runs++; if (fail) throw new Error('boom'); return spy(...a); };
-buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: flaky, nav, ua: 'Safari', delay: 5 });
-const [pb] = els.filter((e) => e.tag === 'button');
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: flaky, nav: { share: async () => {}, canShare: () => true }, ua: 'Safari', delay: 5, matchMedia: mm(true) });
+const pb = els.filter((e) => e.tag === 'button')[0];
 const card = els.find((e) => e.attrs.role === 'alert');
 await wait(50);
 assert.ok(!card.hidden && card.textContent === 'boom');
-assert.ok(pb.textContent === 'Try again' && !pb.disabled);
+assert.equal(labelOf(pb), 'Try again');
+assert.equal(pb.attrs['aria-disabled'], 'false', 'Try again is enabled');
 fail = false;
 const before2 = runs;
 pb.listeners.click();
 await wait(50);
 assert.ok(runs > before2, 'Try again must re-run the export');
 assert.ok(card.hidden && card.textContent === '', 'no empty error card left');
-assert.equal(pb.textContent, 'Share image');
+assert.equal(labelOf(pb), 'Download image');
+
 // T-055: state change during a pending share, then a non-Abort rejection → no throw, message, no stale download.
 els.length = 0;
 let rejectShare;
 const slowNav = { canShare: () => true, share: () => new Promise((_, rej) => { rejectShare = rej; }) };
-buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: slowNav, ua: 'Safari', delay: 5 });
-const [rp, rs] = els.filter((e) => e.tag === 'button');
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: slowNav, ua: 'Safari', delay: 5, matchMedia: mm(false) });
+const rp = els.filter((e) => e.tag === 'button')[0];
+const rs = els.filter((e) => e.tag === 'button')[1];
 const rmsg = els.find((e) => e.tag === 'p' && e.attrs.role === 'status');
 await wait(50);
 const pending = rp.listeners.click();
@@ -126,4 +176,15 @@ assert.equal(rmsg.textContent, 'Preparing image… try again in a moment.');
 assert.ok(!els.some((e) => e.tag === 'a' && e.clicked), 'no anchor click with the old URL');
 await wait(50);
 assert.ok(!rp.disabled && !rs.disabled, 'buttons enabled after the share settled');
+
+// Touch share during prep: no await before share() — the tap shows the "try again" message instead.
+els.length = 0;
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: { share: async () => {}, canShare: () => true }, delay: 40, matchMedia: mm(false) });
+const [pp, ps] = els.filter((e) => e.tag === 'button');
+const pmsg = els.find((e) => e.tag === 'p' && e.attrs.role === 'status');
+pp.listeners.click(); // blob not ready yet
+assert.equal(shared, 1, 'no share() while preparing (activation must not be burned)');
+assert.equal(pmsg.textContent, 'Preparing image… try again in a moment.');
+await wait(100);
+assert.equal(pp.attrs['aria-disabled'], 'false', 'ready again after the debounce');
 console.log('export tests passed');

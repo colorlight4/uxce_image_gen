@@ -113,6 +113,38 @@ check-assets.mjs + vendored ajv bundle, placeholder assets.
 - [x] Handoff file + TASKS.md updated *(handoffs 027–030; T-058–T-064 done; M6 review rows
       T-065+ added where needed)*
 
+## M6b — UX iteration: v0 layout and feel (before M7)
+
+Goal: the generator looks and reads like the 2026 v0 prototype (two columns, one obvious button,
+little chrome, brand accent) while keeping every M1–M6 capability. Nothing is deleted: extra
+controls are switched off by config or shown only when needed. Review: handoffs/031-m6b-ux-review.md.
+
+Sessions: S1 Sonnet (T-068–T-070, T-075, T-076, handoff 032) · S2 Sonnet (T-071–T-073, T-077, handoff 033) ·
+S3 Felix side-by-side check, then Opus review (T-074, handoff 034).
+
+**Done when:**
+- [ ] With the default config, nothing appears before the first choice except title, subtitle,
+      preview and the preview; the format switch (if ≥ 2 formats enabled) is the third choice in the controls
+- [ ] One format enabled → no format picker in the DOM; `features.gridOverlay: false` → no dashed
+      lines and no grid caption; `features.organizerCrop: false` → no zoom slider or drag on
+      organizer photos, crop controls appear after an upload (unit-tested)
+- [ ] Desktop ≥ 900 px: controls left, sticky preview right, CTA visible without scrolling at 1440×900
+- [ ] Phone (390 px): preview stays visible (sticky, ≤ ~40vh) while choosing photo and tagline, no
+      horizontal scroll, CTA reachable one-handed
+- [ ] Picture reads as one sentence, tagline → logo, in all three phases (headline optional, T-075)
+- [ ] After an upload the picker shows a selected "Your photo" tile with "Change" (T-076)
+- [ ] Primary button label does not change while the image is being prepared
+- [ ] CTA hierarchy per Felix's decision (handoff 031): one full-width accent primary, share/download
+      secondary; download info line under the CTA; privacy note under the CTA + in the upload zone
+- [ ] CTA text contrast ≥ 4.5:1, or ≥ 3:1 with ≥ 18.7 px bold; focus, 44 px targets, keyboard flow
+      and live-region announcements unchanged from M6
+- [ ] Schema additions (`features.gridOverlay`, `features.organizerCrop`, optional `phases.*.headline`) documented in
+      schema descriptions + docs/MAINTENANCE.md; check scripts + all tests pass
+- [ ] Logo top left links to the website; footer shows owner, website, legal notice and privacy
+      links from the optional `site` config block; no external requests added (T-077)
+- [ ] Felix compared v0 and the new build side by side on iPhone + desktop
+- [ ] Handoff files + TASKS.md updated
+
 ## M7 — Launch + phase-switch rehearsal
 
 **Done when:**

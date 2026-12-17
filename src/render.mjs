@@ -60,7 +60,7 @@ export function buildScene(config, state, formatName = state.format ?? config.de
     crop: state.crops?.[formatName] ?? DEFAULT_CROP,
     upload: state.upload ?? null, // user ImageBitmap (memory only); replaces the organizer photo
     files: { photo: state.upload ? undefined : config.images.find((i) => i.id === state.imageId)?.file, mask: variant.maskOverrides?.[formatName] ?? format.mask, logo: config.brand.logo },
-    texts: { tagline: custom || phase.taglines[Math.max(state.taglineIndex, 0)] || '', headline: phase.headline, ...extra },
+    texts: { tagline: custom || phase.taglines[Math.max(state.taglineIndex, 0)] || '', ...(phase.headline && { headline: phase.headline }), ...extra },
   };
 }
 

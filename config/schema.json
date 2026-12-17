@@ -248,12 +248,12 @@
     "phaseConfig": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["headline", "defaultImage", "taglines"],
+      "required": ["defaultImage", "taglines"],
       "properties": {
         "headline": {
           "type": "string",
           "minLength": 4,
-          "description": "Headline drawn in the headline box during this phase.",
+          "description": "Optional headline drawn in the headline box during this phase. Remove it and the picture reads tagline → logo; add it back and the line returns — each format keeps its headline box.",
           "examples": ["See you at UXcamp Europe 2027"]
         },
         "defaultImage": {
@@ -285,6 +285,16 @@
       "required": ["ownName", "roleCompany", "sessionTitle", "customTagline", "variants", "caption"],
       "description": "Optional features. All off = the simplest three-step flow. When off, a feature must not appear anywhere in the core flow.",
       "properties": {
+        "gridOverlay": {
+          "type": "boolean",
+          "description": "Show the dashed 3:4 profile-grid lines and their caption on the portrait preview. Off by default.",
+          "examples": [false]
+        },
+        "organizerCrop": {
+          "type": "boolean",
+          "description": "Allow cropping (drag, pinch, zoom slider, keys) on organizer photos. Off by default: organizer photos keep the default cover crop; an uploaded photo always gets the crop controls.",
+          "examples": [false]
+        },
         "ownName": {
           "type": "boolean",
           "description": "Optional \"your name\" input, drawn in each format's name box.",

@@ -59,6 +59,21 @@ boxes that fall off the canvas, sit closer than 16px to an edge, reference an un
 `features.<name>: true` — e.g. `ownName`. It appears everywhere at once. Turning it on requires
 the matching box in every enabled format (the validator tells you which format is missing one).
 
+## What you can switch on
+
+Everything hidden for the simple flow can be brought back from `config/<year>.json` alone — no
+code change, redeploy happens via the usual commit:
+
+| Switch | Where | Off (default) | On |
+|--------|-------|---------------|----|
+| `formats.square.enabled` / `formats.story.enabled` | `formats` | no format picker in the UI at all (Post only) | picker appears as a third choice; keep the format fully configured |
+| `features.gridOverlay` | `features` | no dashed grid lines, no "Dashed lines…" caption on the preview | dashed 3:4 profile-grid lines + caption on the Post preview |
+| `features.organizerCrop` | `features` | organizer photos use the default crop; crop controls appear only after an upload | crop controls (slider, drag, pinch, keys) on organizer photos too |
+| `phases.<phase>.headline` | `phases` | picture reads tagline → logo | the headline line is drawn in each format's `headline` box |
+
+Each format keeps its full config (boxes, mask, photo) even while disabled, so flipping `enabled`
+back to true is a one-word edit.
+
 ### Adjust the copy-caption
 `caption.template` — placeholders: `{tagline}`, `{eventName}`, `{eventYear}`, `{eventDateLine}`,
 `{hashtags}`, `{url}`.

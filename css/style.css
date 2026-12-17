@@ -46,10 +46,6 @@ h1 { font-size: 1.5rem; line-height: 1.2; }
 .dropzone.is-dragover .dropzone-idle { display: none; }
 .dropzone.is-dragover .dropzone-active { display: inline; }
 .upload-error:not(:empty) { border: 3px solid var(--err); border-radius: 6px; padding: .75rem 1rem; }
-.format-picker { border: 0; padding: 0; margin: 0 0 .75rem; }
-.format-picker legend { font-weight: 700; padding: 0; margin-bottom: .5rem; }
-.choice-format { width: auto; }
-.choice-format:has(input:checked) { font-weight: 700; }
 .choice-text:has(input:checked) span::before { content: "✓ " / ""; } /* selection not by colour alone */
 
 /* M3 text inputs + step-3 extras */
@@ -60,6 +56,33 @@ h1 { font-size: 1.5rem; line-height: 1.2; }
 .caption-block { display: flex; flex-direction: column; gap: .5rem; margin: 1.5rem 0; }
 .caption-block .btn { align-self: flex-start; }
 .step[hidden], .caption-block[hidden] { display: none; }
+
+/* M6b T-069: compact segmented format switch (third choice, after the tagline) */
+.format-picker { border: 0; padding: 0; margin: 1.5rem 0 .75rem; }
+.format-picker[hidden] { display: none; }
+.format-picker legend { font-weight: 700; font-size: 1.125rem; margin-bottom: .5rem; padding: 0; }
+.choice-format { flex-direction: row; align-items: center; width: auto; min-height: 44px; padding: .5rem .9rem; border: 3px solid var(--line); border-radius: 6px; }
+.choice-format:has(input:checked) { border-color: var(--fg); font-weight: 700; }
+
+/* M6b T-070: one full-width primary, small secondary, spinner in the primary, info line */
+.btn-primary { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: .6rem; }
+.btn-spinner { width: 1em; height: 1em; border: .18em solid currentColor; border-right-color: transparent; border-radius: 50%; animation: btn-spin .8s linear infinite; }
+.btn-spinner[hidden] { display: none; }
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+.export-info { margin: .5rem 0 0; font-size: .875rem; color: var(--muted); }
+
+/* M6b T-076: uploaded photo tile (the drop zone's selected face) */
+.dropzone.is-uploaded { border-style: solid; position: relative; }
+.upload-thumb { display: block; width: 8rem; height: auto; aspect-ratio: 4/3; object-fit: cover; border: 3px solid var(--fg); border-radius: 6px; }
+.upload-thumb[hidden] { display: none; }
+.dropzone.is-uploaded .dropzone-idle, .dropzone.is-uploaded .dropzone-active { display: none; }
+/* ✓ badge like the organizer tiles (selection not by colour alone, WCAG 1.4.1) */
+.dropzone.is-uploaded::after { content: "✓" / ""; position: absolute; top: .4rem; left: .4rem; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; font-weight: 700; line-height: 1; color: var(--bg); background: var(--fg); border-radius: 50%; }
+.upload-tile-label, .upload-tile-change { display: block; }
+.upload-tile-label[hidden], .upload-tile-change[hidden] { display: none; }
+.upload-tile-change { font-size: .875rem; text-decoration: underline; font-weight: 400; }
+.dropzone.is-dragover.is-uploaded .upload-thumb, .dropzone.is-dragover.is-uploaded .upload-tile-label, .dropzone.is-dragover.is-uploaded .upload-tile-change { display: none; }
+.dropzone.is-dragover .dropzone-active { display: inline; }
 
 /* preview.html (maintainers) */
 .preview-grid { display: flex; flex-wrap: wrap; gap: 1rem; }

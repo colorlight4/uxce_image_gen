@@ -23,7 +23,7 @@ if (!result.ok) {
   for (const [name, value] of Object.entries(config.brand.colors)) document.documentElement.style.setProperty(`--c-${name}`, value);
   const state = createState(initialState(config, new Date(), new URLSearchParams(location.search).get('phase')));
   const preview = buildPreview(config, state);
-  app.querySelector('#preview').append(buildFormatPicker(config, state), preview.el, buildCropControl(config, state, preview.canvas));
+  app.querySelector('#preview').append(preview.el, buildCropControl(config, state, preview.canvas));
   const { phase, phaseIsTest } = state.get();
   // Auto mode: move to the next phase on an open page (SPEC R3). Skipped for ?phase= tests.
   if (config.phase.mode === 'auto' && !phaseIsTest) {
@@ -34,7 +34,8 @@ if (!result.ok) {
   if (phaseIsTest) app.querySelector('#phase-hint').append(h('p', { class: 'phase-hint' }, `phase: ${phase} (test)`));
   // Not awaited at load: a slow font must not block the UI. Render falls back to system font until it loads.
   const fontsReady = loadFonts(config);
-  app.querySelector('#steps').append(...[buildInAppNotice()].filter(Boolean), buildImageStep(config, state), buildTaglineStep(config, state), buildDownloadStep(config, state, fontsReady));
+  // Format picker = the third choice, after the tagline (hidden entirely when only one format is enabled).
+  app.querySelector('#steps').append(...[buildInAppNotice()].filter(Boolean), buildImageStep(config, state), buildTaglineStep(config, state), buildFormatPicker(config, state), buildDownloadStep(config, state, fontsReady));
   app.hidden = false;
   document.getElementById('loading').remove();
   preview.refresh();
