@@ -145,6 +145,16 @@
         }
       }
     },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional website links for the header logo and the footer. Each link is optional; a missing one is simply not shown. Without this block the footer shows only \"A tool by <event name>\".",
+      "properties": {
+        "homeUrl": { "$ref": "#/$defs/httpsUrl", "description": "Organizer website. The header logo links here and its host is shown in the footer.", "examples": ["https://www.uxcampeurope.org/"] },
+        "legalNoticeUrl": { "$ref": "#/$defs/httpsUrl", "description": "Legal notice (Impressum) page. Footer item \"Legal notice\".", "examples": ["https://www.uxcampeurope.org/legal-notice"] },
+        "privacyUrl": { "$ref": "#/$defs/httpsUrl", "description": "Privacy policy page. Footer item \"Privacy policy\".", "examples": ["https://www.uxcampeurope.org/privacy"] }
+      }
+    },
     "brand": {
       "type": "object",
       "additionalProperties": false,
@@ -560,6 +570,11 @@
           "examples": [{ "ink": "#FFFFFF" }]
         }
       }
+    },
+    "httpsUrl": {
+      "type": "string",
+      "pattern": "^https://[^\\s]+$",
+      "description": "Absolute https:// link."
     },
     "filePath": {
       "type": "string",

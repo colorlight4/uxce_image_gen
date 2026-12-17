@@ -7,6 +7,7 @@
 // A tap on a download button during prep runs once the blob is ready; a tap on share during prep
 // shows the "try again in a moment" message (never await before share()).
 import { h } from './dom.mjs';
+import { icon } from './icons.mjs';
 import { exportBlob as realExport } from '../export.mjs';
 import { createPreparer, shareMode, shareOrDownload } from '../share.mjs';
 import { buildLook, buildCaptionBlock } from './step-extras.mjs';
@@ -20,7 +21,10 @@ const HINTS = {
 const userAgent = (deps = {}) => deps.ua ?? (deps.nav ?? globalThis.navigator)?.userAgent;
 const finePointer = (mm = globalThis.matchMedia) => { try { return !!mm?.('(pointer: fine)')?.matches; } catch { return false; } };
 const MIME_NAMES = { 'image/jpeg': 'JPG', 'image/png': 'PNG' };
-const DONE = (r) => `Done (${Math.round(r.blob.size / 1024)} KB). Check your downloads.`;
+// T-073: success line + hashtags to copy (event.hashtags joined by spaces).
+export const hashtagText = (event) => event.hashtags.join(' ');
+const SAVED = (event) => `Saved. Post it with ${event.hashtags[0]}`;
+const PRIVACY_NOTE = 'Made on your device. Nothing is uploaded, no tracking, no location data in the file.';
 
 // One-line notice at the top of the steps for in-app users, so nobody builds a picture and gets stuck.
 export function buildInAppNotice(deps = {}) {
@@ -59,9 +63,10 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   if (inApp) return buildFallbackPanel(app, deps);
   const desktop = finePointer(matchMedia);
   const label = h('span', { class: 'btn-label' });
+  const iconSlot = h('span', { class: 'btn-icon' });
   const spinner = h('span', { class: 'btn-spinner', 'aria-hidden': 'true' });
   spinner.hidden = true;
-  const primary = h('button', { type: 'button', class: 'btn btn-primary' }, label, spinner);
+  const primary = h('button', { type: 'button', class: 'btn btn-primary' }, iconSlot, label, spinner);
   primary.setAttribute('aria-disabled', 'true');
   const secondary = h('button', { type: 'button', class: 'btn btn-secondary' }, 'Share image');
   secondary.hidden = true;
@@ -76,6 +81,25 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
     info.textContent = `${MIME_NAMES[f.export.mimeType] ?? f.export.mimeType} · ${f.width} × ${f.height} · ready for Instagram and LinkedIn`;
   };
   const setMsg = (text) => { msg.textContent = text; };
+  // After a successful save/share: "Copy hashtags" (clipboard, else select-to-copy like the caption block).
+  const tagBox = h('input', { type: 'text', readonly: true, class: 'url-box', 'aria-label': 'Hashtags' });
+  tagBox.value = hashtagText(config.event);
+  tagBox.hidden = true;
+  const copyTags = h('button', { type: 'button', class: 'btn btn-secondary btn-small' }, 'Copy hashtags');
+  copyTags.hidden = true;
+  copyTags.addEventListener('click', async () => {
+    try {
+      await nav.clipboard.writeText(tagBox.value);
+      tagBox.hidden = true;
+      setMsg('Hashtags copied.');
+    } catch {
+      tagBox.hidden = false;
+      tagBox.focus();
+      tagBox.select();
+      setMsg('Could not copy. Select the hashtags below and copy them by hand.');
+    }
+  });
+  const setSaved = () => { setMsg(SAVED(config.event)); copyTags.hidden = false; };
   const setErr = (text) => { errCard.textContent = text; errCard.hidden = !text; };
   const setPreparing = (on) => {
     spinner.hidden = !on;
@@ -105,6 +129,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
       const r = prep.get();
       const err = prep.getError();
       setMsg('');
+      copyTags.hidden = tagBox.hidden = true;
       setErr('');
       retry = false;
       if (err) {
@@ -117,6 +142,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
         shareNow = shareMode(nav, r.file) === 'share';
         const a = actionSet();
         label.textContent = a.main;
+        iconSlot.replaceChildren(icon(a.mainShares ? 'share' : 'download'));
         secondary.textContent = a.alt;
         secondary.hidden = !a.showAlt;
         setPreparing(false);
@@ -129,6 +155,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
         // aria-disabled say "not ready"; a download tap during prep is deferred, not lost.
         const a = actionSet();
         if (wasRetry || !label.textContent) label.textContent = a.main;
+        iconSlot.replaceChildren(icon(a.mainShares ? 'share' : 'download'));
         secondary.textContent = a.alt;
         secondary.hidden = !a.showAlt;
         setPreparing(true);
@@ -142,7 +169,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
     const r = prep.get();
     if (!r) { setMsg('Preparing image… try again in a moment.'); return false; }
     h('a', { href: r.url, download: r.file.name }).click();
-    setMsg(DONE(r));
+    setSaved();
     return true;
   };
   // A tap while the blob is still building: download waits for the ready blob; share never awaits
@@ -164,7 +191,8 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
     let downloaded = true;
     try {
       const res = await shareOrDownload(nav, r.file, () => { downloaded = download(); });
-      if (res.message && downloaded) setMsg(res.message); // else keep the "Preparing…" message
+      if (res.outcome === 'shared') setSaved();
+      else if (res.message && downloaded) setMsg(res.message); // else keep the "Preparing…" message
     } finally {
       busy = false;
       primary.disabled = secondary.disabled = false;
@@ -181,5 +209,5 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   setInfo(state.get());
   fontsReady.then(prep.schedule);
   prep.schedule();
-  return h('div', { class: 'step' }, h('h2', { class: 'step-title' }, '3. Share or download'), buildLook(config, state), buildCaptionBlock(config, state), primary, secondary, msg, errCard, info);
+  return h('div', { class: 'step' }, h('h2', { class: 'sr-only' }, 'Share your image'), buildLook(config, state), buildCaptionBlock(config, state), primary, secondary, msg, copyTags, tagBox, errCard, info, h('p', { class: 'export-info' }, PRIVACY_NOTE));
 }

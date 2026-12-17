@@ -8,6 +8,7 @@ const config = JSON.parse(readFileSync(new URL('../config/2027.json', import.met
 const noopCtx = new Proxy({}, { get: (t, k) => (k === 'measureText' ? () => ({ width: 10 }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
 const els = [];
 class El {
+  get content() { return { firstChild: new El("svg") }; } // icons.mjs builds SVG via <template>
   constructor(tag) { this.tag = tag; this.attrs = {}; this.listeners = {}; this.kids = []; this.textContent = ''; this.hidden = false; els.push(this); }
   setAttribute(k, v) { this.attrs[k] = v; }
   removeAttribute(k) { delete this.attrs[k]; }
@@ -33,7 +34,7 @@ let exports = 0;
 const spy = async (...a) => { exports++; return (await import('./export.mjs')).exportBlob(...a); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const mm = (fine) => (query) => ({ matches: fine && query === '(pointer: fine)' });
-const labelOf = (btn) => btn.kids.find((k) => k?.tag === 'span')?.textContent ?? btn.textContent;
+const labelOf = (btn) => btn.kids.find((k) => k?.attrs?.class === 'btn-label')?.textContent ?? btn.textContent;
 const infoOf = (els2) => els2.find((e) => e.attrs.class === 'export-info')?.textContent ?? '';
 const spinnerOf = (btn) => btn.kids.find((k) => k?.attrs?.class === 'btn-spinner');
 
@@ -56,7 +57,7 @@ const before = exports;
 assert.ok(before >= 1);
 await btn.listeners.click();
 assert.equal(exports, before, 'tap path must not call exportBlob');
-assert.match(msg.textContent, /^Done/, 'download result message');
+assert.match(msg.textContent, /^Saved. Post it with \#uxce27/, 'download result message');
 // state change → stale at once; label must NOT change while preparing (R4)
 const labelBefore = labelOf(btn);
 state.set({ taglineIndex: 1 });
@@ -67,7 +68,7 @@ await wait(50);
 assert.equal(btn.attrs['aria-disabled'], 'false');
 await secondary.listeners.click();
 assert.ok(els.find((e) => e.tag === 'a')?.clicked, 'download anchor was clicked');
-assert.match(msg.textContent, /^Done/);
+assert.match(msg.textContent, /^Saved. Post it with \#uxce27/);
 // no announce() channel: only the status paragraph carries the result
 assert.ok(!/error-card/.test(msg.className), `export failed: ${msg.textContent}`);
 
@@ -88,10 +89,10 @@ const [sP, sS] = els.filter((e) => e.tag === 'button');
 await wait(50);
 await sP.listeners.click();
 assert.equal(shared, 1, 'touch primary calls share()');
-assert.equal(sMsg0(els).textContent, '', 'successful share shows no message');
+assert.equal(sMsg0(els).textContent, 'Saved. Post it with #uxce27', 'successful share shows the saved line (T-073)');
 function sMsg0(list) { return list.find((e) => e.tag === 'p' && e.attrs.role === 'status'); }
 await sS.listeners.click();
-assert.match(sMsg0(els).textContent, /^Done/, 'touch secondary downloads');
+assert.match(sMsg0(els).textContent, /^Saved. Post it with \#uxce27/, 'touch secondary downloads');
 
 // Touch + canShare false (e.g. in-app browser without share of files): single Download primary.
 els.length = 0;

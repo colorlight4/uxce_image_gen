@@ -3,15 +3,15 @@
 // "Change" action; picking an organizer photo returns it to its idle state.
 import { h } from './dom.mjs';
 import { announce } from '../a11y.mjs';
+import { icon } from './icons.mjs';
 import { loadUpload, decodeErrorMessage } from '../image-input.mjs';
 
 export function buildImageStep(config, state) {
   const radios = config.images.map((img) =>
     h('label', { class: 'choice choice-image' },
       h('input', { type: 'radio', name: 'image', value: img.id }),
-      h('img', { src: img.file, alt: img.alt, width: 160, height: 120 }),
-      h('span', {}, img.label)));
-  const picker = h('div', { class: 'choices', role: 'radiogroup', 'aria-label': 'Organizer photos' }, ...radios);
+      h('img', { src: img.file, alt: img.alt, width: 160, height: 160 }))); // no visible label (T-072); alt names the photo
+  const picker = h('div', { class: 'choices photos', role: 'radiogroup', 'aria-label': 'Organizer photos' }, ...radios);
   picker.addEventListener('change', (e) => state.set({ imageId: e.target.value, upload: null, crops: {} }));
 
   const error = h('p', { class: 'upload-error' }); // no aria-live: announce() reads it, a live region would read it twice
@@ -19,7 +19,7 @@ export function buildImageStep(config, state) {
   // The tile is a real <label> wrapping the focusable input (so :has(:focus-visible) matches):
   // Tab, Enter/Space, click and tap open the file dialog. Two faces share it (T-076):
   // idle = drop zone, uploaded = selected "Your photo" tile.
-  const idle = h('span', { class: 'dropzone-idle' }, 'Upload your own photo — choose a file or drop it here');
+  const idle = h('span', { class: 'dropzone-idle' }, icon('upload'), 'Or upload your own photo');
   const active = h('span', { class: 'dropzone-active' }, '⬇ Drop to use this photo');
   const thumb = h('img', { class: 'upload-thumb', alt: '', hidden: true }); // decorative: the ✓ tile announces "Your photo"
   const tileLabel = h('span', { class: 'upload-tile-label', hidden: true }, 'Your photo');
@@ -63,7 +63,7 @@ export function buildImageStep(config, state) {
   drop.addEventListener('drop', (e) => { e.preventDefault(); handle(e.dataTransfer.files[0]); });
 
   const group = h('fieldset', { class: 'step' },
-    h('legend', {}, h('h2', { class: 'step-title' }, '1. Pick an image')), picker, drop, error,
+    h('legend', {}, h('h2', { class: 'step-title' }, 'Choose a photo')), picker, drop, error,
     h('p', { class: 'privacy' }, 'Your photo stays on your device: no uploads, no analytics.'));
   const sync = (s) => {
     radios.forEach((l) => { l.firstChild.checked = !s.upload && l.firstChild.value === s.imageId; });

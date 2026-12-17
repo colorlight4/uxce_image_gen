@@ -11,6 +11,8 @@ import { buildDownloadStep, buildInAppNotice } from './ui/step-download.mjs';
 import { loadFonts } from './fonts.mjs';
 import { announce } from './a11y.mjs';
 import { h } from './ui/dom.mjs';
+import { applyBrand } from './theme.mjs';
+import { buildHeader, buildFooter } from './ui/site.mjs';
 
 const app = document.getElementById('app');
 const result = await loadConfig();
@@ -20,7 +22,14 @@ if (!result.ok) {
   showConfigBanner(app, result.errors, result.file);
 } else {
   const { config } = result;
-  for (const [name, value] of Object.entries(config.brand.colors)) document.documentElement.style.setProperty(`--c-${name}`, value);
+  applyBrand(config);
+  const { event } = config;
+  document.title = `${event.name} ${event.year} share image generator`;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', config.brand.colors.accent);
+  document.getElementById('title').textContent = `Make your ${event.name} ${event.year} share image`;
+  document.getElementById('subtitle').textContent = event.dateLine;
+  document.getElementById('site-header').replaceWith(buildHeader(config));
+  document.getElementById('site-footer').replaceWith(buildFooter(config));
   const state = createState(initialState(config, new Date(), new URLSearchParams(location.search).get('phase')));
   const preview = buildPreview(config, state);
   app.querySelector('#preview').append(preview.el, buildCropControl(config, state, preview.canvas));

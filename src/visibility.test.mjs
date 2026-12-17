@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 class El {
+  get content() { return { firstChild: new El("svg") }; } // icons.mjs builds SVG via <template>
   constructor(tag) { this.tag = tag; this.attrs = {}; this.kids = []; this.listeners = {}; this.textContent = ''; this.hidden = false; this.disabled = false; }
   setAttribute(k, v) { this.attrs[k] = v; if (k === 'hidden') this.hidden = v !== 'false'; else this[k] = v; }
   removeAttribute(k) { delete this.attrs[k]; }

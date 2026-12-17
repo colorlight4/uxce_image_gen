@@ -69,6 +69,7 @@ code change, redeploy happens via the usual commit:
 | `formats.square.enabled` / `formats.story.enabled` | `formats` | no format picker in the UI at all (Post only) | picker appears as a third choice; keep the format fully configured |
 | `features.gridOverlay` | `features` | no dashed grid lines, no "Dashed lines…" caption on the preview | dashed 3:4 profile-grid lines + caption on the Post preview |
 | `features.organizerCrop` | `features` | organizer photos use the default crop; crop controls appear only after an upload | crop controls (slider, drag, pinch, keys) on organizer photos too |
+| `site.homeUrl` / `legalNoticeUrl` / `privacyUrl` | `site` (top level, optional) | no `site` block: footer shows only "A tool by <event name>", logo is not a link | https URLs; header logo links to `homeUrl`, footer shows its host, "Legal notice", "Privacy policy"; a missing URL drops just that item |
 | `phases.<phase>.headline` | `phases` | picture reads tagline → logo | the headline line is drawn in each format's `headline` box |
 
 Each format keeps its full config (boxes, mask, photo) even while disabled, so flipping `enabled`

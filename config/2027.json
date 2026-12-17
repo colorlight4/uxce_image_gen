@@ -46,6 +46,11 @@
   "caption": {
     "template": "{tagline} {eventName} {eventYear} — {hashtags} · {url}"
   },
+  "site": {
+    "homeUrl": "https://www.uxcampeurope.org/",
+    "legalNoticeUrl": "https://www.uxcampeurope.org/legal-notice",
+    "privacyUrl": "https://www.uxcampeurope.org/privacy"
+  },
   "brand": {
     "logo": "assets/2027/logo.svg",
     "colors": {

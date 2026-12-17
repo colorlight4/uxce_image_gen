@@ -1,4 +1,4 @@
-// schema-sha256: b572660f40542949d5451589c0e71dc8fd42b50f07443d28de0258ad48ff3fa6
+// schema-sha256: f1bfc10683298bd6b0187db57e744395a44035af3a7b97002e5235674d4a237b
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __commonJS = (cb, mod) => function __require() {
   try {
@@ -239,14 +239,15 @@ var require_formats = __commonJS({
 
 var validate = validate20;
 var in_default = validate20;
-var schema31 = { "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "./schema.json", "title": "UXcamp Europe sharepic generator \u2014 year config", "description": "Event-year configuration. Maintainers change the sharepic only through this file and the assets/<year>/ folder. Every field has a description \u2014 hover it in the GitHub web editor or VS Code. Run `node scripts/check-config.mjs` before committing.", "type": "object", "additionalProperties": false, "required": ["event", "phase", "phases", "features", "caption", "brand", "images", "formats"], "properties": { "$schema": { "type": "string", "description": "Points to the JSON Schema that validates this file in editors. Keep as ./schema.json.", "examples": ["./schema.json"] }, "defaultFormat": { "type": "string", "enum": ["portrait", "square", "story", "landscape", "avatar"], "description": "Format selected when the app opens. Must be an enabled format.", "examples": ["portrait"] }, "event": { "type": "object", "additionalProperties": false, "required": ["name", "year", "dateLine", "url", "hashtag", "hashtags"], "description": "Event identity used in copy and captions.", "properties": { "name": { "type": "string", "minLength": 2, "description": "Event name as it appears in copy.", "examples": ["UXcamp Europe"] }, "year": { "type": "integer", "minimum": 2020, "maximum": 2100, "description": "Event year; also the assets/<year>/ folder name.", "examples": [2027] }, "dateLine": { "type": "string", "description": "One-line date and place for the UI and captions.", "examples": ["May 15\u201316, 2027 \xB7 Berlin"] }, "url": { "type": "string", "description": "Event website used in captions; protocol optional.", "examples": ["uxcampeurope.org"] }, "hashtag": { "type": "string", "pattern": "^#[A-Za-z0-9]+$", "description": "Primary (year) hashtag.", "examples": ["#uxce27"] }, "hashtags": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "type": "string", "pattern": "^#[A-Za-z0-9]+$", "description": "A hashtag including the #.", "examples": ["#uxce27"] }, "description": "Hashtags used in captions, primary first.", "examples": [["#uxce27", "#uxcampeurope"]] } } }, "phase": { "type": "object", "additionalProperties": false, "required": ["mode"], "description": "How the active phase is determined.", "properties": { "mode": { "type": "string", "enum": ["auto", "pre", "live", "post"], "description": '"auto": switch by the dates in phase.auto. Manual values force a phase \u2014 set "post" once the event is over. ?phase= in the URL overrides everything, for testing only.', "examples": ["auto"] }, "auto": { "type": "object", "additionalProperties": false, "required": ["liveStart", "postStart"], "description": 'Switch times for mode "auto" (ignored otherwise). Before liveStart \u2192 pre; liveStart to postStart \u2192 live; from postStart \u2192 post.', "properties": { "liveStart": { "type": "string", "format": "date-time", "description": "ISO 8601 timestamp with timezone offset (Berlin summer time is +02:00).", "examples": ["2027-05-14T17:00:00+02:00"] }, "postStart": { "type": "string", "format": "date-time", "description": "ISO 8601 timestamp with timezone offset.", "examples": ["2027-05-16T17:00:00+02:00"] } } } }, "allOf": [{ "if": { "properties": { "mode": { "const": "auto" } } }, "then": { "required": ["auto"] } }] }, "phases": { "type": "object", "additionalProperties": false, "required": ["pre", "live", "post"], "description": "Per-phase content. The active phase comes from `phase` (or ?phase= for testing).", "properties": { "pre": { "$ref": "#/$defs/phaseConfig", "description": "Before the event: from deploy until phase.auto.liveStart." }, "live": { "$ref": "#/$defs/phaseConfig", "description": "During the event." }, "post": { "$ref": "#/$defs/phaseConfig", "description": "After the event (recap)." } } }, "features": { "$ref": "#/$defs/featureToggles" }, "caption": { "type": "object", "additionalProperties": false, "required": ["template"], "description": "Caption offered for copying when features.caption is on.", "properties": { "template": { "type": "string", "minLength": 4, "description": "Placeholders: {tagline}, {eventName}, {eventYear}, {eventDateLine}, {hashtags}, {url}.", "examples": ["{tagline} {eventName} {eventYear} \u2014 {hashtags} \xB7 {url}"] } } }, "brand": { "type": "object", "additionalProperties": false, "required": ["logo", "colors", "fonts", "variants"], "description": "Logo, fonts, color tokens and optional variants.", "properties": { "logo": { "$ref": "#/$defs/filePath", "description": "Logo file drawn into each format's logo box (SVG preferred).", "examples": ["assets/2027/logo.svg"] }, "colors": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/hexColor" }, "description": "Named color tokens. Text boxes reference them by name (their color field), so a rebrand never touches layout.", "examples": [{ "ink": "#141414", "paper": "#FAF7F2", "accent": "#FF4D2E" }] }, "fonts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/font" }, "description": "Self-hosted WOFF2 fonts. The first entry is the default for text boxes without a family. All files must live under assets/<year>/fonts/ (check the license before adding).", "examples": [[{ "family": "Inter", "file": "assets/2027/fonts/Inter-Bold.woff2", "weight": 700 }]] }, "variants": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/variant" }, "description": "Mask/color variants offered when features.variants is on. Keep at least one default variant even while the feature is off.", "examples": [[{ "id": "default", "label": "Default" }]] } } }, "images": { "type": "array", "minItems": 1, "maxItems": 9, "description": "Organizer photos offered in the picker (attendees can always upload their own).", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "file", "alt"], "properties": { "id": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$", "description": "Stable id; referenced by phases.*.defaultImage.", "examples": ["sketching"] }, "label": { "type": "string", "description": "Short label in the photo picker.", "examples": ["Sketching"] }, "file": { "$ref": "#/$defs/filePath", "description": "Photo file (JPEG recommended).", "examples": ["assets/2027/photos/sketching.jpg"] }, "alt": { "type": "string", "minLength": 8, "description": "Alt text describing the photo (accessibility and the caption block).", "examples": ["Attendees sketching ideas on paper around a table"] } } } }, "formats": { "type": "object", "additionalProperties": false, "required": ["portrait", "square", "story"], "propertyNames": { "pattern": "^(portrait|square|story|landscape|avatar)$" }, "description": 'Output formats. Keep disabled formats fully configured so a maintainer can enable one by flipping "enabled" to true.', "properties": { "portrait": { "$ref": "#/$defs/fullFormat", "description": "1080\xD71350 (4:5) \u2014 the default for Instagram and LinkedIn feeds." }, "square": { "$ref": "#/$defs/fullFormat", "description": "1080\xD71080 square." }, "story": { "$ref": "#/$defs/fullFormat", "description": "1080\xD71920 story. Keep every box at least 250 px away from top and bottom (Instagram overlays UI there)." }, "landscape": { "$ref": "#/$defs/fullFormat", "description": "1200\xD7627 landscape for link previews (off by default)." }, "avatar": { "$ref": "#/$defs/avatarFormat", "description": "Square avatar; its mask draws the brand ring (off by default)." } } } }, "$defs": { "phaseConfig": { "type": "object", "additionalProperties": false, "required": ["defaultImage", "taglines"], "properties": { "headline": { "type": "string", "minLength": 4, "description": "Optional headline drawn in the headline box during this phase. Remove it and the picture reads tagline \u2192 logo; add it back and the line returns \u2014 each format keeps its headline box.", "examples": ["See you at UXcamp Europe 2027"] }, "defaultImage": { "type": "string", "description": "id of the image (images[].id) preselected in this phase.", "examples": ["sketching"] }, "taglines": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "type": "string", "minLength": 2, "description": `One tagline choice, e.g. "I'll be pitching at".`, "examples": ["I'll be pitching at"] }, "description": "Tagline choices offered during this phase.", "examples": [["I'll be pitching at", "Can't wait for"]] }, "features": { "$ref": "#/$defs/featureOverrides" } } }, "featureToggles": { "type": "object", "additionalProperties": false, "required": ["ownName", "roleCompany", "sessionTitle", "customTagline", "variants", "caption"], "description": "Optional features. All off = the simplest three-step flow. When off, a feature must not appear anywhere in the core flow.", "properties": { "gridOverlay": { "type": "boolean", "description": "Show the dashed 3:4 profile-grid lines and their caption on the portrait preview. Off by default.", "examples": [false] }, "organizerCrop": { "type": "boolean", "description": "Allow cropping (drag, pinch, zoom slider, keys) on organizer photos. Off by default: organizer photos keep the default cover crop; an uploaded photo always gets the crop controls.", "examples": [false] }, "ownName": { "type": "boolean", "description": `Optional "your name" input, drawn in each format's name box.`, "examples": [false] }, "roleCompany": { "type": "boolean", "description": "Optional role/company input, drawn in the role box.", "examples": [false] }, "sessionTitle": { "type": "boolean", "description": "Optional session-title input, drawn in the sessionTitle box.", "examples": [false] }, "customTagline": { "type": "boolean", "description": "Allow writing a free-text tagline instead of picking one.", "examples": [false] }, "variants": { "type": "boolean", "description": "Offer the mask/color variants from brand.variants.", "examples": [false] }, "caption": { "type": "boolean", "description": "Show a ready-to-paste caption and alt text block.", "examples": [false] } } }, "featureOverrides": { "type": "object", "additionalProperties": false, "description": "Per-phase overrides of the global feature toggles; keys you omit fall back to the global value.", "properties": { "ownName": { "type": "boolean", "description": "ownName in this phase only.", "examples": [true] }, "roleCompany": { "type": "boolean", "description": "roleCompany in this phase only.", "examples": [false] }, "sessionTitle": { "type": "boolean", "description": "sessionTitle in this phase only.", "examples": [false] }, "customTagline": { "type": "boolean", "description": "customTagline in this phase only.", "examples": [false] }, "variants": { "type": "boolean", "description": "variants in this phase only.", "examples": [false] }, "caption": { "type": "boolean", "description": "caption in this phase only.", "examples": [false] } } }, "format": { "type": "object", "additionalProperties": false, "required": ["enabled", "width", "height", "export", "mask", "photo"], "properties": { "enabled": { "type": "boolean", "description": "Offer this format in the UI and preview when true.", "examples": [true] }, "width": { "type": "integer", "minimum": 200, "maximum": 4096, "description": "Canvas width in px.", "examples": [1080] }, "height": { "type": "integer", "minimum": 200, "maximum": 4096, "description": "Canvas height in px.", "examples": [1350] }, "export": { "$ref": "#/$defs/exportSettings" }, "mask": { "$ref": "#/$defs/filePath", "description": "Full-canvas PNG overlay with a transparent window where the photo shows.", "examples": ["assets/2027/masks/portrait.png"] }, "photo": { "$ref": "#/$defs/photoBox", "description": "Photo window; must match the mask's transparent area.", "examples": [{ "x": 0, "y": 0, "width": 1080, "height": 1e3 }] }, "tagline": { "$ref": "#/$defs/textBox", "description": "Box for the chosen tagline." }, "headline": { "$ref": "#/$defs/textBox", "description": "Box for the phase headline." }, "logo": { "$ref": "#/$defs/logoBox", "description": "Logo placement." }, "name": { "$ref": "#/$defs/textBox", "description": "Box for the ownName feature. The config check requires it when the feature is on." }, "role": { "$ref": "#/$defs/textBox", "description": "Box for the roleCompany feature (required when the feature is on)." }, "sessionTitle": { "$ref": "#/$defs/textBox", "description": "Box for the sessionTitle feature (required when the feature is on)." } } }, "fullFormat": { "type": "object", "allOf": [{ "$ref": "#/$defs/format" }], "required": ["tagline", "headline", "logo"], "description": "Format with tagline, headline and logo boxes." }, "avatarFormat": { "type": "object", "allOf": [{ "$ref": "#/$defs/format" }], "required": ["logo"], "description": "Avatar format: photo, ring mask and logo only." }, "photoBox": { "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height"], "description": "Rectangle the photo fills (cover-crop; the user pans and zooms inside it).", "properties": { "x": { "type": "integer", "minimum": 0, "description": "Left edge in px from the canvas left.", "examples": [0] }, "y": { "type": "integer", "minimum": 0, "description": "Top edge in px from the canvas top.", "examples": [0] }, "width": { "type": "integer", "minimum": 1, "description": "Window width in px.", "examples": [1080] }, "height": { "type": "integer", "minimum": 1, "description": "Window height in px.", "examples": [1e3] } } }, "textBox": { "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height", "fontSize", "color"], "description": "Text box; autofit shrinks the font from fontSize[0] down to fontSize[1] until the text fits.", "properties": { "x": { "type": "integer", "minimum": 0, "description": "Left edge in px from the canvas left.", "examples": [64] }, "y": { "type": "integer", "minimum": 0, "description": "Top edge in px from the canvas top.", "examples": [1020] }, "width": { "type": "integer", "minimum": 1, "description": "Box width in px.", "examples": [952] }, "height": { "type": "integer", "minimum": 1, "description": "Box height in px.", "examples": [130] }, "fontSize": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 8, "maximum": 400, "description": "A font size in px." }, "description": "[max, min] font size in px.", "examples": [[64, 40]] }, "color": { "type": "string", "minLength": 2, "description": "Color token name from brand.colors.", "examples": ["ink"] }, "family": { "type": "string", "description": "Font family from brand.fonts; omit to use the first font.", "examples": ["Inter"] }, "align": { "type": "string", "enum": ["left", "center", "right"], "description": "Horizontal alignment inside the box.", "examples": ["left"] }, "lineHeight": { "type": "number", "minimum": 0.8, "maximum": 2, "description": "Line-height multiplier.", "examples": [1.15] } } }, "logoBox": { "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height"], "description": "Logo area; the logo is drawn contained (aspect ratio kept).", "properties": { "x": { "type": "integer", "minimum": 0, "description": "Left edge in px from the canvas left.", "examples": [820] }, "y": { "type": "integer", "minimum": 0, "description": "Top edge in px from the canvas top.", "examples": [1160] }, "width": { "type": "integer", "minimum": 1, "description": "Box width in px.", "examples": [196] }, "height": { "type": "integer", "minimum": 1, "description": "Box height in px.", "examples": [80] } } }, "exportSettings": { "type": "object", "additionalProperties": false, "required": ["mimeType"], "description": "Export settings for this format.", "properties": { "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png"], "description": "JPEG for photo-based images (smaller files); PNG only for graphics-only formats.", "examples": ["image/jpeg"] }, "quality": { "type": "number", "exclusiveMinimum": 0.5, "maximum": 1, "description": "JPEG quality; ignored for PNG.", "examples": [0.9] } } }, "font": { "type": "object", "additionalProperties": false, "required": ["family", "file", "weight"], "properties": { "family": { "type": "string", "minLength": 2, "description": "Family name; text boxes select it via their family field.", "examples": ["Inter"] }, "file": { "$ref": "#/$defs/filePath", "description": "WOFF2 file under assets/<year>/fonts/.", "examples": ["assets/2027/fonts/Inter-Bold.woff2"] }, "weight": { "type": "integer", "minimum": 100, "maximum": 900, "description": "CSS font weight for this file (400 regular, 700 bold).", "examples": [700] } } }, "variant": { "type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": { "id": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$", "description": "Stable variant id.", "examples": ["default"] }, "label": { "type": "string", "description": "Label shown in the variant picker.", "examples": ["Default"] }, "maskOverrides": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/filePath" }, "description": "Per-format mask file overrides, keyed by format name (portrait, square, \u2026).", "examples": [{ "portrait": "assets/2027/masks/portrait-invert.png" }] }, "colorOverrides": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/hexColor" }, "description": "Color token overrides for this variant, keyed by token name.", "examples": [{ "ink": "#FFFFFF" }] } } }, "filePath": { "type": "string", "pattern": "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$", "description": "Path relative to the repo root, inside assets/<year>/. Must exist \u2014 the config check verifies it.", "examples": ["assets/2027/logo.svg"] }, "hexColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Hex color, 6 digits.", "examples": ["#FF4D2E"] } } };
+var schema31 = { "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "./schema.json", "title": "UXcamp Europe sharepic generator \u2014 year config", "description": "Event-year configuration. Maintainers change the sharepic only through this file and the assets/<year>/ folder. Every field has a description \u2014 hover it in the GitHub web editor or VS Code. Run `node scripts/check-config.mjs` before committing.", "type": "object", "additionalProperties": false, "required": ["event", "phase", "phases", "features", "caption", "brand", "images", "formats"], "properties": { "$schema": { "type": "string", "description": "Points to the JSON Schema that validates this file in editors. Keep as ./schema.json.", "examples": ["./schema.json"] }, "defaultFormat": { "type": "string", "enum": ["portrait", "square", "story", "landscape", "avatar"], "description": "Format selected when the app opens. Must be an enabled format.", "examples": ["portrait"] }, "event": { "type": "object", "additionalProperties": false, "required": ["name", "year", "dateLine", "url", "hashtag", "hashtags"], "description": "Event identity used in copy and captions.", "properties": { "name": { "type": "string", "minLength": 2, "description": "Event name as it appears in copy.", "examples": ["UXcamp Europe"] }, "year": { "type": "integer", "minimum": 2020, "maximum": 2100, "description": "Event year; also the assets/<year>/ folder name.", "examples": [2027] }, "dateLine": { "type": "string", "description": "One-line date and place for the UI and captions.", "examples": ["May 15\u201316, 2027 \xB7 Berlin"] }, "url": { "type": "string", "description": "Event website used in captions; protocol optional.", "examples": ["uxcampeurope.org"] }, "hashtag": { "type": "string", "pattern": "^#[A-Za-z0-9]+$", "description": "Primary (year) hashtag.", "examples": ["#uxce27"] }, "hashtags": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "type": "string", "pattern": "^#[A-Za-z0-9]+$", "description": "A hashtag including the #.", "examples": ["#uxce27"] }, "description": "Hashtags used in captions, primary first.", "examples": [["#uxce27", "#uxcampeurope"]] } } }, "phase": { "type": "object", "additionalProperties": false, "required": ["mode"], "description": "How the active phase is determined.", "properties": { "mode": { "type": "string", "enum": ["auto", "pre", "live", "post"], "description": '"auto": switch by the dates in phase.auto. Manual values force a phase \u2014 set "post" once the event is over. ?phase= in the URL overrides everything, for testing only.', "examples": ["auto"] }, "auto": { "type": "object", "additionalProperties": false, "required": ["liveStart", "postStart"], "description": 'Switch times for mode "auto" (ignored otherwise). Before liveStart \u2192 pre; liveStart to postStart \u2192 live; from postStart \u2192 post.', "properties": { "liveStart": { "type": "string", "format": "date-time", "description": "ISO 8601 timestamp with timezone offset (Berlin summer time is +02:00).", "examples": ["2027-05-14T17:00:00+02:00"] }, "postStart": { "type": "string", "format": "date-time", "description": "ISO 8601 timestamp with timezone offset.", "examples": ["2027-05-16T17:00:00+02:00"] } } } }, "allOf": [{ "if": { "properties": { "mode": { "const": "auto" } } }, "then": { "required": ["auto"] } }] }, "phases": { "type": "object", "additionalProperties": false, "required": ["pre", "live", "post"], "description": "Per-phase content. The active phase comes from `phase` (or ?phase= for testing).", "properties": { "pre": { "$ref": "#/$defs/phaseConfig", "description": "Before the event: from deploy until phase.auto.liveStart." }, "live": { "$ref": "#/$defs/phaseConfig", "description": "During the event." }, "post": { "$ref": "#/$defs/phaseConfig", "description": "After the event (recap)." } } }, "features": { "$ref": "#/$defs/featureToggles" }, "caption": { "type": "object", "additionalProperties": false, "required": ["template"], "description": "Caption offered for copying when features.caption is on.", "properties": { "template": { "type": "string", "minLength": 4, "description": "Placeholders: {tagline}, {eventName}, {eventYear}, {eventDateLine}, {hashtags}, {url}.", "examples": ["{tagline} {eventName} {eventYear} \u2014 {hashtags} \xB7 {url}"] } } }, "site": { "type": "object", "additionalProperties": false, "description": 'Optional website links for the header logo and the footer. Each link is optional; a missing one is simply not shown. Without this block the footer shows only "A tool by <event name>".', "properties": { "homeUrl": { "$ref": "#/$defs/httpsUrl", "description": "Organizer website. The header logo links here and its host is shown in the footer.", "examples": ["https://www.uxcampeurope.org/"] }, "legalNoticeUrl": { "$ref": "#/$defs/httpsUrl", "description": 'Legal notice (Impressum) page. Footer item "Legal notice".', "examples": ["https://www.uxcampeurope.org/legal-notice"] }, "privacyUrl": { "$ref": "#/$defs/httpsUrl", "description": 'Privacy policy page. Footer item "Privacy policy".', "examples": ["https://www.uxcampeurope.org/privacy"] } } }, "brand": { "type": "object", "additionalProperties": false, "required": ["logo", "colors", "fonts", "variants"], "description": "Logo, fonts, color tokens and optional variants.", "properties": { "logo": { "$ref": "#/$defs/filePath", "description": "Logo file drawn into each format's logo box (SVG preferred).", "examples": ["assets/2027/logo.svg"] }, "colors": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/hexColor" }, "description": "Named color tokens. Text boxes reference them by name (their color field), so a rebrand never touches layout.", "examples": [{ "ink": "#141414", "paper": "#FAF7F2", "accent": "#FF4D2E" }] }, "fonts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/font" }, "description": "Self-hosted WOFF2 fonts. The first entry is the default for text boxes without a family. All files must live under assets/<year>/fonts/ (check the license before adding).", "examples": [[{ "family": "Inter", "file": "assets/2027/fonts/Inter-Bold.woff2", "weight": 700 }]] }, "variants": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/variant" }, "description": "Mask/color variants offered when features.variants is on. Keep at least one default variant even while the feature is off.", "examples": [[{ "id": "default", "label": "Default" }]] } } }, "images": { "type": "array", "minItems": 1, "maxItems": 9, "description": "Organizer photos offered in the picker (attendees can always upload their own).", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "file", "alt"], "properties": { "id": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$", "description": "Stable id; referenced by phases.*.defaultImage.", "examples": ["sketching"] }, "label": { "type": "string", "description": "Short label in the photo picker.", "examples": ["Sketching"] }, "file": { "$ref": "#/$defs/filePath", "description": "Photo file (JPEG recommended).", "examples": ["assets/2027/photos/sketching.jpg"] }, "alt": { "type": "string", "minLength": 8, "description": "Alt text describing the photo (accessibility and the caption block).", "examples": ["Attendees sketching ideas on paper around a table"] } } } }, "formats": { "type": "object", "additionalProperties": false, "required": ["portrait", "square", "story"], "propertyNames": { "pattern": "^(portrait|square|story|landscape|avatar)$" }, "description": 'Output formats. Keep disabled formats fully configured so a maintainer can enable one by flipping "enabled" to true.', "properties": { "portrait": { "$ref": "#/$defs/fullFormat", "description": "1080\xD71350 (4:5) \u2014 the default for Instagram and LinkedIn feeds." }, "square": { "$ref": "#/$defs/fullFormat", "description": "1080\xD71080 square." }, "story": { "$ref": "#/$defs/fullFormat", "description": "1080\xD71920 story. Keep every box at least 250 px away from top and bottom (Instagram overlays UI there)." }, "landscape": { "$ref": "#/$defs/fullFormat", "description": "1200\xD7627 landscape for link previews (off by default)." }, "avatar": { "$ref": "#/$defs/avatarFormat", "description": "Square avatar; its mask draws the brand ring (off by default)." } } } }, "$defs": { "phaseConfig": { "type": "object", "additionalProperties": false, "required": ["defaultImage", "taglines"], "properties": { "headline": { "type": "string", "minLength": 4, "description": "Optional headline drawn in the headline box during this phase. Remove it and the picture reads tagline \u2192 logo; add it back and the line returns \u2014 each format keeps its headline box.", "examples": ["See you at UXcamp Europe 2027"] }, "defaultImage": { "type": "string", "description": "id of the image (images[].id) preselected in this phase.", "examples": ["sketching"] }, "taglines": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "type": "string", "minLength": 2, "description": `One tagline choice, e.g. "I'll be pitching at".`, "examples": ["I'll be pitching at"] }, "description": "Tagline choices offered during this phase.", "examples": [["I'll be pitching at", "Can't wait for"]] }, "features": { "$ref": "#/$defs/featureOverrides" } } }, "featureToggles": { "type": "object", "additionalProperties": false, "required": ["ownName", "roleCompany", "sessionTitle", "customTagline", "variants", "caption"], "description": "Optional features. All off = the simplest three-step flow. When off, a feature must not appear anywhere in the core flow.", "properties": { "gridOverlay": { "type": "boolean", "description": "Show the dashed 3:4 profile-grid lines and their caption on the portrait preview. Off by default.", "examples": [false] }, "organizerCrop": { "type": "boolean", "description": "Allow cropping (drag, pinch, zoom slider, keys) on organizer photos. Off by default: organizer photos keep the default cover crop; an uploaded photo always gets the crop controls.", "examples": [false] }, "ownName": { "type": "boolean", "description": `Optional "your name" input, drawn in each format's name box.`, "examples": [false] }, "roleCompany": { "type": "boolean", "description": "Optional role/company input, drawn in the role box.", "examples": [false] }, "sessionTitle": { "type": "boolean", "description": "Optional session-title input, drawn in the sessionTitle box.", "examples": [false] }, "customTagline": { "type": "boolean", "description": "Allow writing a free-text tagline instead of picking one.", "examples": [false] }, "variants": { "type": "boolean", "description": "Offer the mask/color variants from brand.variants.", "examples": [false] }, "caption": { "type": "boolean", "description": "Show a ready-to-paste caption and alt text block.", "examples": [false] } } }, "featureOverrides": { "type": "object", "additionalProperties": false, "description": "Per-phase overrides of the global feature toggles; keys you omit fall back to the global value.", "properties": { "ownName": { "type": "boolean", "description": "ownName in this phase only.", "examples": [true] }, "roleCompany": { "type": "boolean", "description": "roleCompany in this phase only.", "examples": [false] }, "sessionTitle": { "type": "boolean", "description": "sessionTitle in this phase only.", "examples": [false] }, "customTagline": { "type": "boolean", "description": "customTagline in this phase only.", "examples": [false] }, "variants": { "type": "boolean", "description": "variants in this phase only.", "examples": [false] }, "caption": { "type": "boolean", "description": "caption in this phase only.", "examples": [false] } } }, "format": { "type": "object", "additionalProperties": false, "required": ["enabled", "width", "height", "export", "mask", "photo"], "properties": { "enabled": { "type": "boolean", "description": "Offer this format in the UI and preview when true.", "examples": [true] }, "width": { "type": "integer", "minimum": 200, "maximum": 4096, "description": "Canvas width in px.", "examples": [1080] }, "height": { "type": "integer", "minimum": 200, "maximum": 4096, "description": "Canvas height in px.", "examples": [1350] }, "export": { "$ref": "#/$defs/exportSettings" }, "mask": { "$ref": "#/$defs/filePath", "description": "Full-canvas PNG overlay with a transparent window where the photo shows.", "examples": ["assets/2027/masks/portrait.png"] }, "photo": { "$ref": "#/$defs/photoBox", "description": "Photo window; must match the mask's transparent area.", "examples": [{ "x": 0, "y": 0, "width": 1080, "height": 1e3 }] }, "tagline": { "$ref": "#/$defs/textBox", "description": "Box for the chosen tagline." }, "headline": { "$ref": "#/$defs/textBox", "description": "Box for the phase headline." }, "logo": { "$ref": "#/$defs/logoBox", "description": "Logo placement." }, "name": { "$ref": "#/$defs/textBox", "description": "Box for the ownName feature. The config check requires it when the feature is on." }, "role": { "$ref": "#/$defs/textBox", "description": "Box for the roleCompany feature (required when the feature is on)." }, "sessionTitle": { "$ref": "#/$defs/textBox", "description": "Box for the sessionTitle feature (required when the feature is on)." } } }, "fullFormat": { "type": "object", "allOf": [{ "$ref": "#/$defs/format" }], "required": ["tagline", "headline", "logo"], "description": "Format with tagline, headline and logo boxes." }, "avatarFormat": { "type": "object", "allOf": [{ "$ref": "#/$defs/format" }], "required": ["logo"], "description": "Avatar format: photo, ring mask and logo only." }, "photoBox": { "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height"], "description": "Rectangle the photo fills (cover-crop; the user pans and zooms inside it).", "properties": { "x": { "type": "integer", "minimum": 0, "description": "Left edge in px from the canvas left.", "examples": [0] }, "y": { "type": "integer", "minimum": 0, "description": "Top edge in px from the canvas top.", "examples": [0] }, "width": { "type": "integer", "minimum": 1, "description": "Window width in px.", "examples": [1080] }, "height": { "type": "integer", "minimum": 1, "description": "Window height in px.", "examples": [1e3] } } }, "textBox": { "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height", "fontSize", "color"], "description": "Text box; autofit shrinks the font from fontSize[0] down to fontSize[1] until the text fits.", "properties": { "x": { "type": "integer", "minimum": 0, "description": "Left edge in px from the canvas left.", "examples": [64] }, "y": { "type": "integer", "minimum": 0, "description": "Top edge in px from the canvas top.", "examples": [1020] }, "width": { "type": "integer", "minimum": 1, "description": "Box width in px.", "examples": [952] }, "height": { "type": "integer", "minimum": 1, "description": "Box height in px.", "examples": [130] }, "fontSize": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 8, "maximum": 400, "description": "A font size in px." }, "description": "[max, min] font size in px.", "examples": [[64, 40]] }, "color": { "type": "string", "minLength": 2, "description": "Color token name from brand.colors.", "examples": ["ink"] }, "family": { "type": "string", "description": "Font family from brand.fonts; omit to use the first font.", "examples": ["Inter"] }, "align": { "type": "string", "enum": ["left", "center", "right"], "description": "Horizontal alignment inside the box.", "examples": ["left"] }, "lineHeight": { "type": "number", "minimum": 0.8, "maximum": 2, "description": "Line-height multiplier.", "examples": [1.15] } } }, "logoBox": { "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height"], "description": "Logo area; the logo is drawn contained (aspect ratio kept).", "properties": { "x": { "type": "integer", "minimum": 0, "description": "Left edge in px from the canvas left.", "examples": [820] }, "y": { "type": "integer", "minimum": 0, "description": "Top edge in px from the canvas top.", "examples": [1160] }, "width": { "type": "integer", "minimum": 1, "description": "Box width in px.", "examples": [196] }, "height": { "type": "integer", "minimum": 1, "description": "Box height in px.", "examples": [80] } } }, "exportSettings": { "type": "object", "additionalProperties": false, "required": ["mimeType"], "description": "Export settings for this format.", "properties": { "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png"], "description": "JPEG for photo-based images (smaller files); PNG only for graphics-only formats.", "examples": ["image/jpeg"] }, "quality": { "type": "number", "exclusiveMinimum": 0.5, "maximum": 1, "description": "JPEG quality; ignored for PNG.", "examples": [0.9] } } }, "font": { "type": "object", "additionalProperties": false, "required": ["family", "file", "weight"], "properties": { "family": { "type": "string", "minLength": 2, "description": "Family name; text boxes select it via their family field.", "examples": ["Inter"] }, "file": { "$ref": "#/$defs/filePath", "description": "WOFF2 file under assets/<year>/fonts/.", "examples": ["assets/2027/fonts/Inter-Bold.woff2"] }, "weight": { "type": "integer", "minimum": 100, "maximum": 900, "description": "CSS font weight for this file (400 regular, 700 bold).", "examples": [700] } } }, "variant": { "type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": { "id": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$", "description": "Stable variant id.", "examples": ["default"] }, "label": { "type": "string", "description": "Label shown in the variant picker.", "examples": ["Default"] }, "maskOverrides": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/filePath" }, "description": "Per-format mask file overrides, keyed by format name (portrait, square, \u2026).", "examples": [{ "portrait": "assets/2027/masks/portrait-invert.png" }] }, "colorOverrides": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/hexColor" }, "description": "Color token overrides for this variant, keyed by token name.", "examples": [{ "ink": "#FFFFFF" }] } } }, "httpsUrl": { "type": "string", "pattern": "^https://[^\\s]+$", "description": "Absolute https:// link." }, "filePath": { "type": "string", "pattern": "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$", "description": "Path relative to the repo root, inside assets/<year>/. Must exist \u2014 the config check verifies it.", "examples": ["assets/2027/logo.svg"] }, "hexColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Hex color, 6 digits.", "examples": ["#FF4D2E"] } } };
 var func1 = Object.prototype.hasOwnProperty;
 var func2 = require_ucs2length().default;
 var pattern4 = new RegExp("^#[A-Za-z0-9]+$", "u");
-var pattern6 = new RegExp("^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$", "u");
-var pattern7 = new RegExp("^#[0-9a-fA-F]{6}$", "u");
-var pattern9 = new RegExp("^[a-z][a-zA-Z0-9]*$", "u");
-var pattern14 = new RegExp("^(portrait|square|story|landscape|avatar)$", "u");
+var pattern6 = new RegExp("^https://[^\\s]+$", "u");
+var pattern9 = new RegExp("^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$", "u");
+var pattern10 = new RegExp("^#[0-9a-fA-F]{6}$", "u");
+var pattern12 = new RegExp("^[a-z][a-zA-Z0-9]*$", "u");
+var pattern17 = new RegExp("^(portrait|square|story|landscape|avatar)$", "u");
 var formats0 = require_formats().fullFormats["date-time"];
 function validate21(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
@@ -552,7 +553,7 @@ function validate25(data, { instancePath = "", parentData, parentDataProperty, r
     if (data.file !== void 0) {
       let data1 = data.file;
       if (typeof data1 === "string") {
-        if (!pattern6.test(data1)) {
+        if (!pattern9.test(data1)) {
           const err6 = { instancePath: instancePath + "/file", schemaPath: "#/$defs/filePath/pattern", keyword: "pattern", params: { pattern: "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$" }, message: 'must match pattern "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$"' };
           if (vErrors === null) {
             vErrors = [err6];
@@ -659,7 +660,7 @@ function validate27(data, { instancePath = "", parentData, parentDataProperty, r
     if (data.id !== void 0) {
       let data0 = data.id;
       if (typeof data0 === "string") {
-        if (!pattern9.test(data0)) {
+        if (!pattern12.test(data0)) {
           const err3 = { instancePath: instancePath + "/id", schemaPath: "#/properties/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-zA-Z0-9]*$" }, message: 'must match pattern "^[a-z][a-zA-Z0-9]*$"' };
           if (vErrors === null) {
             vErrors = [err3];
@@ -704,7 +705,7 @@ function validate27(data, { instancePath = "", parentData, parentDataProperty, r
         for (const key1 in data2) {
           let data3 = data2[key1];
           if (typeof data3 === "string") {
-            if (!pattern6.test(data3)) {
+            if (!pattern9.test(data3)) {
               const err7 = { instancePath: instancePath + "/maskOverrides/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/$defs/filePath/pattern", keyword: "pattern", params: { pattern: "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$" }, message: 'must match pattern "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$"' };
               if (vErrors === null) {
                 vErrors = [err7];
@@ -748,7 +749,7 @@ function validate27(data, { instancePath = "", parentData, parentDataProperty, r
         for (const key2 in data4) {
           let data5 = data4[key2];
           if (typeof data5 === "string") {
-            if (!pattern7.test(data5)) {
+            if (!pattern10.test(data5)) {
               const err11 = { instancePath: instancePath + "/colorOverrides/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/$defs/hexColor/pattern", keyword: "pattern", params: { pattern: "^#[0-9a-fA-F]{6}$" }, message: 'must match pattern "^#[0-9a-fA-F]{6}$"' };
               if (vErrors === null) {
                 vErrors = [err11];
@@ -790,9 +791,9 @@ function validate27(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate27.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-var schema44 = { "type": "object", "additionalProperties": false, "required": ["enabled", "width", "height", "export", "mask", "photo"], "properties": { "enabled": { "type": "boolean", "description": "Offer this format in the UI and preview when true.", "examples": [true] }, "width": { "type": "integer", "minimum": 200, "maximum": 4096, "description": "Canvas width in px.", "examples": [1080] }, "height": { "type": "integer", "minimum": 200, "maximum": 4096, "description": "Canvas height in px.", "examples": [1350] }, "export": { "$ref": "#/$defs/exportSettings" }, "mask": { "$ref": "#/$defs/filePath", "description": "Full-canvas PNG overlay with a transparent window where the photo shows.", "examples": ["assets/2027/masks/portrait.png"] }, "photo": { "$ref": "#/$defs/photoBox", "description": "Photo window; must match the mask's transparent area.", "examples": [{ "x": 0, "y": 0, "width": 1080, "height": 1e3 }] }, "tagline": { "$ref": "#/$defs/textBox", "description": "Box for the chosen tagline." }, "headline": { "$ref": "#/$defs/textBox", "description": "Box for the phase headline." }, "logo": { "$ref": "#/$defs/logoBox", "description": "Logo placement." }, "name": { "$ref": "#/$defs/textBox", "description": "Box for the ownName feature. The config check requires it when the feature is on." }, "role": { "$ref": "#/$defs/textBox", "description": "Box for the roleCompany feature (required when the feature is on)." }, "sessionTitle": { "$ref": "#/$defs/textBox", "description": "Box for the sessionTitle feature (required when the feature is on)." } } };
-var schema45 = { "type": "object", "additionalProperties": false, "required": ["mimeType"], "description": "Export settings for this format.", "properties": { "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png"], "description": "JPEG for photo-based images (smaller files); PNG only for graphics-only formats.", "examples": ["image/jpeg"] }, "quality": { "type": "number", "exclusiveMinimum": 0.5, "maximum": 1, "description": "JPEG quality; ignored for PNG.", "examples": [0.9] } } };
-var schema48 = { "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height", "fontSize", "color"], "description": "Text box; autofit shrinks the font from fontSize[0] down to fontSize[1] until the text fits.", "properties": { "x": { "type": "integer", "minimum": 0, "description": "Left edge in px from the canvas left.", "examples": [64] }, "y": { "type": "integer", "minimum": 0, "description": "Top edge in px from the canvas top.", "examples": [1020] }, "width": { "type": "integer", "minimum": 1, "description": "Box width in px.", "examples": [952] }, "height": { "type": "integer", "minimum": 1, "description": "Box height in px.", "examples": [130] }, "fontSize": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 8, "maximum": 400, "description": "A font size in px." }, "description": "[max, min] font size in px.", "examples": [[64, 40]] }, "color": { "type": "string", "minLength": 2, "description": "Color token name from brand.colors.", "examples": ["ink"] }, "family": { "type": "string", "description": "Font family from brand.fonts; omit to use the first font.", "examples": ["Inter"] }, "align": { "type": "string", "enum": ["left", "center", "right"], "description": "Horizontal alignment inside the box.", "examples": ["left"] }, "lineHeight": { "type": "number", "minimum": 0.8, "maximum": 2, "description": "Line-height multiplier.", "examples": [1.15] } } };
+var schema47 = { "type": "object", "additionalProperties": false, "required": ["enabled", "width", "height", "export", "mask", "photo"], "properties": { "enabled": { "type": "boolean", "description": "Offer this format in the UI and preview when true.", "examples": [true] }, "width": { "type": "integer", "minimum": 200, "maximum": 4096, "description": "Canvas width in px.", "examples": [1080] }, "height": { "type": "integer", "minimum": 200, "maximum": 4096, "description": "Canvas height in px.", "examples": [1350] }, "export": { "$ref": "#/$defs/exportSettings" }, "mask": { "$ref": "#/$defs/filePath", "description": "Full-canvas PNG overlay with a transparent window where the photo shows.", "examples": ["assets/2027/masks/portrait.png"] }, "photo": { "$ref": "#/$defs/photoBox", "description": "Photo window; must match the mask's transparent area.", "examples": [{ "x": 0, "y": 0, "width": 1080, "height": 1e3 }] }, "tagline": { "$ref": "#/$defs/textBox", "description": "Box for the chosen tagline." }, "headline": { "$ref": "#/$defs/textBox", "description": "Box for the phase headline." }, "logo": { "$ref": "#/$defs/logoBox", "description": "Logo placement." }, "name": { "$ref": "#/$defs/textBox", "description": "Box for the ownName feature. The config check requires it when the feature is on." }, "role": { "$ref": "#/$defs/textBox", "description": "Box for the roleCompany feature (required when the feature is on)." }, "sessionTitle": { "$ref": "#/$defs/textBox", "description": "Box for the sessionTitle feature (required when the feature is on)." } } };
+var schema48 = { "type": "object", "additionalProperties": false, "required": ["mimeType"], "description": "Export settings for this format.", "properties": { "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png"], "description": "JPEG for photo-based images (smaller files); PNG only for graphics-only formats.", "examples": ["image/jpeg"] }, "quality": { "type": "number", "exclusiveMinimum": 0.5, "maximum": 1, "description": "JPEG quality; ignored for PNG.", "examples": [0.9] } } };
+var schema51 = { "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height", "fontSize", "color"], "description": "Text box; autofit shrinks the font from fontSize[0] down to fontSize[1] until the text fits.", "properties": { "x": { "type": "integer", "minimum": 0, "description": "Left edge in px from the canvas left.", "examples": [64] }, "y": { "type": "integer", "minimum": 0, "description": "Top edge in px from the canvas top.", "examples": [1020] }, "width": { "type": "integer", "minimum": 1, "description": "Box width in px.", "examples": [952] }, "height": { "type": "integer", "minimum": 1, "description": "Box height in px.", "examples": [130] }, "fontSize": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 8, "maximum": 400, "description": "A font size in px." }, "description": "[max, min] font size in px.", "examples": [[64, 40]] }, "color": { "type": "string", "minLength": 2, "description": "Color token name from brand.colors.", "examples": ["ink"] }, "family": { "type": "string", "description": "Font family from brand.fonts; omit to use the first font.", "examples": ["Inter"] }, "align": { "type": "string", "enum": ["left", "center", "right"], "description": "Horizontal alignment inside the box.", "examples": ["left"] }, "lineHeight": { "type": "number", "minimum": 0.8, "maximum": 2, "description": "Line-height multiplier.", "examples": [1.15] } } };
 function validate30(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -859,7 +860,7 @@ function validate30(data, { instancePath = "", parentData, parentDataProperty, r
       errors++;
     }
     for (const key0 in data) {
-      if (!func1.call(schema44.properties, key0)) {
+      if (!func1.call(schema47.properties, key0)) {
         const err6 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err6];
@@ -979,7 +980,7 @@ function validate30(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
           if (!(data4 === "image/jpeg" || data4 === "image/png")) {
-            const err17 = { instancePath: instancePath + "/export/mimeType", schemaPath: "#/$defs/exportSettings/properties/mimeType/enum", keyword: "enum", params: { allowedValues: schema45.properties.mimeType.enum }, message: "must be equal to one of the allowed values" };
+            const err17 = { instancePath: instancePath + "/export/mimeType", schemaPath: "#/$defs/exportSettings/properties/mimeType/enum", keyword: "enum", params: { allowedValues: schema48.properties.mimeType.enum }, message: "must be equal to one of the allowed values" };
             if (vErrors === null) {
               vErrors = [err17];
             } else {
@@ -1032,7 +1033,7 @@ function validate30(data, { instancePath = "", parentData, parentDataProperty, r
     if (data.mask !== void 0) {
       let data6 = data.mask;
       if (typeof data6 === "string") {
-        if (!pattern6.test(data6)) {
+        if (!pattern9.test(data6)) {
           const err22 = { instancePath: instancePath + "/mask", schemaPath: "#/$defs/filePath/pattern", keyword: "pattern", params: { pattern: "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$" }, message: 'must match pattern "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$"' };
           if (vErrors === null) {
             vErrors = [err22];
@@ -1261,7 +1262,7 @@ function validate30(data, { instancePath = "", parentData, parentDataProperty, r
           errors++;
         }
         for (const key3 in data12) {
-          if (!func1.call(schema48.properties, key3)) {
+          if (!func1.call(schema51.properties, key3)) {
             const err44 = { instancePath: instancePath + "/tagline", schemaPath: "#/$defs/textBox/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
             if (vErrors === null) {
               vErrors = [err44];
@@ -1472,7 +1473,7 @@ function validate30(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
           if (!(data21 === "left" || data21 === "center" || data21 === "right")) {
-            const err63 = { instancePath: instancePath + "/tagline/align", schemaPath: "#/$defs/textBox/properties/align/enum", keyword: "enum", params: { allowedValues: schema48.properties.align.enum }, message: "must be equal to one of the allowed values" };
+            const err63 = { instancePath: instancePath + "/tagline/align", schemaPath: "#/$defs/textBox/properties/align/enum", keyword: "enum", params: { allowedValues: schema51.properties.align.enum }, message: "must be equal to one of the allowed values" };
             if (vErrors === null) {
               vErrors = [err63];
             } else {
@@ -1580,7 +1581,7 @@ function validate30(data, { instancePath = "", parentData, parentDataProperty, r
           errors++;
         }
         for (const key4 in data23) {
-          if (!func1.call(schema48.properties, key4)) {
+          if (!func1.call(schema51.properties, key4)) {
             const err74 = { instancePath: instancePath + "/headline", schemaPath: "#/$defs/textBox/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key4 }, message: "must NOT have additional properties" };
             if (vErrors === null) {
               vErrors = [err74];
@@ -1791,7 +1792,7 @@ function validate30(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
           if (!(data32 === "left" || data32 === "center" || data32 === "right")) {
-            const err93 = { instancePath: instancePath + "/headline/align", schemaPath: "#/$defs/textBox/properties/align/enum", keyword: "enum", params: { allowedValues: schema48.properties.align.enum }, message: "must be equal to one of the allowed values" };
+            const err93 = { instancePath: instancePath + "/headline/align", schemaPath: "#/$defs/textBox/properties/align/enum", keyword: "enum", params: { allowedValues: schema51.properties.align.enum }, message: "must be equal to one of the allowed values" };
             if (vErrors === null) {
               vErrors = [err93];
             } else {
@@ -2051,7 +2052,7 @@ function validate30(data, { instancePath = "", parentData, parentDataProperty, r
           errors++;
         }
         for (const key6 in data39) {
-          if (!func1.call(schema48.properties, key6)) {
+          if (!func1.call(schema51.properties, key6)) {
             const err118 = { instancePath: instancePath + "/name", schemaPath: "#/$defs/textBox/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key6 }, message: "must NOT have additional properties" };
             if (vErrors === null) {
               vErrors = [err118];
@@ -2262,7 +2263,7 @@ function validate30(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
           if (!(data48 === "left" || data48 === "center" || data48 === "right")) {
-            const err137 = { instancePath: instancePath + "/name/align", schemaPath: "#/$defs/textBox/properties/align/enum", keyword: "enum", params: { allowedValues: schema48.properties.align.enum }, message: "must be equal to one of the allowed values" };
+            const err137 = { instancePath: instancePath + "/name/align", schemaPath: "#/$defs/textBox/properties/align/enum", keyword: "enum", params: { allowedValues: schema51.properties.align.enum }, message: "must be equal to one of the allowed values" };
             if (vErrors === null) {
               vErrors = [err137];
             } else {
@@ -2370,7 +2371,7 @@ function validate30(data, { instancePath = "", parentData, parentDataProperty, r
           errors++;
         }
         for (const key7 in data50) {
-          if (!func1.call(schema48.properties, key7)) {
+          if (!func1.call(schema51.properties, key7)) {
             const err148 = { instancePath: instancePath + "/role", schemaPath: "#/$defs/textBox/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key7 }, message: "must NOT have additional properties" };
             if (vErrors === null) {
               vErrors = [err148];
@@ -2581,7 +2582,7 @@ function validate30(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
           if (!(data59 === "left" || data59 === "center" || data59 === "right")) {
-            const err167 = { instancePath: instancePath + "/role/align", schemaPath: "#/$defs/textBox/properties/align/enum", keyword: "enum", params: { allowedValues: schema48.properties.align.enum }, message: "must be equal to one of the allowed values" };
+            const err167 = { instancePath: instancePath + "/role/align", schemaPath: "#/$defs/textBox/properties/align/enum", keyword: "enum", params: { allowedValues: schema51.properties.align.enum }, message: "must be equal to one of the allowed values" };
             if (vErrors === null) {
               vErrors = [err167];
             } else {
@@ -2689,7 +2690,7 @@ function validate30(data, { instancePath = "", parentData, parentDataProperty, r
           errors++;
         }
         for (const key8 in data61) {
-          if (!func1.call(schema48.properties, key8)) {
+          if (!func1.call(schema51.properties, key8)) {
             const err178 = { instancePath: instancePath + "/sessionTitle", schemaPath: "#/$defs/textBox/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key8 }, message: "must NOT have additional properties" };
             if (vErrors === null) {
               vErrors = [err178];
@@ -2900,7 +2901,7 @@ function validate30(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
           if (!(data70 === "left" || data70 === "center" || data70 === "right")) {
-            const err197 = { instancePath: instancePath + "/sessionTitle/align", schemaPath: "#/$defs/textBox/properties/align/enum", keyword: "enum", params: { allowedValues: schema48.properties.align.enum }, message: "must be equal to one of the allowed values" };
+            const err197 = { instancePath: instancePath + "/sessionTitle/align", schemaPath: "#/$defs/textBox/properties/align/enum", keyword: "enum", params: { allowedValues: schema51.properties.align.enum }, message: "must be equal to one of the allowed values" };
             if (vErrors === null) {
               vErrors = [err197];
             } else {
@@ -3892,48 +3893,56 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.brand !== void 0) {
-      let data31 = data.brand;
+    if (data.site !== void 0) {
+      let data31 = data.site;
       if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
-        if (data31.logo === void 0) {
-          const err76 = { instancePath: instancePath + "/brand", schemaPath: "#/properties/brand/required", keyword: "required", params: { missingProperty: "logo" }, message: "must have required property 'logo'" };
-          if (vErrors === null) {
-            vErrors = [err76];
-          } else {
-            vErrors.push(err76);
-          }
-          errors++;
-        }
-        if (data31.colors === void 0) {
-          const err77 = { instancePath: instancePath + "/brand", schemaPath: "#/properties/brand/required", keyword: "required", params: { missingProperty: "colors" }, message: "must have required property 'colors'" };
-          if (vErrors === null) {
-            vErrors = [err77];
-          } else {
-            vErrors.push(err77);
-          }
-          errors++;
-        }
-        if (data31.fonts === void 0) {
-          const err78 = { instancePath: instancePath + "/brand", schemaPath: "#/properties/brand/required", keyword: "required", params: { missingProperty: "fonts" }, message: "must have required property 'fonts'" };
-          if (vErrors === null) {
-            vErrors = [err78];
-          } else {
-            vErrors.push(err78);
-          }
-          errors++;
-        }
-        if (data31.variants === void 0) {
-          const err79 = { instancePath: instancePath + "/brand", schemaPath: "#/properties/brand/required", keyword: "required", params: { missingProperty: "variants" }, message: "must have required property 'variants'" };
-          if (vErrors === null) {
-            vErrors = [err79];
-          } else {
-            vErrors.push(err79);
-          }
-          errors++;
-        }
         for (const key7 in data31) {
-          if (!(key7 === "logo" || key7 === "colors" || key7 === "fonts" || key7 === "variants")) {
-            const err80 = { instancePath: instancePath + "/brand", schemaPath: "#/properties/brand/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key7 }, message: "must NOT have additional properties" };
+          if (!(key7 === "homeUrl" || key7 === "legalNoticeUrl" || key7 === "privacyUrl")) {
+            const err76 = { instancePath: instancePath + "/site", schemaPath: "#/properties/site/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key7 }, message: "must NOT have additional properties" };
+            if (vErrors === null) {
+              vErrors = [err76];
+            } else {
+              vErrors.push(err76);
+            }
+            errors++;
+          }
+        }
+        if (data31.homeUrl !== void 0) {
+          let data32 = data31.homeUrl;
+          if (typeof data32 === "string") {
+            if (!pattern6.test(data32)) {
+              const err77 = { instancePath: instancePath + "/site/homeUrl", schemaPath: "#/$defs/httpsUrl/pattern", keyword: "pattern", params: { pattern: "^https://[^\\s]+$" }, message: 'must match pattern "^https://[^\\s]+$"' };
+              if (vErrors === null) {
+                vErrors = [err77];
+              } else {
+                vErrors.push(err77);
+              }
+              errors++;
+            }
+          } else {
+            const err78 = { instancePath: instancePath + "/site/homeUrl", schemaPath: "#/$defs/httpsUrl/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err78];
+            } else {
+              vErrors.push(err78);
+            }
+            errors++;
+          }
+        }
+        if (data31.legalNoticeUrl !== void 0) {
+          let data33 = data31.legalNoticeUrl;
+          if (typeof data33 === "string") {
+            if (!pattern6.test(data33)) {
+              const err79 = { instancePath: instancePath + "/site/legalNoticeUrl", schemaPath: "#/$defs/httpsUrl/pattern", keyword: "pattern", params: { pattern: "^https://[^\\s]+$" }, message: 'must match pattern "^https://[^\\s]+$"' };
+              if (vErrors === null) {
+                vErrors = [err79];
+              } else {
+                vErrors.push(err79);
+              }
+              errors++;
+            }
+          } else {
+            const err80 = { instancePath: instancePath + "/site/legalNoticeUrl", schemaPath: "#/$defs/httpsUrl/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
               vErrors = [err80];
             } else {
@@ -3942,11 +3951,11 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
         }
-        if (data31.logo !== void 0) {
-          let data32 = data31.logo;
-          if (typeof data32 === "string") {
-            if (!pattern6.test(data32)) {
-              const err81 = { instancePath: instancePath + "/brand/logo", schemaPath: "#/$defs/filePath/pattern", keyword: "pattern", params: { pattern: "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$" }, message: 'must match pattern "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$"' };
+        if (data31.privacyUrl !== void 0) {
+          let data34 = data31.privacyUrl;
+          if (typeof data34 === "string") {
+            if (!pattern6.test(data34)) {
+              const err81 = { instancePath: instancePath + "/site/privacyUrl", schemaPath: "#/$defs/httpsUrl/pattern", keyword: "pattern", params: { pattern: "^https://[^\\s]+$" }, message: 'must match pattern "^https://[^\\s]+$"' };
               if (vErrors === null) {
                 vErrors = [err81];
               } else {
@@ -3955,7 +3964,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
               errors++;
             }
           } else {
-            const err82 = { instancePath: instancePath + "/brand/logo", schemaPath: "#/$defs/filePath/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            const err82 = { instancePath: instancePath + "/site/privacyUrl", schemaPath: "#/$defs/httpsUrl/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
               vErrors = [err82];
             } else {
@@ -3964,71 +3973,58 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
         }
-        if (data31.colors !== void 0) {
-          let data33 = data31.colors;
-          if (data33 && typeof data33 == "object" && !Array.isArray(data33)) {
-            if (Object.keys(data33).length < 1) {
-              const err83 = { instancePath: instancePath + "/brand/colors", schemaPath: "#/properties/brand/properties/colors/minProperties", keyword: "minProperties", params: { limit: 1 }, message: "must NOT have fewer than 1 properties" };
-              if (vErrors === null) {
-                vErrors = [err83];
-              } else {
-                vErrors.push(err83);
-              }
-              errors++;
-            }
-            for (const key8 in data33) {
-              let data34 = data33[key8];
-              if (typeof data34 === "string") {
-                if (!pattern7.test(data34)) {
-                  const err84 = { instancePath: instancePath + "/brand/colors/" + key8.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/$defs/hexColor/pattern", keyword: "pattern", params: { pattern: "^#[0-9a-fA-F]{6}$" }, message: 'must match pattern "^#[0-9a-fA-F]{6}$"' };
-                  if (vErrors === null) {
-                    vErrors = [err84];
-                  } else {
-                    vErrors.push(err84);
-                  }
-                  errors++;
-                }
-              } else {
-                const err85 = { instancePath: instancePath + "/brand/colors/" + key8.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/$defs/hexColor/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err85];
-                } else {
-                  vErrors.push(err85);
-                }
-                errors++;
-              }
-            }
-          } else {
-            const err86 = { instancePath: instancePath + "/brand/colors", schemaPath: "#/properties/brand/properties/colors/type", keyword: "type", params: { type: "object" }, message: "must be object" };
-            if (vErrors === null) {
-              vErrors = [err86];
-            } else {
-              vErrors.push(err86);
-            }
-            errors++;
-          }
+      } else {
+        const err83 = { instancePath: instancePath + "/site", schemaPath: "#/properties/site/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+        if (vErrors === null) {
+          vErrors = [err83];
+        } else {
+          vErrors.push(err83);
         }
-        if (data31.fonts !== void 0) {
-          let data35 = data31.fonts;
-          if (Array.isArray(data35)) {
-            if (data35.length < 1) {
-              const err87 = { instancePath: instancePath + "/brand/fonts", schemaPath: "#/properties/brand/properties/fonts/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
-              if (vErrors === null) {
-                vErrors = [err87];
-              } else {
-                vErrors.push(err87);
-              }
-              errors++;
-            }
-            const len1 = data35.length;
-            for (let i1 = 0; i1 < len1; i1++) {
-              if (!validate25(data35[i1], { instancePath: instancePath + "/brand/fonts/" + i1, parentData: data35, parentDataProperty: i1, rootData, dynamicAnchors })) {
-                vErrors = vErrors === null ? validate25.errors : vErrors.concat(validate25.errors);
-                errors = vErrors.length;
-              }
-            }
+        errors++;
+      }
+    }
+    if (data.brand !== void 0) {
+      let data35 = data.brand;
+      if (data35 && typeof data35 == "object" && !Array.isArray(data35)) {
+        if (data35.logo === void 0) {
+          const err84 = { instancePath: instancePath + "/brand", schemaPath: "#/properties/brand/required", keyword: "required", params: { missingProperty: "logo" }, message: "must have required property 'logo'" };
+          if (vErrors === null) {
+            vErrors = [err84];
           } else {
-            const err88 = { instancePath: instancePath + "/brand/fonts", schemaPath: "#/properties/brand/properties/fonts/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+            vErrors.push(err84);
+          }
+          errors++;
+        }
+        if (data35.colors === void 0) {
+          const err85 = { instancePath: instancePath + "/brand", schemaPath: "#/properties/brand/required", keyword: "required", params: { missingProperty: "colors" }, message: "must have required property 'colors'" };
+          if (vErrors === null) {
+            vErrors = [err85];
+          } else {
+            vErrors.push(err85);
+          }
+          errors++;
+        }
+        if (data35.fonts === void 0) {
+          const err86 = { instancePath: instancePath + "/brand", schemaPath: "#/properties/brand/required", keyword: "required", params: { missingProperty: "fonts" }, message: "must have required property 'fonts'" };
+          if (vErrors === null) {
+            vErrors = [err86];
+          } else {
+            vErrors.push(err86);
+          }
+          errors++;
+        }
+        if (data35.variants === void 0) {
+          const err87 = { instancePath: instancePath + "/brand", schemaPath: "#/properties/brand/required", keyword: "required", params: { missingProperty: "variants" }, message: "must have required property 'variants'" };
+          if (vErrors === null) {
+            vErrors = [err87];
+          } else {
+            vErrors.push(err87);
+          }
+          errors++;
+        }
+        for (const key8 in data35) {
+          if (!(key8 === "logo" || key8 === "colors" || key8 === "fonts" || key8 === "variants")) {
+            const err88 = { instancePath: instancePath + "/brand", schemaPath: "#/properties/brand/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key8 }, message: "must NOT have additional properties" };
             if (vErrors === null) {
               vErrors = [err88];
             } else {
@@ -4037,11 +4033,11 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
         }
-        if (data31.variants !== void 0) {
-          let data37 = data31.variants;
-          if (Array.isArray(data37)) {
-            if (data37.length < 1) {
-              const err89 = { instancePath: instancePath + "/brand/variants", schemaPath: "#/properties/brand/properties/variants/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
+        if (data35.logo !== void 0) {
+          let data36 = data35.logo;
+          if (typeof data36 === "string") {
+            if (!pattern9.test(data36)) {
+              const err89 = { instancePath: instancePath + "/brand/logo", schemaPath: "#/$defs/filePath/pattern", keyword: "pattern", params: { pattern: "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$" }, message: 'must match pattern "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$"' };
               if (vErrors === null) {
                 vErrors = [err89];
               } else {
@@ -4049,15 +4045,8 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
               }
               errors++;
             }
-            const len2 = data37.length;
-            for (let i2 = 0; i2 < len2; i2++) {
-              if (!validate27(data37[i2], { instancePath: instancePath + "/brand/variants/" + i2, parentData: data37, parentDataProperty: i2, rootData, dynamicAnchors })) {
-                vErrors = vErrors === null ? validate27.errors : vErrors.concat(validate27.errors);
-                errors = vErrors.length;
-              }
-            }
           } else {
-            const err90 = { instancePath: instancePath + "/brand/variants", schemaPath: "#/properties/brand/properties/variants/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+            const err90 = { instancePath: instancePath + "/brand/logo", schemaPath: "#/$defs/filePath/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
               vErrors = [err90];
             } else {
@@ -4066,52 +4055,55 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
         }
-      } else {
-        const err91 = { instancePath: instancePath + "/brand", schemaPath: "#/properties/brand/type", keyword: "type", params: { type: "object" }, message: "must be object" };
-        if (vErrors === null) {
-          vErrors = [err91];
-        } else {
-          vErrors.push(err91);
-        }
-        errors++;
-      }
-    }
-    if (data.images !== void 0) {
-      let data39 = data.images;
-      if (Array.isArray(data39)) {
-        if (data39.length > 9) {
-          const err92 = { instancePath: instancePath + "/images", schemaPath: "#/properties/images/maxItems", keyword: "maxItems", params: { limit: 9 }, message: "must NOT have more than 9 items" };
-          if (vErrors === null) {
-            vErrors = [err92];
-          } else {
-            vErrors.push(err92);
-          }
-          errors++;
-        }
-        if (data39.length < 1) {
-          const err93 = { instancePath: instancePath + "/images", schemaPath: "#/properties/images/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
-          if (vErrors === null) {
-            vErrors = [err93];
-          } else {
-            vErrors.push(err93);
-          }
-          errors++;
-        }
-        const len3 = data39.length;
-        for (let i3 = 0; i3 < len3; i3++) {
-          let data40 = data39[i3];
-          if (data40 && typeof data40 == "object" && !Array.isArray(data40)) {
-            if (data40.id === void 0) {
-              const err94 = { instancePath: instancePath + "/images/" + i3, schemaPath: "#/properties/images/items/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
+        if (data35.colors !== void 0) {
+          let data37 = data35.colors;
+          if (data37 && typeof data37 == "object" && !Array.isArray(data37)) {
+            if (Object.keys(data37).length < 1) {
+              const err91 = { instancePath: instancePath + "/brand/colors", schemaPath: "#/properties/brand/properties/colors/minProperties", keyword: "minProperties", params: { limit: 1 }, message: "must NOT have fewer than 1 properties" };
               if (vErrors === null) {
-                vErrors = [err94];
+                vErrors = [err91];
               } else {
-                vErrors.push(err94);
+                vErrors.push(err91);
               }
               errors++;
             }
-            if (data40.label === void 0) {
-              const err95 = { instancePath: instancePath + "/images/" + i3, schemaPath: "#/properties/images/items/required", keyword: "required", params: { missingProperty: "label" }, message: "must have required property 'label'" };
+            for (const key9 in data37) {
+              let data38 = data37[key9];
+              if (typeof data38 === "string") {
+                if (!pattern10.test(data38)) {
+                  const err92 = { instancePath: instancePath + "/brand/colors/" + key9.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/$defs/hexColor/pattern", keyword: "pattern", params: { pattern: "^#[0-9a-fA-F]{6}$" }, message: 'must match pattern "^#[0-9a-fA-F]{6}$"' };
+                  if (vErrors === null) {
+                    vErrors = [err92];
+                  } else {
+                    vErrors.push(err92);
+                  }
+                  errors++;
+                }
+              } else {
+                const err93 = { instancePath: instancePath + "/brand/colors/" + key9.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/$defs/hexColor/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err93];
+                } else {
+                  vErrors.push(err93);
+                }
+                errors++;
+              }
+            }
+          } else {
+            const err94 = { instancePath: instancePath + "/brand/colors", schemaPath: "#/properties/brand/properties/colors/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            if (vErrors === null) {
+              vErrors = [err94];
+            } else {
+              vErrors.push(err94);
+            }
+            errors++;
+          }
+        }
+        if (data35.fonts !== void 0) {
+          let data39 = data35.fonts;
+          if (Array.isArray(data39)) {
+            if (data39.length < 1) {
+              const err95 = { instancePath: instancePath + "/brand/fonts", schemaPath: "#/properties/brand/properties/fonts/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
               if (vErrors === null) {
                 vErrors = [err95];
               } else {
@@ -4119,17 +4111,28 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
               }
               errors++;
             }
-            if (data40.file === void 0) {
-              const err96 = { instancePath: instancePath + "/images/" + i3, schemaPath: "#/properties/images/items/required", keyword: "required", params: { missingProperty: "file" }, message: "must have required property 'file'" };
-              if (vErrors === null) {
-                vErrors = [err96];
-              } else {
-                vErrors.push(err96);
+            const len1 = data39.length;
+            for (let i1 = 0; i1 < len1; i1++) {
+              if (!validate25(data39[i1], { instancePath: instancePath + "/brand/fonts/" + i1, parentData: data39, parentDataProperty: i1, rootData, dynamicAnchors })) {
+                vErrors = vErrors === null ? validate25.errors : vErrors.concat(validate25.errors);
+                errors = vErrors.length;
               }
-              errors++;
             }
-            if (data40.alt === void 0) {
-              const err97 = { instancePath: instancePath + "/images/" + i3, schemaPath: "#/properties/images/items/required", keyword: "required", params: { missingProperty: "alt" }, message: "must have required property 'alt'" };
+          } else {
+            const err96 = { instancePath: instancePath + "/brand/fonts", schemaPath: "#/properties/brand/properties/fonts/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+            if (vErrors === null) {
+              vErrors = [err96];
+            } else {
+              vErrors.push(err96);
+            }
+            errors++;
+          }
+        }
+        if (data35.variants !== void 0) {
+          let data41 = data35.variants;
+          if (Array.isArray(data41)) {
+            if (data41.length < 1) {
+              const err97 = { instancePath: instancePath + "/brand/variants", schemaPath: "#/properties/brand/properties/variants/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
               if (vErrors === null) {
                 vErrors = [err97];
               } else {
@@ -4137,225 +4140,313 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
               }
               errors++;
             }
-            for (const key9 in data40) {
-              if (!(key9 === "id" || key9 === "label" || key9 === "file" || key9 === "alt")) {
-                const err98 = { instancePath: instancePath + "/images/" + i3, schemaPath: "#/properties/images/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key9 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err98];
-                } else {
-                  vErrors.push(err98);
-                }
-                errors++;
-              }
-            }
-            if (data40.id !== void 0) {
-              let data41 = data40.id;
-              if (typeof data41 === "string") {
-                if (!pattern9.test(data41)) {
-                  const err99 = { instancePath: instancePath + "/images/" + i3 + "/id", schemaPath: "#/properties/images/items/properties/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-zA-Z0-9]*$" }, message: 'must match pattern "^[a-z][a-zA-Z0-9]*$"' };
-                  if (vErrors === null) {
-                    vErrors = [err99];
-                  } else {
-                    vErrors.push(err99);
-                  }
-                  errors++;
-                }
-              } else {
-                const err100 = { instancePath: instancePath + "/images/" + i3 + "/id", schemaPath: "#/properties/images/items/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err100];
-                } else {
-                  vErrors.push(err100);
-                }
-                errors++;
-              }
-            }
-            if (data40.label !== void 0) {
-              if (typeof data40.label !== "string") {
-                const err101 = { instancePath: instancePath + "/images/" + i3 + "/label", schemaPath: "#/properties/images/items/properties/label/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err101];
-                } else {
-                  vErrors.push(err101);
-                }
-                errors++;
-              }
-            }
-            if (data40.file !== void 0) {
-              let data43 = data40.file;
-              if (typeof data43 === "string") {
-                if (!pattern6.test(data43)) {
-                  const err102 = { instancePath: instancePath + "/images/" + i3 + "/file", schemaPath: "#/$defs/filePath/pattern", keyword: "pattern", params: { pattern: "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$" }, message: 'must match pattern "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$"' };
-                  if (vErrors === null) {
-                    vErrors = [err102];
-                  } else {
-                    vErrors.push(err102);
-                  }
-                  errors++;
-                }
-              } else {
-                const err103 = { instancePath: instancePath + "/images/" + i3 + "/file", schemaPath: "#/$defs/filePath/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err103];
-                } else {
-                  vErrors.push(err103);
-                }
-                errors++;
-              }
-            }
-            if (data40.alt !== void 0) {
-              let data44 = data40.alt;
-              if (typeof data44 === "string") {
-                if (func2(data44) < 8) {
-                  const err104 = { instancePath: instancePath + "/images/" + i3 + "/alt", schemaPath: "#/properties/images/items/properties/alt/minLength", keyword: "minLength", params: { limit: 8 }, message: "must NOT have fewer than 8 characters" };
-                  if (vErrors === null) {
-                    vErrors = [err104];
-                  } else {
-                    vErrors.push(err104);
-                  }
-                  errors++;
-                }
-              } else {
-                const err105 = { instancePath: instancePath + "/images/" + i3 + "/alt", schemaPath: "#/properties/images/items/properties/alt/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err105];
-                } else {
-                  vErrors.push(err105);
-                }
-                errors++;
+            const len2 = data41.length;
+            for (let i2 = 0; i2 < len2; i2++) {
+              if (!validate27(data41[i2], { instancePath: instancePath + "/brand/variants/" + i2, parentData: data41, parentDataProperty: i2, rootData, dynamicAnchors })) {
+                vErrors = vErrors === null ? validate27.errors : vErrors.concat(validate27.errors);
+                errors = vErrors.length;
               }
             }
           } else {
-            const err106 = { instancePath: instancePath + "/images/" + i3, schemaPath: "#/properties/images/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err98 = { instancePath: instancePath + "/brand/variants", schemaPath: "#/properties/brand/properties/variants/type", keyword: "type", params: { type: "array" }, message: "must be array" };
             if (vErrors === null) {
-              vErrors = [err106];
+              vErrors = [err98];
             } else {
-              vErrors.push(err106);
+              vErrors.push(err98);
             }
             errors++;
           }
         }
       } else {
-        const err107 = { instancePath: instancePath + "/images", schemaPath: "#/properties/images/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err99 = { instancePath: instancePath + "/brand", schemaPath: "#/properties/brand/type", keyword: "type", params: { type: "object" }, message: "must be object" };
         if (vErrors === null) {
-          vErrors = [err107];
+          vErrors = [err99];
         } else {
-          vErrors.push(err107);
+          vErrors.push(err99);
+        }
+        errors++;
+      }
+    }
+    if (data.images !== void 0) {
+      let data43 = data.images;
+      if (Array.isArray(data43)) {
+        if (data43.length > 9) {
+          const err100 = { instancePath: instancePath + "/images", schemaPath: "#/properties/images/maxItems", keyword: "maxItems", params: { limit: 9 }, message: "must NOT have more than 9 items" };
+          if (vErrors === null) {
+            vErrors = [err100];
+          } else {
+            vErrors.push(err100);
+          }
+          errors++;
+        }
+        if (data43.length < 1) {
+          const err101 = { instancePath: instancePath + "/images", schemaPath: "#/properties/images/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
+          if (vErrors === null) {
+            vErrors = [err101];
+          } else {
+            vErrors.push(err101);
+          }
+          errors++;
+        }
+        const len3 = data43.length;
+        for (let i3 = 0; i3 < len3; i3++) {
+          let data44 = data43[i3];
+          if (data44 && typeof data44 == "object" && !Array.isArray(data44)) {
+            if (data44.id === void 0) {
+              const err102 = { instancePath: instancePath + "/images/" + i3, schemaPath: "#/properties/images/items/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
+              if (vErrors === null) {
+                vErrors = [err102];
+              } else {
+                vErrors.push(err102);
+              }
+              errors++;
+            }
+            if (data44.label === void 0) {
+              const err103 = { instancePath: instancePath + "/images/" + i3, schemaPath: "#/properties/images/items/required", keyword: "required", params: { missingProperty: "label" }, message: "must have required property 'label'" };
+              if (vErrors === null) {
+                vErrors = [err103];
+              } else {
+                vErrors.push(err103);
+              }
+              errors++;
+            }
+            if (data44.file === void 0) {
+              const err104 = { instancePath: instancePath + "/images/" + i3, schemaPath: "#/properties/images/items/required", keyword: "required", params: { missingProperty: "file" }, message: "must have required property 'file'" };
+              if (vErrors === null) {
+                vErrors = [err104];
+              } else {
+                vErrors.push(err104);
+              }
+              errors++;
+            }
+            if (data44.alt === void 0) {
+              const err105 = { instancePath: instancePath + "/images/" + i3, schemaPath: "#/properties/images/items/required", keyword: "required", params: { missingProperty: "alt" }, message: "must have required property 'alt'" };
+              if (vErrors === null) {
+                vErrors = [err105];
+              } else {
+                vErrors.push(err105);
+              }
+              errors++;
+            }
+            for (const key10 in data44) {
+              if (!(key10 === "id" || key10 === "label" || key10 === "file" || key10 === "alt")) {
+                const err106 = { instancePath: instancePath + "/images/" + i3, schemaPath: "#/properties/images/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key10 }, message: "must NOT have additional properties" };
+                if (vErrors === null) {
+                  vErrors = [err106];
+                } else {
+                  vErrors.push(err106);
+                }
+                errors++;
+              }
+            }
+            if (data44.id !== void 0) {
+              let data45 = data44.id;
+              if (typeof data45 === "string") {
+                if (!pattern12.test(data45)) {
+                  const err107 = { instancePath: instancePath + "/images/" + i3 + "/id", schemaPath: "#/properties/images/items/properties/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-zA-Z0-9]*$" }, message: 'must match pattern "^[a-z][a-zA-Z0-9]*$"' };
+                  if (vErrors === null) {
+                    vErrors = [err107];
+                  } else {
+                    vErrors.push(err107);
+                  }
+                  errors++;
+                }
+              } else {
+                const err108 = { instancePath: instancePath + "/images/" + i3 + "/id", schemaPath: "#/properties/images/items/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err108];
+                } else {
+                  vErrors.push(err108);
+                }
+                errors++;
+              }
+            }
+            if (data44.label !== void 0) {
+              if (typeof data44.label !== "string") {
+                const err109 = { instancePath: instancePath + "/images/" + i3 + "/label", schemaPath: "#/properties/images/items/properties/label/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err109];
+                } else {
+                  vErrors.push(err109);
+                }
+                errors++;
+              }
+            }
+            if (data44.file !== void 0) {
+              let data47 = data44.file;
+              if (typeof data47 === "string") {
+                if (!pattern9.test(data47)) {
+                  const err110 = { instancePath: instancePath + "/images/" + i3 + "/file", schemaPath: "#/$defs/filePath/pattern", keyword: "pattern", params: { pattern: "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$" }, message: 'must match pattern "^assets/[0-9]{4}/[A-Za-z0-9._\\-/]+$"' };
+                  if (vErrors === null) {
+                    vErrors = [err110];
+                  } else {
+                    vErrors.push(err110);
+                  }
+                  errors++;
+                }
+              } else {
+                const err111 = { instancePath: instancePath + "/images/" + i3 + "/file", schemaPath: "#/$defs/filePath/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err111];
+                } else {
+                  vErrors.push(err111);
+                }
+                errors++;
+              }
+            }
+            if (data44.alt !== void 0) {
+              let data48 = data44.alt;
+              if (typeof data48 === "string") {
+                if (func2(data48) < 8) {
+                  const err112 = { instancePath: instancePath + "/images/" + i3 + "/alt", schemaPath: "#/properties/images/items/properties/alt/minLength", keyword: "minLength", params: { limit: 8 }, message: "must NOT have fewer than 8 characters" };
+                  if (vErrors === null) {
+                    vErrors = [err112];
+                  } else {
+                    vErrors.push(err112);
+                  }
+                  errors++;
+                }
+              } else {
+                const err113 = { instancePath: instancePath + "/images/" + i3 + "/alt", schemaPath: "#/properties/images/items/properties/alt/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err113];
+                } else {
+                  vErrors.push(err113);
+                }
+                errors++;
+              }
+            }
+          } else {
+            const err114 = { instancePath: instancePath + "/images/" + i3, schemaPath: "#/properties/images/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            if (vErrors === null) {
+              vErrors = [err114];
+            } else {
+              vErrors.push(err114);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err115 = { instancePath: instancePath + "/images", schemaPath: "#/properties/images/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        if (vErrors === null) {
+          vErrors = [err115];
+        } else {
+          vErrors.push(err115);
         }
         errors++;
       }
     }
     if (data.formats !== void 0) {
-      let data45 = data.formats;
-      if (data45 && typeof data45 == "object" && !Array.isArray(data45)) {
-        if (data45.portrait === void 0) {
-          const err108 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/required", keyword: "required", params: { missingProperty: "portrait" }, message: "must have required property 'portrait'" };
+      let data49 = data.formats;
+      if (data49 && typeof data49 == "object" && !Array.isArray(data49)) {
+        if (data49.portrait === void 0) {
+          const err116 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/required", keyword: "required", params: { missingProperty: "portrait" }, message: "must have required property 'portrait'" };
           if (vErrors === null) {
-            vErrors = [err108];
+            vErrors = [err116];
           } else {
-            vErrors.push(err108);
+            vErrors.push(err116);
           }
           errors++;
         }
-        if (data45.square === void 0) {
-          const err109 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/required", keyword: "required", params: { missingProperty: "square" }, message: "must have required property 'square'" };
+        if (data49.square === void 0) {
+          const err117 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/required", keyword: "required", params: { missingProperty: "square" }, message: "must have required property 'square'" };
           if (vErrors === null) {
-            vErrors = [err109];
+            vErrors = [err117];
           } else {
-            vErrors.push(err109);
+            vErrors.push(err117);
           }
           errors++;
         }
-        if (data45.story === void 0) {
-          const err110 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/required", keyword: "required", params: { missingProperty: "story" }, message: "must have required property 'story'" };
+        if (data49.story === void 0) {
+          const err118 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/required", keyword: "required", params: { missingProperty: "story" }, message: "must have required property 'story'" };
           if (vErrors === null) {
-            vErrors = [err110];
+            vErrors = [err118];
           } else {
-            vErrors.push(err110);
+            vErrors.push(err118);
           }
           errors++;
         }
-        for (const key10 in data45) {
-          const _errs105 = errors;
-          if (typeof key10 === "string") {
-            if (!pattern14.test(key10)) {
-              const err111 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/propertyNames/pattern", keyword: "pattern", params: { pattern: "^(portrait|square|story|landscape|avatar)$" }, message: 'must match pattern "^(portrait|square|story|landscape|avatar)$"', propertyName: key10 };
+        for (const key11 in data49) {
+          const _errs117 = errors;
+          if (typeof key11 === "string") {
+            if (!pattern17.test(key11)) {
+              const err119 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/propertyNames/pattern", keyword: "pattern", params: { pattern: "^(portrait|square|story|landscape|avatar)$" }, message: 'must match pattern "^(portrait|square|story|landscape|avatar)$"', propertyName: key11 };
               if (vErrors === null) {
-                vErrors = [err111];
+                vErrors = [err119];
               } else {
-                vErrors.push(err111);
+                vErrors.push(err119);
               }
               errors++;
             }
           }
-          var valid25 = _errs105 === errors;
-          if (!valid25) {
-            const err112 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/propertyNames", keyword: "propertyNames", params: { propertyName: key10 }, message: "property name must be valid" };
+          var valid29 = _errs117 === errors;
+          if (!valid29) {
+            const err120 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/propertyNames", keyword: "propertyNames", params: { propertyName: key11 }, message: "property name must be valid" };
             if (vErrors === null) {
-              vErrors = [err112];
+              vErrors = [err120];
             } else {
-              vErrors.push(err112);
+              vErrors.push(err120);
             }
             errors++;
           }
         }
-        for (const key11 in data45) {
-          if (!(key11 === "portrait" || key11 === "square" || key11 === "story" || key11 === "landscape" || key11 === "avatar")) {
-            const err113 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key11 }, message: "must NOT have additional properties" };
+        for (const key12 in data49) {
+          if (!(key12 === "portrait" || key12 === "square" || key12 === "story" || key12 === "landscape" || key12 === "avatar")) {
+            const err121 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key12 }, message: "must NOT have additional properties" };
             if (vErrors === null) {
-              vErrors = [err113];
+              vErrors = [err121];
             } else {
-              vErrors.push(err113);
+              vErrors.push(err121);
             }
             errors++;
           }
         }
-        if (data45.portrait !== void 0) {
-          if (!validate29(data45.portrait, { instancePath: instancePath + "/formats/portrait", parentData: data45, parentDataProperty: "portrait", rootData, dynamicAnchors })) {
+        if (data49.portrait !== void 0) {
+          if (!validate29(data49.portrait, { instancePath: instancePath + "/formats/portrait", parentData: data49, parentDataProperty: "portrait", rootData, dynamicAnchors })) {
             vErrors = vErrors === null ? validate29.errors : vErrors.concat(validate29.errors);
             errors = vErrors.length;
           }
         }
-        if (data45.square !== void 0) {
-          if (!validate29(data45.square, { instancePath: instancePath + "/formats/square", parentData: data45, parentDataProperty: "square", rootData, dynamicAnchors })) {
+        if (data49.square !== void 0) {
+          if (!validate29(data49.square, { instancePath: instancePath + "/formats/square", parentData: data49, parentDataProperty: "square", rootData, dynamicAnchors })) {
             vErrors = vErrors === null ? validate29.errors : vErrors.concat(validate29.errors);
             errors = vErrors.length;
           }
         }
-        if (data45.story !== void 0) {
-          if (!validate29(data45.story, { instancePath: instancePath + "/formats/story", parentData: data45, parentDataProperty: "story", rootData, dynamicAnchors })) {
+        if (data49.story !== void 0) {
+          if (!validate29(data49.story, { instancePath: instancePath + "/formats/story", parentData: data49, parentDataProperty: "story", rootData, dynamicAnchors })) {
             vErrors = vErrors === null ? validate29.errors : vErrors.concat(validate29.errors);
             errors = vErrors.length;
           }
         }
-        if (data45.landscape !== void 0) {
-          if (!validate29(data45.landscape, { instancePath: instancePath + "/formats/landscape", parentData: data45, parentDataProperty: "landscape", rootData, dynamicAnchors })) {
+        if (data49.landscape !== void 0) {
+          if (!validate29(data49.landscape, { instancePath: instancePath + "/formats/landscape", parentData: data49, parentDataProperty: "landscape", rootData, dynamicAnchors })) {
             vErrors = vErrors === null ? validate29.errors : vErrors.concat(validate29.errors);
             errors = vErrors.length;
           }
         }
-        if (data45.avatar !== void 0) {
-          if (!validate36(data45.avatar, { instancePath: instancePath + "/formats/avatar", parentData: data45, parentDataProperty: "avatar", rootData, dynamicAnchors })) {
+        if (data49.avatar !== void 0) {
+          if (!validate36(data49.avatar, { instancePath: instancePath + "/formats/avatar", parentData: data49, parentDataProperty: "avatar", rootData, dynamicAnchors })) {
             vErrors = vErrors === null ? validate36.errors : vErrors.concat(validate36.errors);
             errors = vErrors.length;
           }
         }
       } else {
-        const err114 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+        const err122 = { instancePath: instancePath + "/formats", schemaPath: "#/properties/formats/type", keyword: "type", params: { type: "object" }, message: "must be object" };
         if (vErrors === null) {
-          vErrors = [err114];
+          vErrors = [err122];
         } else {
-          vErrors.push(err114);
+          vErrors.push(err122);
         }
         errors++;
       }
     }
   } else {
-    const err115 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err123 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err115];
+      vErrors = [err123];
     } else {
-      vErrors.push(err115);
+      vErrors.push(err123);
     }
     errors++;
   }

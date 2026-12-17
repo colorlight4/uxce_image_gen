@@ -4,23 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>UXcamp Europe sharepic generator</title>
+  <title>UXcamp Europe share image generator</title>
+  <meta name="description" content="Make a share image for UXcamp Europe in your browser. Your photo never leaves your device.">
+  <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
+  <div id="site-header"></div>
   <main>
     <p id="loading">Loading…</p>
     <div id="app" hidden>
-      <h1>Make your UXcamp Europe sharepic</h1>
-      <p class="privacy">Your image never leaves your device: no uploads, no analytics, no trackers.
-        The exported picture carries no EXIF or location data.</p>
-      <div id="phase-hint"></div>
-      <div id="notice"></div>
+      <div class="intro">
+        <h1 id="title">Make your share image</h1>
+        <p id="subtitle" class="subtitle"></p>
+        <div id="phase-hint"></div>
+        <div id="notice"></div>
+      </div>
       <div id="preview"></div>
       <div id="steps"></div>
     </div>
   </main>
+  <div id="site-footer"></div>
   <div id="live" class="sr-only" aria-live="polite"></div>
   <noscript><p>This tool needs JavaScript.</p></noscript>
   <script type="module" src="src/main.mjs"></script>

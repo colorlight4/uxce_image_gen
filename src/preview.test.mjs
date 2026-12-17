@@ -9,7 +9,7 @@ const dashes = []; // setLineDash calls
 const ctx = new Proxy({}, { get: (t, k) => (k === 'setLineDash' ? (a) => dashes.push(a) : k === 'measureText' ? () => ({ width: 10 }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
 const els = [];
 class El {
-  constructor(tag) { this.tag = tag; this.attrs = {}; this.kids = []; this.style = {}; this.rebuilds = 0; els.push(this); }
+  constructor(tag) { this.tag = tag; this.attrs = {}; this.kids = []; this.style = { setProperty() {} }; this.rebuilds = 0; els.push(this); }
   setAttribute(k, v) { this.attrs[k] = v; }
   append(...k) { this.kids.push(...k); }
   replaceChildren(...k) { this.kids = k; this.rebuilds++; }

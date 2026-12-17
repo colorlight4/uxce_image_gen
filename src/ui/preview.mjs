@@ -20,6 +20,7 @@ export function buildPreview(config, state) {
     const mine = ++token;
     const scene = buildScene(config, state.get());
     canvas.style.aspectRatio = `${scene.format.width} / ${scene.format.height}`; // before first paint
+    canvas.style.setProperty('--ar', scene.format.width / scene.format.height); // CSS caps width by viewport height
     const { assets, missing } = await loadAssets(scene);
     if (mine !== token) return; // a newer state superseded this render
     if (scene.upload && scene.upload !== state.get().upload) return; // bitmap was closed by a replacement; the next draw is scheduled

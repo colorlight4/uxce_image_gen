@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 
 class El {
+  get content() { return { firstChild: new El("svg") }; } // icons.mjs builds SVG via <template>
   constructor(tag) { this.tag = tag; this.attrs = {}; this.kids = []; this.listeners = {}; this.textContent = ''; this.hidden = false; this._cls = new Set(); }
   get classList() { return { add: (...c) => c.forEach((x) => this._cls.add(x)), remove: (...c) => c.forEach((x) => this._cls.delete(x)), toggle: (c, on) => { if (on === undefined ? !this._cls.has(c) : on) this._cls.add(c); else this._cls.delete(c); }, contains: (c) => this._cls.has(c) }; }
   setAttribute(k, v) { this.attrs[k] = v; if (k === 'hidden') this.hidden = v !== 'false'; }

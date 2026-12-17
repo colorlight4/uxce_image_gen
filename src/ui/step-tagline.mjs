@@ -14,19 +14,19 @@ export function buildTaglineStep(config, state) {
       const features = resolveFeatures(config, s.phase);
       customInput = null;
       const kids = config.phases[s.phase].taglines.map((t, i) =>
-        h('label', { class: 'choice choice-text' },
+        h('label', { class: 'choice choice-row' },
           h('input', { type: 'radio', name: 'tagline', value: i }), h('span', {}, t)));
       if (features.customTagline) {
         customInput = h('input', { type: 'text', maxlength: 80, autocomplete: 'off', 'aria-label': 'Your own tagline', hidden: true });
         customInput.value = s.texts?.customTagline ?? '';
         customInput.addEventListener('input', () => state.set({ texts: { ...state.get().texts, customTagline: customInput.value } }));
         // value -1 = custom; render falls back to tagline 0 while the text is empty
-        kids.push(h('label', { class: 'choice choice-text' },
+        kids.push(h('label', { class: 'choice choice-row' },
           h('input', { type: 'radio', name: 'tagline', value: -1 }), h('span', {}, 'Write your own')), customInput);
       }
       const hadFocus = group.contains(document.activeElement); // rebuild would drop focus to <body>
       refocus = hadFocus;
-      group.replaceChildren(h('legend', {}, h('h2', { class: 'step-title' }, '2. Pick a tagline')), ...kids, ...buildDetails(features, state));
+      group.replaceChildren(h('legend', {}, h('h2', { class: 'step-title' }, 'Choose a tagline')), ...kids, ...buildDetails(features, state));
     }
     const radios = group.querySelectorAll('input[name="tagline"]');
     radios.forEach((r) => { r.checked = Number(r.value) === s.taglineIndex; });
