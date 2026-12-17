@@ -69,7 +69,8 @@
     {
       "id": "sketching",
       "label": "Sketching",
-      "file": "assets/2027/photos/sketching.jpg"
+      "file": "assets/2027/photos/sketching.jpg",
+      "alt": "Attendees sketching ideas on paper around a table"
     },
     {
       "id": "schedule",
