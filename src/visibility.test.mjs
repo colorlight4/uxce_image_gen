@@ -146,16 +146,18 @@ const cls = (e, name) => (e.attrs?.class ?? '').split(' ').includes(name);
       exportBlob, nav, delay: 5, matchMedia: () => ({ matches }),
     });
     const buttons = all(root).filter((e) => e.tag === 'button');
-    const [primary, secondary] = buttons;
+    // by role, not position: "Copy hashtags" (T-089) now sits in the bar between the two
+    const primary = buttons.find((b) => cls(b, 'btn-primary'));
+    const secondary = buttons.find((b) => cls(b, 'btn-secondary') && !cls(b, 'btn-small'));
     const labelOf = (b) => b.kids.find((k) => k.attrs?.class === 'btn-label').textContent;
     const msg = all(root).find((e) => cls(e, 'export-msg'));
-    return { primary, secondary, labelOf, msg };
+    return { primary, secondary, labelOf, msg, root };
   };
   const shareNav = { share: async () => {}, canShare: () => true };
 
   // desktop + share-capable
   {
-    const { primary, secondary, labelOf, msg } = build(true, shareNav);
+    const { primary, secondary, labelOf, msg, root } = build(true, shareNav);
     assert.equal(primary.attrs['aria-disabled'], 'true', 'preparing: primary aria-disabled');
     assert.equal(labelOf(primary), 'Download image', 'preparing: label keeps "Download image" on desktop');
     await wait(50);
@@ -167,6 +169,13 @@ const cls = (e, name) => (e.attrs?.class ?? '').split(' ').includes(name);
     primary.listeners.click(); // desktop primary = download, which sets the saved message
     assert.equal(msg.hidden, false, 'export-msg visible once it has text');
     assert.ok(msg.textContent.startsWith('Saved.'), 'export-msg carries the saved message');
+    // T-089: the result and its follow-up share one row in the bar; nothing new appears in the page flow
+    const row = all(root).find((e) => cls(e, 'export-result'));
+    const copyTags = all(row).find((e) => e.tag === 'button');
+    assert.ok(all(all(root).find((e) => cls(e, 'cta-bar'))).includes(row), 'result row lives in the cta-bar');
+    assert.ok(all(row).includes(msg), 'message is in the result row');
+    assert.equal(copyTags?.textContent, 'Copy hashtags', '"Copy hashtags" is in the result row');
+    assert.equal(copyTags.hidden, false, '"Copy hashtags" shows after a save');
   }
 
   // touch + share-capable

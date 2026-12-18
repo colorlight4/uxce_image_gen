@@ -103,13 +103,16 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
       setMsg('Could not copy. Select the hashtags below and copy them by hand.');
     }
   });
+  // Result row (T-089): the message and its follow-up ("Copy hashtags", or the select-to-copy box) stay together next
+  // to the button, so a result never adds or moves anything in the page flow.
+  const result = h('div', { class: 'export-result' }, msg, copyTags, tagBox);
   // Phones (< 900px): the primary and its feedback sit in a fixed bar. --bar-h (its real height) reserves page space and
   // scroll-padding-bottom, so nothing hides under it. Feedback goes above the button by CSS (column-reverse).
-  const bar = h('div', { class: 'cta-bar' }, primary, msg, errCard);
+  const bar = h('div', { class: 'cta-bar' }, primary, result, errCard);
   const syncBar = () => globalThis.document?.documentElement?.style?.setProperty('--bar-h', `${bar.offsetHeight}px`);
   if (globalThis.ResizeObserver) new ResizeObserver(syncBar).observe(bar);
-  // After a result the follow-ups (Copy hashtags) are in the page flow: bring the first one into view, clear of the bar.
-  const setSaved = () => { setMsg(SAVED(config.event)); copyTags.hidden = false; syncBar(); copyTags.scrollIntoView?.({ block: 'nearest' }); };
+  // No scrolling after a result (T-089): "Copy hashtags" sits in the result row beside the message, already in view.
+  const setSaved = () => { setMsg(SAVED(config.event)); copyTags.hidden = false; syncBar(); };
   const setErr = (text) => { errCard.textContent = text; errCard.hidden = !text; };
   const setPreparing = (on) => {
     spinner.hidden = !on;
@@ -228,5 +231,5 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   setInfo(state.get());
   fontsReady.then(prep.schedule);
   prep.schedule();
-  return h('div', { class: 'step' }, h('h2', { class: 'sr-only' }, 'Share your image'), buildLook(config, state), buildCaptionBlock(config, state), bar, secondary, copyTags, tagBox, info, h('p', { class: 'export-info' }, PRIVACY_NOTE));
+  return h('div', { class: 'step' }, h('h2', { class: 'sr-only' }, 'Share your image'), buildLook(config, state), buildCaptionBlock(config, state), bar, secondary, info, h('p', { class: 'export-info' }, PRIVACY_NOTE));
 }

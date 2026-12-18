@@ -109,8 +109,11 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .btn-secondary { color: var(--fg); background: none; border: 0; border-radius: var(--r-md, 6px); text-decoration: underline; min-height: 44px; margin: 0 auto; font-weight: 700; }
 .btn-small { font-size: .875rem; margin: 0; }
 .url-box { width: 100%; min-height: 44px; font: inherit; color: var(--fg); background: var(--bg); padding: .4rem .6rem; border: 1px solid var(--line); border-radius: var(--r-md); }
-@media (hover: hover) { .btn:hover { background: #2a2a2a; border-color: #2a2a2a; } }
-@media (hover: hover) and (prefers-color-scheme: dark) { .btn:hover { background: #fff; border-color: #fff; } }
+/* T-089 hover: the ink fill only for filled buttons. Text buttons (.btn-secondary) keep their ink text and get a light
+   surface tint + thicker underline; before, they took the ink fill too and their text vanished (ink on ink). */
+@media (hover: hover) { .btn:not(.btn-secondary):hover { background: #2a2a2a; border-color: #2a2a2a; } }
+@media (hover: hover) and (prefers-color-scheme: dark) { .btn:not(.btn-secondary):hover { background: #fff; border-color: #fff; } }
+@media (hover: hover) { .btn-secondary:hover { background: var(--surface); text-decoration-thickness: 2px; } }
 .btn:disabled { opacity: .6; cursor: progress; }
 .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .preview-caption { max-width: 24rem; margin: -.25rem auto 1rem; font-size: .8125rem; color: var(--muted); }
@@ -167,7 +170,7 @@ legend + .choice-row { border-top-left-radius: var(--r-md); border-top-right-rad
 .choice-text.choice-format:has(input:focus-visible) { outline-offset: 0; }
 
 /* M6b T-070: one full-width primary, small secondary, spinner in the primary, info line */
-.btn-primary { font-weight: 700; width: 100%; min-height: 52px; font-size: 1rem; border-radius: var(--r-lg); display: inline-flex; align-items: center; justify-content: center; gap: .6rem; transition: filter .15s ease-out; } /* ink fill + --bg text come from .btn */
+.btn-primary { font-weight: 700; width: 100%; min-height: 52px; font-size: 1rem; border-radius: var(--r-lg); display: inline-flex; align-items: center; justify-content: center; gap: .6rem; transition: background-color .15s ease-out, filter .15s ease-out; } /* ink fill + --bg text come from .btn */
 .btn-primary:active { filter: brightness(.95); }
 .btn-primary:disabled { opacity: .6; cursor: progress; }
 .btn-icon { display: inline-flex; }
@@ -176,6 +179,15 @@ legend + .choice-row { border-top-left-radius: var(--r-md); border-top-right-rad
 .btn-spinner[hidden] { display: none; }
 @keyframes btn-spin { to { transform: rotate(360deg); } }
 .export-info { margin: .5rem 0 0; font-size: .8125rem; color: var(--muted); }
+/* T-089 result row: message left, "Copy hashtags" right, one line. Hidden while empty; on desktop the line is reserved
+   (empty, invisible) so a result doesn't re-centre the controls column. The text button keeps a 44px hit area but only
+   takes 24px of layout (negative block margin), so the phone bar grows by one text line, not a button row. */
+.export-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: .75rem; row-gap: .5rem; width: 100%; min-width: 0; min-height: 1.5rem; }
+.export-result:not(:has(> :not([hidden]))) { display: none; }
+.export-result .export-msg { flex: 1 1 12rem; margin: 0; }
+.export-result .btn-small { margin: -10px -.5rem -10px 0; padding: 0 .5rem; }
+.export-result .url-box { flex-basis: 100%; }
+@media (min-width: 900px) { .export-result:not(:has(> :not([hidden]))) { display: flex; visibility: hidden; } }
 .export-info + .export-info { margin-top: .25rem; } /* privacy line sits tighter under the format info */
 
 /* M6b T-076: uploaded photo tile (the drop zone's selected face): thumbnail with the photo-tile ring, "Change" below.
