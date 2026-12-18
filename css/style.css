@@ -76,8 +76,13 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
   #preview { grid-column: 1; grid-row: 1 / 5; top: 1.25rem; margin: 0; padding: 2rem; border: 0; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100vh - 9rem); height: calc(100dvh - 9rem); min-height: 26rem; }
   .preview { position: static; width: 100%; margin-inline: 0; padding: 0; border: 0; background: none; }
   /* --pin-extra (crop slider row, only after an upload) keeps picture + slider inside the stage */
-  #preview .preview-canvas { width: min(100%, 32rem, calc((100vh - 14rem - var(--pin-extra)) * var(--ar, .8))); width: min(100%, 32rem, calc((100dvh - 14rem - var(--pin-extra)) * var(--ar, .8))); margin: 0; }
-  #preview .crop-control { width: 100%; margin: .5rem 0 0; }
+  /* T-090: --pic-w = picture width (stage width, 32rem or the height limit). The picture and its crop slider share it
+     and are centred with auto margins; before, margin 0 left the picture at the stage's left edge whenever 32rem or the
+     window height made it narrower than the stage (1440×900: 32 px left / 64 px right; 1280×720: 32 / 179). */
+  #preview { --pic-w: min(100%, 32rem, calc((100vh - 14rem - var(--pin-extra)) * var(--ar, .8))); }
+  @supports (height: 1dvh) { #preview { --pic-w: min(100%, 32rem, calc((100dvh - 14rem - var(--pin-extra)) * var(--ar, .8))); } }
+  #preview .preview-canvas { width: var(--pic-w); margin: 0 auto; }
+  #preview .crop-control { width: var(--pic-w); max-width: none; margin: .5rem auto 0; }
   main { padding-bottom: 0; }
   .site-footer { margin-top: 0; padding-bottom: .5rem; }
 }

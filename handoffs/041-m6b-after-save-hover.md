@@ -32,3 +32,11 @@ Done by Claude (Opus) in the project thread, from Felix's report: "after downloa
 ## Decisions
 
 - Kept "Copy hashtags" after a save (no removal), only moved it next to the message it belongs to.
+
+## Addendum · T-090 picture not centred on the desktop stage
+
+Felix: "the poster sometimes does not sit in the center of the tile it's placed on."
+
+- Cause: on ≥900px the canvas got `margin: 0` inside `.preview`, which is 100% of the stage width. Whenever the picture is narrower than the stage (capped at 32rem, or limited by window height) it sat at the left edge. Measured on live "M6b 8": 1440×900 left 32 px / right 64 px, 1280×720 left 32 / right 179. Phones and short landscape were already centred (`margin: 0 auto`).
+- Fix (css/style.css, desktop block): `--pic-w` on `#preview` (same min() as before, dvh via `@supports`), canvas `width: var(--pic-w); margin: 0 auto`, crop slider the same width and centred, so it lines up under the picture instead of spanning the stage.
+- Verified by injecting the rules on live: 1440×900 48/48, 1280×720 106/106, 1000×1100 32/32, and 1280×720 with the crop slider shown 128/128 with the slider exactly under the picture. Checks + 23 test files pass. Suggested commit: `M6b 9`.
