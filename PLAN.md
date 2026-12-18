@@ -128,14 +128,14 @@ S3 Felix side-by-side check, then Opus review (T-074, handoff 034).
 - [ ] One format enabled → no format picker in the DOM; `features.gridOverlay: false` → no dashed
       lines and no grid caption; `features.organizerCrop: false` → no zoom slider or drag on
       organizer photos, crop controls appear after an upload (unit-tested)
-- [ ] Desktop ≥ 900 px: controls left, sticky preview right, CTA visible without scrolling at 1440×900
+- [ ] Desktop ≥ 900 px: preview left on a sticky stage, controls right (decision 037, 2026-12-18), CTA visible without scrolling at 1440×900
 - [ ] Phone (390 px): preview stays visible (sticky, ≤ ~40vh) while choosing photo and tagline, no
       horizontal scroll, CTA reachable one-handed
 - [ ] Picture reads as one sentence, tagline → logo, in all three phases (headline optional, T-075)
 - [ ] After an upload the picker shows a selected "Your photo" tile with "Change" (T-076)
 - [ ] Primary button label does not change while the image is being prepared
-- [ ] CTA hierarchy per Felix's decision (handoff 031): one full-width accent primary, share/download
-      secondary; download info line under the CTA; privacy note under the CTA + in the upload zone
+- [ ] CTA hierarchy per Felix's decision (handoff 031): one full-width ink primary (not accent, decision 037), share/download
+      secondary; download info line under the CTA; privacy note once, under the CTA (the upload tile has no room for it)
 - [ ] CTA text contrast ≥ 4.5:1, or ≥ 3:1 with ≥ 18.7 px bold; focus, 44 px targets, keyboard flow
       and live-region announcements unchanged from M6
 - [ ] Schema additions (`features.gridOverlay`, `features.organizerCrop`, optional `phases.*.headline`) documented in

@@ -36,6 +36,7 @@ export function buildInAppNotice(deps = {}) {
 function buildFallbackPanel(app, deps) {
   const { nav = globalThis.navigator, href = globalThis.location?.href } = deps;
   const status = h('p', { class: 'export-msg', role: 'status' });
+  status.hidden = true;
   const urlBox = h('input', { type: 'text', readonly: true, class: 'url-box', 'aria-label': 'Page link' });
   urlBox.value = href;
   urlBox.hidden = true;
@@ -45,11 +46,13 @@ function buildFallbackPanel(app, deps) {
       await nav.clipboard.writeText(href); // throws if clipboard is missing or rejected
       urlBox.hidden = true;
       status.textContent = 'Link copied';
+      status.hidden = false;
     } catch {
       urlBox.hidden = false;
       urlBox.focus();
       urlBox.select();
       status.textContent = 'Could not copy. Select the link below and copy it by hand.';
+      status.hidden = false;
     }
   });
   return h('div', { class: 'step' }, h('h2', { class: 'step-title', id: 'open-in-browser' }, 'Open in your browser'),
@@ -72,6 +75,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   secondary.hidden = true;
   // One announcement channel only (T-052c). Results: status paragraph. Errors: separate alert card, hidden when empty.
   const msg = h('p', { class: 'export-msg', role: 'status' });
+  msg.hidden = true;
   const errCard = h('p', { class: 'error-card', role: 'alert' });
   errCard.hidden = true;
   // Quiet info line under the buttons (T-070): file type + size of the current format.
@@ -80,7 +84,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
     const f = config.formats[s.format];
     info.textContent = `${MIME_NAMES[f.export.mimeType] ?? f.export.mimeType} · ${f.width} × ${f.height} · ready for Instagram and LinkedIn`;
   };
-  const setMsg = (text) => { msg.textContent = text; };
+  const setMsg = (text) => { msg.textContent = text; msg.hidden = !text; };
   // After a successful save/share: "Copy hashtags" (clipboard, else select-to-copy like the caption block).
   const tagBox = h('input', { type: 'text', readonly: true, class: 'url-box', 'aria-label': 'Hashtags' });
   tagBox.value = hashtagText(config.event);

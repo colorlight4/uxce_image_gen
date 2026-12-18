@@ -1,0 +1,60 @@
+/* 037 round 3 sketch — injected over the live page (m6b 2c) on 2026-12-18, photographed at 1440x900
+   and 390x700 (037-shots/r3-*.jpg). A SKETCH, not production CSS: it overrides instead of replacing,
+   has no dark mapping, fakes the phone bottom bar and the phone header text with pseudo-elements,
+   and hides things that should be removed in the markup. Use it for the look and the numbers. */
+:root { --stage: color-mix(in oklab, var(--ink) 5%, var(--bg)); --surface: color-mix(in oklab, var(--ink) 4%, var(--bg)); --hair: color-mix(in oklab, var(--ink) 9%, transparent); --r-md: 10px; --r-lg: 14px; }
+body { font-size: 15px; }
+.site-header { padding: .75rem 1.25rem 0; max-width: 66rem; }
+.site-logo img { height: 24px; }
+main { max-width: 66rem; padding: 0 1.25rem 1rem; }
+h1 { font-family: var(--font-body); font-weight: 700; font-size: 1.25rem; line-height: 1.25; letter-spacing: -.01em; margin: .5rem 0 .125rem; }
+.subtitle { margin: 0 0 .75rem; font-size: .875rem; }
+.intro { margin-bottom: .5rem; }
+.step { margin: 0 0 1.5rem; gap: .5rem; }
+.step legend, .format-picker legend { margin-bottom: .5rem; }
+.step-title { font-family: var(--font-body); font-size: .8125rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.privacy, .export-msg:empty { display: none; }
+fieldset.step:has(.photos) { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .5rem; }
+.choices.photos { display: contents; }
+.choice img { border-radius: var(--r-md); box-shadow: none; }
+.choice-image:has(input:checked) img { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+.choice-image:has(input:checked)::after { display: none; }
+.dropzone { aspect-ratio: 1; min-height: 0; padding: .25rem; border: 0; background: var(--surface); border-radius: var(--r-md); font-size: .75rem; font-weight: 500; line-height: 1.25; color: var(--muted); }
+.dropzone-idle { flex-direction: column; gap: .125rem; font-size: 0; }
+.dropzone-idle::after { content: "Your photo"; font-size: .75rem; }
+.upload-error { grid-column: 1 / -1; }
+fieldset.step:has(.choice-row) { gap: 0; }
+.choice-row { background: var(--surface); padding: 0 .875rem; min-height: 46px; border-top: 1px solid var(--hair); justify-content: space-between; flex-direction: row-reverse; }
+.choice-row:first-of-type { border-top: 0; border-radius: var(--r-md) var(--r-md) 0 0; }
+.choice-row:last-of-type { border-radius: 0 0 var(--r-md) var(--r-md); }
+.choice-row input { appearance: none; -webkit-appearance: none; width: 1.25rem; height: 1.25rem; border: 0; background: none; display: grid; place-items: center; }
+.choice-row:has(input:checked) { font-weight: 700; }
+.choice-row:has(input:checked) input::before { content: ""; width: .7rem; height: .38rem; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg) translate(1px,-1px); }
+.btn-primary { font-family: var(--font-body); font-weight: 700; font-size: 1rem; min-height: 52px; background: var(--ink); color: var(--bg); border-radius: var(--r-lg); }
+.export-info { font-size: .8125rem; }
+.export-info + .export-info { display: none; }
+.site-footer { margin-top: 2rem; border-top: 0; max-width: 66rem; padding-inline: 1.25rem; font-size: .8125rem; }
+.site-footer a { text-decoration-color: var(--hair); text-underline-offset: 3px; color: var(--muted); }
+.preview-canvas { border: 0; border-radius: 4px; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 18px 40px -16px rgb(0 0 0 / .4); }
+#preview { background: var(--stage); border: 0; box-shadow: none; margin-inline: -1.25rem; padding: .875rem 1.25rem; }
+#preview .preview-canvas { margin: 0 auto; width: min(100%, calc(33svh * var(--ar, .8))); }
+@media (max-width: 899px) {
+  main { padding-bottom: 6.5rem; }
+  .intro { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .site-header { display: flex; align-items: center; justify-content: space-between; padding: .25rem 1.25rem; }
+  .site-header::after { content: "Share image · May 15–16, Berlin"; font-size: .8125rem; color: var(--muted); }
+  #preview { margin-bottom: .875rem; }
+  .step { margin-bottom: 1rem; }
+  .btn-primary { position: fixed; left: 1.25rem; right: 1.25rem; bottom: .875rem; width: auto; z-index: 6; }
+  #steps > div.step::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 5rem; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--hair); z-index: 5; }
+  .export-info { margin-top: 0; }
+}
+@media (min-width: 900px) {
+  h1 { font-size: 1.5rem; margin-top: 0; }
+  #app:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); column-gap: 3.5rem; grid-template-rows: 1fr auto auto 1fr; padding-top: .75rem; }
+  .intro { grid-column: 2; grid-row: 2; margin-bottom: 1.5rem; }
+  #steps { grid-column: 2; grid-row: 3; }
+  #preview { grid-column: 1; grid-row: 1 / 5; top: 1.25rem; border-radius: 28px; margin: 0; padding: 2rem; display: grid; place-items: center; height: calc(100dvh - 9rem); min-height: 26rem; }
+  #preview .preview-canvas { width: min(100%, 32rem, calc((100dvh - 14rem) * var(--ar, .8))); margin: 0; }
+  .site-footer { margin-top: 0; }
+}

@@ -148,13 +148,14 @@ const cls = (e, name) => (e.attrs?.class ?? '').split(' ').includes(name);
     const buttons = all(root).filter((e) => e.tag === 'button');
     const [primary, secondary] = buttons;
     const labelOf = (b) => b.kids.find((k) => k.attrs?.class === 'btn-label').textContent;
-    return { primary, secondary, labelOf };
+    const msg = all(root).find((e) => cls(e, 'export-msg'));
+    return { primary, secondary, labelOf, msg };
   };
   const shareNav = { share: async () => {}, canShare: () => true };
 
   // desktop + share-capable
   {
-    const { primary, secondary, labelOf } = build(true, shareNav);
+    const { primary, secondary, labelOf, msg } = build(true, shareNav);
     assert.equal(primary.attrs['aria-disabled'], 'true', 'preparing: primary aria-disabled');
     assert.equal(labelOf(primary), 'Download image', 'preparing: label keeps "Download image" on desktop');
     await wait(50);
@@ -162,6 +163,10 @@ const cls = (e, name) => (e.attrs?.class ?? '').split(' ').includes(name);
     assert.equal(labelOf(primary), 'Download image', 'desktop primary label');
     assert.equal(secondary.hidden, false, 'desktop + canShare: secondary visible');
     assert.equal(secondary.textContent, 'Share image', 'desktop secondary label');
+    assert.equal(msg.hidden, true, 'export-msg hidden while empty');
+    primary.listeners.click(); // desktop primary = download, which sets the saved message
+    assert.equal(msg.hidden, false, 'export-msg visible once it has text');
+    assert.ok(msg.textContent.startsWith('Saved.'), 'export-msg carries the saved message');
   }
 
   // touch + share-capable

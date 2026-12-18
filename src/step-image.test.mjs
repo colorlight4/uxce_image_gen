@@ -51,6 +51,9 @@ assert.equal(tileLabel.hidden, true);
 assert.equal(change.hidden, true);
 assert.equal(tileLabel.textContent, 'Your photo');
 assert.equal(change.textContent, 'Change');
+assert.equal(idle.textContent, 'Your photo', 'idle upload face reads "Your photo"');
+assert.equal(input.attrs['aria-label'], 'Upload your own photo', 'file input keeps an accessible name');
+assert.equal(find(group, (e) => e.attrs?.class === 'privacy'), undefined, 'no privacy line under the photos');
 
 const pick = async (name = 'p.jpg') => { input.files = [{ name, type: 'image/jpeg' }]; input.listeners.change(); await new Promise((r) => setTimeout(r, 0)); };
 state.set({ crops: { portrait: { scale: 2, x: 5, y: 5 } } });
