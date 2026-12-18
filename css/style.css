@@ -28,7 +28,7 @@ h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.
 /* logo tinted with the text colour (T-080): the PNG is only a mask, so light and dark mode both work */
 .site-logo { display: block; width: fit-content; margin: 6px 0; background: currentColor; -webkit-mask: var(--logo-url) center / contain no-repeat; mask: var(--logo-url) center / contain no-repeat; }
 .site-logo img { display: block; height: 24px; width: auto; visibility: hidden; }
-.site-footer { max-width: 66rem; margin: 2rem auto 0; padding: .5rem 1.25rem 1rem; font-size: .8125rem; color: var(--muted); }
+.site-footer { max-width: 66rem; margin: 1rem auto 0; padding: .5rem 1.25rem 1rem; font-size: .8125rem; color: var(--muted); }
 .site-footer p { margin: 0; display: flex; flex-wrap: wrap; column-gap: 1.25rem; align-items: center; } /* whole items wrap; no separators to dangle */
 .site-footer a { display: inline-block; line-height: 44px; color: var(--muted); text-decoration-color: var(--hair); text-underline-offset: 3px; }
 .site-footer a:hover { color: var(--fg); }

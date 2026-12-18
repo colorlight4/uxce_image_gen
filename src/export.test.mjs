@@ -39,7 +39,9 @@ const infoOf = (els2) => els2.find((e) => e.attrs.class === 'export-info')?.text
 const spinnerOf = (btn) => btn.kids.find((k) => k?.attrs?.class === 'btn-spinner');
 
 // Desktop (pointer fine) + canShare: primary "Download image", secondary "Share image".
-buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: { share: async () => {}, canShare: () => true }, delay: 5, matchMedia: mm(true) });
+let deskShared = 0;
+const deskNav = { share: async () => { deskShared++; }, canShare: () => true };
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: deskNav, delay: 5, matchMedia: mm(true) });
 const btn = els.filter((e) => e.tag === 'button')[0];
 const secondary = els.filter((e) => e.tag === 'button')[1];
 const msg = els.find((e) => e.tag === 'p' && e.attrs.role === 'status');
@@ -66,9 +68,13 @@ assert.equal(btn.attrs['aria-disabled'], 'true', 'aria-disabled again while re-p
 assert.equal(spinnerOf(btn).hidden, false, 'spinner back while re-preparing');
 await wait(50);
 assert.equal(btn.attrs['aria-disabled'], 'false');
+const anchorsClicked = () => els.filter((e) => e.tag === 'a' && e.clicked).length;
+const dlBefore = anchorsClicked();
 await secondary.listeners.click();
-assert.ok(els.find((e) => e.tag === 'a')?.clicked, 'download anchor was clicked');
+assert.equal(deskShared, 1, 'desktop "Share image" calls share() (T-086)');
+assert.equal(anchorsClicked(), dlBefore, 'desktop "Share image" does not download');
 assert.match(msg.textContent, /^Saved. Post it with \#uxce27/);
+assert.equal(btn.disabled, false, 'both buttons are enabled again after the share');
 // no announce() channel: only the status paragraph carries the result
 assert.ok(!/error-card/.test(msg.className), `export failed: ${msg.textContent}`);
 
@@ -93,6 +99,17 @@ assert.equal(sMsg0(els).textContent, 'Saved. Post it with #uxce27', 'successful 
 function sMsg0(list) { return list.find((e) => e.tag === 'p' && e.attrs.role === 'status'); }
 await sS.listeners.click();
 assert.match(sMsg0(els).textContent, /^Saved. Post it with \#uxce27/, 'touch secondary downloads');
+
+// Desktop share cancelled by the user: silent, nothing downloaded, buttons usable again (T-086).
+els.length = 0;
+const abortNav = { share: async () => { throw Object.assign(new Error('cancelled'), { name: 'AbortError' }); }, canShare: () => true };
+buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: abortNav, delay: 5, matchMedia: mm(true) });
+const [aP, aS] = els.filter((e) => e.tag === 'button');
+await wait(50);
+await aS.listeners.click();
+assert.ok(!els.some((e) => e.tag === 'a' && e.clicked), 'cancelled share downloads nothing');
+assert.equal(sMsg0(els).textContent, '', 'cancelled share shows no message');
+assert.equal(aS.disabled, false);
 
 // Touch + canShare false (e.g. in-app browser without share of files): single Download primary.
 els.length = 0;

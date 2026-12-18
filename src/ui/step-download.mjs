@@ -188,14 +188,9 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
     if (shares) setMsg('Preparing image… try again in a moment.');
     else downloadWhenReady = true;
   };
-  primary.addEventListener('click', async () => {
-    if (retry) return prep.schedule();
-    const r = prep.get();
-    if (!r) return tapWhilePreparing(actionSet().mainShares);
-    if (!actionSet().mainShares) {
-      download();
-      return;
-    }
+  // Share with the pre-made file. Both buttons can be the share button (touch primary, desktop secondary).
+  // Called straight from the tap, nothing awaited before share(), to keep the user activation.
+  const shareFlow = async (r) => {
     busy = true;
     primary.disabled = secondary.disabled = true;
     let downloaded = true;
@@ -207,11 +202,25 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
       busy = false;
       primary.disabled = secondary.disabled = false;
     }
+  };
+  primary.addEventListener('click', async () => {
+    if (retry) return prep.schedule();
+    const r = prep.get();
+    if (!r) return tapWhilePreparing(actionSet().mainShares);
+    if (!actionSet().mainShares) {
+      download();
+      return;
+    }
+    await shareFlow(r);
   });
-  secondary.addEventListener('click', () => {
+  secondary.addEventListener('click', async () => {
     const r = prep.get();
     if (!r) return tapWhilePreparing(actionSet().altShares);
-    download();
+    if (!actionSet().altShares) {
+      download();
+      return;
+    }
+    await shareFlow(r); // desktop with Web Share: "Share image" shares (T-086)
   });
 
   state.subscribe(prep.schedule);

@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-entry="src/main.mjs">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>UXcamp Europe share image generator</title>
   <meta name="description" content="Make a share image for UXcamp Europe in your browser. Your photo never leaves your device.">
-  <meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"> <!-- browser chrome follows the page, not the year accent (037) -->
+  <meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -28,6 +28,6 @@
   <div id="site-footer"></div>
   <div id="live" class="sr-only" aria-live="polite"></div>
   <noscript><p>This tool needs JavaScript.</p></noscript>
-  <script type="module" src="src/main.mjs"></script>
+  <script type="module" src="boot.mjs"></script> <!-- loads css/style.css and src/main.mjs from this deploy's folder -->
 </body>
 </html>
