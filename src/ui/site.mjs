@@ -23,7 +23,7 @@ export function buildHeader(config) {
   const { homeUrl } = config.site ?? {};
   if (homeUrl) logo.setAttribute('aria-hidden', 'true');
   else { logo.setAttribute('role', 'img'); logo.setAttribute('aria-label', config.event.name); }
-  return h('header', { class: 'site-header' }, homeUrl ? h('a', { href: homeUrl, rel: 'noopener', 'aria-label': config.event.name }, logo) : logo);
+  return h('header', { class: 'site-header' }, homeUrl ? h('a', { href: homeUrl, rel: 'noopener', 'aria-label': config.event.name }, logo) : logo, h('span', { class: 'header-meta' }, config.event.dateLine));
 }
 
 export function buildFooter(config) {

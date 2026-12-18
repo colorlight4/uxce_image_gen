@@ -13,8 +13,8 @@
 * { box-sizing: border-box; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; } /* safety net: slider, links, url-box, summary */
 /* T-079: pinned phone preview height. --pin-h = canvas height; --pin-extra = crop slider row when shown. */
-:root { --pin-h: clamp(180px, 30vh, 280px); --pin-extra: 0px; }
-@supports (height: 1svh) { :root { --pin-h: clamp(180px, 30svh, 280px); } } /* svh: stays put while Safari's toolbar moves */
+:root { --pin-h: clamp(180px, 33vh, 280px); --pin-extra: 0px; }
+@supports (height: 1svh) { :root { --pin-h: clamp(180px, 33svh, 280px); } } /* svh: stays put while Safari's toolbar moves */
 html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 1rem + 8px); }
 @media (min-width: 900px) { html { scroll-padding-top: 1rem; } }
 body { margin: 0; font: 15px/1.5 var(--font-body, system-ui, sans-serif); background: var(--bg); color: var(--fg); }
@@ -33,12 +33,38 @@ h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.
 .site-footer a { display: inline-block; line-height: 44px; color: var(--muted); text-decoration-color: var(--hair); text-underline-offset: 3px; }
 .site-footer a:hover { color: var(--fg); }
 /* T-071/T-079 layout. Phones: #preview is pinned (sticky), full-bleed, opaque, canvas height = --pin-h. */
-#preview { position: sticky; top: 0; z-index: 5; background: var(--stage); border-bottom: 1px solid var(--hair); margin-inline: -1.25rem; padding: .5rem 1.25rem 0; }
+#preview { position: sticky; top: 0; z-index: 5; background: var(--stage); margin-inline: -1.25rem; padding: .5rem 1.25rem 0; }
 #preview .preview-canvas { max-width: none; width: min(100%, calc(var(--pin-h) * var(--ar, .8))); margin: 0 auto .5rem; }
 #preview .crop-control { margin-bottom: .25rem; }
 html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 /* Short viewports (landscape): only the canvas is pinned, the slider scrolls away. */
-@media (max-height: 559px) { html:has(#preview .crop-control:not([hidden])) { --pin-extra: 0px; } #preview { display: contents; } .preview { position: sticky; top: 0; z-index: 5; background: var(--stage); border-bottom: 1px solid var(--hair); margin-inline: -1.25rem; padding: .5rem 1.25rem 0; } }
+@media (max-height: 559px) { html:has(#preview .crop-control:not([hidden])) { --pin-extra: 0px; } #preview { display: contents; } .preview { position: sticky; top: 0; z-index: 5; background: var(--stage); margin-inline: -1.25rem; padding: .5rem 1.25rem 0; } }
+/* T-083 phones (< 900px): header row (logo left, date right), H1 only for screen readers, the date comes from the header. */
+.header-meta { display: none; }
+.cta-bar { display: contents; } /* desktop and short landscape: the button stays in the flow; order keeps button, share, message, rest */
+.cta-bar > :not(.btn) { order: 1; }
+.cta-bar ~ * { order: 2; }
+.cta-bar ~ .btn-secondary:not(.btn-small) { order: 0; }
+@media (max-width: 899px) {
+  h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .subtitle { display: none; }
+  .site-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; padding: 0 1.25rem; }
+  .site-header a { display: inline-flex; align-items: center; }
+  .header-meta { display: block; font-size: .8125rem; color: var(--muted); white-space: nowrap; }
+  #steps { max-width: 30rem; margin-inline: auto; padding-top: 1rem; } /* tablets in portrait: one comfortable column; air under the pinned stage */
+}
+/* Phones in portrait: pinned stage with 14px padding, button bar fixed at the bottom. Short landscape (< 560px high) skips this. */
+@media (max-width: 899px) and (min-height: 560px) {
+  html:has(#preview .crop-control:not([hidden])) { --pin-extra: 52px; }
+  html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 36px); scroll-padding-bottom: calc(var(--bar-h, 80px + env(safe-area-inset-bottom)) + 8px); }
+  body { padding-bottom: var(--bar-h, calc(80px + env(safe-area-inset-bottom))); }
+  #preview { padding: 14px 1.25rem; }
+  #preview .preview-canvas { margin: 0 auto; }
+  #preview .crop-control { margin: 8px auto 0; }
+  .cta-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column-reverse; gap: .5rem; padding: 14px max(20px, calc((100% - 30rem) / 2)) calc(14px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--hair); }
+  @supports (color: color-mix(in srgb, red, blue)) { .cta-bar { background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } }
+  .cta-bar > p { margin: 0; }
+}
 /* T-082 desktop: the picture sits on a sticky stage (column 1); title and controls (column 2) are centred against it
    by the two 1fr rows around them. */
 @media (min-width: 900px) {
@@ -60,7 +86,7 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .choice { position: relative; display: flex; flex-direction: column; gap: .25rem; min-height: 44px; min-width: 44px; cursor: pointer; }
 .choice input { position: absolute; opacity: 0; inset: 0; }
 /* Photos: one row of four. .photos only passes its tiles up to the fieldset grid, so the upload tile is the next cell. */
-.step:has(.photos) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.step:has(.photos) { display: grid; grid-template-columns: repeat(4, minmax(0, 6.5rem)); } /* capped: tiles stay thumbnail-sized on wide phones and tablets */
 .choices.photos { display: contents; }
 .step:has(.photos) .upload-error { grid-column: 1 / -1; }
 .choice img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-md); background: var(--paper, var(--bg)); }
@@ -73,7 +99,8 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .banner { border: 1px solid var(--err); background: color-mix(in srgb, var(--err) 6%, var(--bg)); padding: 1rem; border-radius: var(--r-md); }
 .banner code { white-space: pre-wrap; word-break: break-word; }
 .preview-canvas { touch-action: none; display: block; width: 100%; max-width: 24rem; height: auto; margin: 1rem auto; border-radius: 4px; box-shadow: var(--shadow-pic); }
-.error-card, .notice { border: 1px solid var(--err); border-radius: var(--r-md); padding: .75rem 1rem; margin: .5rem 0; }
+.error-card, .notice { background: var(--bg); border: 1px solid var(--err); border-radius: var(--r-md); padding: .75rem 1rem; margin: .5rem 0; }
+.error-card { background: color-mix(in srgb, var(--err) 6%, var(--bg)); }
 .notice { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 6%, var(--bg)); }
 .notice a { display: inline-block; line-height: 44px; } /* 44px target for the inline link */
 .phase-hint { display: inline-block; margin: .5rem 0; padding: .2rem .7rem; border: 1px solid var(--border); background: color-mix(in srgb, var(--fg) 5%, var(--bg)); border-radius: 999px; font-weight: 500; font-size: .875rem; }
@@ -134,8 +161,10 @@ legend + .choice-row { border-top-left-radius: var(--r-md); border-top-right-rad
 /* M6b T-069: compact segmented format switch (third choice, after the tagline) */
 .format-picker { border: 0; padding: 0; margin: 1.5rem 0 .75rem; }
 .format-picker[hidden] { display: none; }
-.choice-format { flex-direction: row; align-items: center; width: auto; min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: var(--r-md); }
-.choice-format:has(input:checked) { border-color: var(--fg); border-width: 2px; padding: calc(.5rem - 1px) calc(.9rem - 1px); font-weight: 700; }
+.format-picker .choices { display: flex; flex-wrap: nowrap; gap: 2px; padding: 3px; background: var(--surface); border-radius: var(--r-md); }
+.choice-text.choice-format { flex: 1 1 0; justify-content: center; text-align: center; width: auto; min-width: 0; min-height: 44px; padding: .5rem .25rem; border: 0; border-radius: 8px; }
+.choice-text.choice-format:has(input:checked) { padding: .5rem .25rem; background: var(--bg); box-shadow: 0 0 0 1px var(--hair); font-weight: 700; }
+.choice-text.choice-format:has(input:focus-visible) { outline-offset: 0; }
 
 /* M6b T-070: one full-width primary, small secondary, spinner in the primary, info line */
 .btn-primary { font-weight: 700; width: 100%; min-height: 52px; font-size: 1rem; border-radius: var(--r-lg); display: inline-flex; align-items: center; justify-content: center; gap: .6rem; transition: filter .15s ease-out; } /* ink fill + --bg text come from .btn */

@@ -103,7 +103,13 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
       setMsg('Could not copy. Select the hashtags below and copy them by hand.');
     }
   });
-  const setSaved = () => { setMsg(SAVED(config.event)); copyTags.hidden = false; };
+  // Phones (< 900px): the primary and its feedback sit in a fixed bar. --bar-h (its real height) reserves page space and
+  // scroll-padding-bottom, so nothing hides under it. Feedback goes above the button by CSS (column-reverse).
+  const bar = h('div', { class: 'cta-bar' }, primary, msg, errCard);
+  const syncBar = () => globalThis.document?.documentElement?.style?.setProperty('--bar-h', `${bar.offsetHeight}px`);
+  if (globalThis.ResizeObserver) new ResizeObserver(syncBar).observe(bar);
+  // After a result the follow-ups (Copy hashtags) are in the page flow: bring the first one into view, clear of the bar.
+  const setSaved = () => { setMsg(SAVED(config.event)); copyTags.hidden = false; syncBar(); copyTags.scrollIntoView?.({ block: 'nearest' }); };
   const setErr = (text) => { errCard.textContent = text; errCard.hidden = !text; };
   const setPreparing = (on) => {
     spinner.hidden = !on;
@@ -213,5 +219,5 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   setInfo(state.get());
   fontsReady.then(prep.schedule);
   prep.schedule();
-  return h('div', { class: 'step' }, h('h2', { class: 'sr-only' }, 'Share your image'), buildLook(config, state), buildCaptionBlock(config, state), primary, secondary, msg, copyTags, tagBox, errCard, info, h('p', { class: 'export-info' }, PRIVACY_NOTE));
+  return h('div', { class: 'step' }, h('h2', { class: 'sr-only' }, 'Share your image'), buildLook(config, state), buildCaptionBlock(config, state), bar, secondary, copyTags, tagBox, info, h('p', { class: 'export-info' }, PRIVACY_NOTE));
 }

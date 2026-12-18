@@ -1,7 +1,14 @@
-// Run: node src/site.test.mjs — footerItems (optional site block drops missing links) and hashtagText (share hashtags line).
+// Run: node src/site.test.mjs — footerItems (optional site block drops missing links), buildHeader (date line last) and hashtagText (share hashtags line).
 import assert from 'node:assert/strict';
-import { footerItems } from './ui/site.mjs';
+import { footerItems, buildHeader } from './ui/site.mjs';
 import { hashtagText } from './ui/step-download.mjs';
+
+class El {
+  constructor(tag) { this.tag = tag; this.attrs = {}; this.kids = []; this.textContent = ''; this.style = { setProperty() {} }; }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  append(...k) { this.kids.push(...k); this.textContent = k.filter((x) => typeof x === 'string').join(''); }
+}
+globalThis.document = { createElement: (t) => new El(t), baseURI: 'https://example.test/' };
 
 const base = {
   event: { name: 'UXcamp Europe', hashtags: ['#uxce27', '#uxcampeurope'] },
@@ -38,5 +45,17 @@ assert.deepEqual(footerItems(noSite), [{ text: 'A tool by UXcamp Europe' }]);
 
 // Share hashtags are space-joined in config order.
 assert.equal(hashtagText({ hashtags: ['#uxce27', '#uxcampeurope'] }), '#uxce27 #uxcampeurope');
+
+// (e) Header ends with the date line, with a homeUrl link and without a site block.
+const headerCfg = { ...base, event: { ...base.event, dateLine: 'May 15–16, 2027 · Berlin' }, brand: { logo: 'assets/2027/logo.png' } };
+const lastOf = (header) => header.kids[header.kids.length - 1];
+const withSite = buildHeader(headerCfg);
+assert.equal(lastOf(withSite).attrs.class, 'header-meta');
+assert.equal(lastOf(withSite).textContent, headerCfg.event.dateLine);
+const bareCfg = structuredClone(headerCfg);
+delete bareCfg.site;
+const bare = buildHeader(bareCfg);
+assert.equal(lastOf(bare).attrs.class, 'header-meta');
+assert.equal(lastOf(bare).textContent, bareCfg.event.dateLine);
 
 console.log('site.test.mjs: all assertions passed');

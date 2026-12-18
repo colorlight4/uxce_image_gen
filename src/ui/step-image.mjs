@@ -32,6 +32,7 @@ export function buildImageStep(config, state) {
     drop.classList.toggle('is-uploaded', on);
     idle.hidden = active.hidden = on;
     thumb.hidden = tileLabel.hidden = change.hidden = !on;
+    input.setAttribute('aria-label', on ? 'Your photo, selected. Change photo' : 'Upload your own photo');
     if (on) {
       if (tileUrl) URL.revokeObjectURL(tileUrl);
       tileUrl = URL.createObjectURL(file);
