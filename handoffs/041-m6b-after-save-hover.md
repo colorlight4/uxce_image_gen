@@ -40,3 +40,11 @@ Felix: "the poster sometimes does not sit in the center of the tile it's placed 
 - Cause: on ≥900px the canvas got `margin: 0` inside `.preview`, which is 100% of the stage width. Whenever the picture is narrower than the stage (capped at 32rem, or limited by window height) it sat at the left edge. Measured on live "M6b 8": 1440×900 left 32 px / right 64 px, 1280×720 left 32 / right 179. Phones and short landscape were already centred (`margin: 0 auto`).
 - Fix (css/style.css, desktop block): `--pic-w` on `#preview` (same min() as before, dvh via `@supports`), canvas `width: var(--pic-w); margin: 0 auto`, crop slider the same width and centred, so it lines up under the picture instead of spanning the stage.
 - Verified by injecting the rules on live: 1440×900 48/48, 1280×720 106/106, 1000×1100 32/32, and 1280×720 with the crop slider shown 128/128 with the slider exactly under the picture. Checks + 23 test files pass. Suggested commit: `M6b 9`.
+
+## Addendum · T-091 loading spinner moves the button label
+
+Felix: "now the loading indication jumps around."
+
+- Cause: the primary was `icon · label · spinner`, centred. Every change re-prepares the image (~0.4 s), the spinner appeared after the label and the centred content shifted ~12 px left, then back when ready. Measured on live "M6b 9" at 1440×900: icon 953 → 965, label 986 → 999.
+- Fix: `src/ui/step-download.mjs` wraps icon + spinner in `.btn-icon-box`; css stacks both in one 24 px grid cell and hides the icon while the spinner shows (spinner 18 px, 2 px ring). `src/export.test.mjs` finds the spinner one level deeper.
+- Verified by patching the live page: label stays at x 999 through a full prepare cycle, the spinner sits where the icon was. Checks + 23 test files pass. Suggested commit: `M6b 10`.

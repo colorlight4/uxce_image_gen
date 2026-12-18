@@ -69,7 +69,9 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   const iconSlot = h('span', { class: 'btn-icon' });
   const spinner = h('span', { class: 'btn-spinner', 'aria-hidden': 'true' });
   spinner.hidden = true;
-  const primary = h('button', { type: 'button', class: 'btn btn-primary' }, iconSlot, label, spinner);
+  // T-091: the spinner takes the icon's place (same slot, CSS swaps them), so the label never moves while preparing.
+  const iconBox = h('span', { class: 'btn-icon-box' }, iconSlot, spinner);
+  const primary = h('button', { type: 'button', class: 'btn btn-primary' }, iconBox, label);
   primary.setAttribute('aria-disabled', 'true');
   const secondary = h('button', { type: 'button', class: 'btn btn-secondary' }, 'Share image');
   secondary.hidden = true;

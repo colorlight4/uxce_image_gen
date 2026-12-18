@@ -179,6 +179,12 @@ legend + .choice-row { border-top-left-radius: var(--r-md); border-top-right-rad
 .btn-primary:active { filter: brightness(.95); }
 .btn-primary:disabled { opacity: .6; cursor: progress; }
 .btn-icon { display: inline-flex; }
+/* T-091: icon and spinner share one 24px cell; while preparing the spinner replaces the icon, so the label never shifts
+   (before, the spinner was appended after the label and the centred content moved ~12px left on every change). */
+.btn-icon-box { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; }
+.btn-icon-box > * { grid-area: 1 / 1; }
+.btn-icon-box .btn-spinner { width: 18px; height: 18px; border-width: 2px; } /* optically the size of the 24px icon glyph */
+.btn-icon-box:has(.btn-spinner:not([hidden])) .btn-icon { visibility: hidden; }
 .icon { width: 24px; height: 24px; flex: none; }
 .btn-spinner { width: 1em; height: 1em; border: .15em solid currentColor; border-right-color: transparent; border-radius: 50%; animation: btn-spin .8s linear infinite; }
 .btn-spinner[hidden] { display: none; }

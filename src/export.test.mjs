@@ -36,7 +36,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const mm = (fine) => (query) => ({ matches: fine && query === '(pointer: fine)' });
 const labelOf = (btn) => btn.kids.find((k) => k?.attrs?.class === 'btn-label')?.textContent ?? btn.textContent;
 const infoOf = (els2) => els2.find((e) => e.attrs.class === 'export-info')?.textContent ?? '';
-const spinnerOf = (btn) => btn.kids.find((k) => k?.attrs?.class === 'btn-spinner');
+const spinnerOf = (btn) => btn.kids.flatMap((k) => [k, ...(k?.kids ?? [])]).find((k) => k?.attrs?.class === 'btn-spinner'); // spinner sits in the icon box (T-091)
 
 // Desktop (pointer fine) + canShare: primary "Download image", secondary "Share image".
 let deskShared = 0;
