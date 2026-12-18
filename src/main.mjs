@@ -44,6 +44,9 @@ if (!result.ok) {
   const fontsReady = loadFonts(config);
   // Format picker = the third choice, after the tagline (hidden entirely when only one format is enabled).
   app.querySelector('#steps').append(...[buildInAppNotice()].filter(Boolean), buildImageStep(config, state), buildTaglineStep(config, state), buildFormatPicker(config, state), buildDownloadStep(config, state, fontsReady));
+  // T-092: show the page once, in its real fonts. The brand fonts are small and local, so this wait is short; after
+  // 1 s the page shows anyway (system font, swapped when the fonts arrive) rather than keep the user waiting.
+  await Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1000))]);
   app.hidden = false;
   document.getElementById('loading').remove();
   preview.refresh();

@@ -30,6 +30,7 @@
 index.html              The app (three-step flow)
 preview.html            Maintainer preview: format × phase × image grid
 boot.mjs               Loads css + the app from v/<build id>/ (one deploy = one folder, T-085); local: unversioned
+boot.css               First paint only: page colours + loading state, linked before the real css arrives (T-092)
 config/
   active.json           Pointer: { "config": "config/2027.json" }
   2027.json             The year config (the only file maintainers edit)

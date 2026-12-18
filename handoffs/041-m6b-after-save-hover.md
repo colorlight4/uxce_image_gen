@@ -48,3 +48,16 @@ Felix: "now the loading indication jumps around."
 - Cause: the primary was `icon · label · spinner`, centred. Every change re-prepares the image (~0.4 s), the spinner appeared after the label and the centred content shifted ~12 px left, then back when ready. Measured on live "M6b 9" at 1440×900: icon 953 → 965, label 986 → 999.
 - Fix: `src/ui/step-download.mjs` wraps icon + spinner in `.btn-icon-box`; css stacks both in one 24 px grid cell and hides the icon while the spinner shows (spinner 18 px, 2 px ring). `src/export.test.mjs` finds the spinner one level deeper.
 - Verified by patching the live page: label stays at x 999 through a full prepare cycle, the spinner sits where the icon was. Checks + 23 test files pass. Suggested commit: `M6b 10`.
+
+## Addendum · T-092 page-load "Loading…" jumps
+
+Felix: the "loading" while the full page loads jumps too.
+
+- Cause (since T-085): the stylesheet is added by boot.mjs only after it has fetched build-id.json, so the first paint was unstyled ("Loading…" in Times at 8 px from the corner, white even in dark mode). Then style.css restyled it (system font, 3rem padding, muted), then header + app + footer popped in, and the brand fonts swapped in afterwards.
+- Fix:
+  - `boot.css` (new, root, unversioned like boot.mjs, linked in index.html head): body colours/margin/font for the first paint, `#loading` as a fixed, centred overlay. The 24 px ring fades in only after 0.4 s, so a normal load shows a blank page and then the finished page. Reduced motion: plain "Loading…" text instead of the ring.
+  - index.html: `#loading` is now `div[role=status]` with the ring + visually hidden "Loading…" (boot.mjs still writes its error text into it, which then shows centred).
+  - style.css: old `#loading` rule removed; `#app`, header and footer fade in once (0.25 s, off under reduced motion).
+  - src/main.mjs: waits for the brand fonts (max 1 s) before revealing the page, so it appears in Poppins straight away.
+  - scripts/build-site.sh copies boot.css; build-site test checks it is there and linked. ARCHITECTURE.md line added.
+- Verified: checks + 23 test files pass. On the live page with boot.css injected, the ring sits at the exact centre (720, 450 at 1440×900) and reveal fades without layout change. The real first load can only be seen after deploy. Suggested commit: `M6b 11`.

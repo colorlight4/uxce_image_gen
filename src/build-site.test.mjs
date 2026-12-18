@@ -13,12 +13,13 @@ const site = join(mkdtempSync(join(tmpdir(), 'site-')), '_site');
 execFileSync('bash', [join(repo, 'scripts/build-site.sh'), 'abc123', site], { cwd: repo });
 
 assert.equal(JSON.parse(readFileSync(join(site, 'build-id.json'))).id, 'abc123');
-for (const f of ['index.html', 'boot.mjs', 'config/active.json', 'assets', 'v/abc123/css/style.css', 'v/abc123/src/main.mjs', 'v/abc123/scripts/validate-config.mjs', 'v/abc123/scripts/vendor/config-validator.mjs']) {
+for (const f of ['index.html', 'boot.mjs', 'boot.css', 'config/active.json', 'assets', 'v/abc123/css/style.css', 'v/abc123/src/main.mjs', 'v/abc123/scripts/validate-config.mjs', 'v/abc123/scripts/vendor/config-validator.mjs']) {
   assert.ok(existsSync(join(site, f)), `${f} missing in the built site`);
 }
 assert.ok(!existsSync(join(site, 'src')) && !existsSync(join(site, 'css')), 'code only lives under v/<id>/');
 const html = readFileSync(join(site, 'index.html'), 'utf8');
 assert.ok(html.includes('src="boot.mjs"') && !html.includes('css/style.css"'), 'index.html loads boot.mjs, no unversioned css/js');
+assert.ok(html.includes('href="boot.css"'), 'index.html links boot.css for the first paint (T-092)');
 
 const walk = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
 const files = walk(join(site, 'v', 'abc123')).filter((f) => f.endsWith('.mjs'));

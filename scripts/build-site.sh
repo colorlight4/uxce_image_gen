@@ -9,7 +9,7 @@ OUT="${2:-_site}"
 [ -n "$OUT" ] && [ "$OUT" != "/" ] && [ "$OUT" != "." ] || { echo "bad output dir"; exit 1; }
 rm -rf "$OUT"
 mkdir -p "$OUT/v/$ID/scripts/vendor"
-cp index.html robots.txt favicon.svg boot.mjs "$OUT/"
+cp index.html robots.txt favicon.svg boot.mjs boot.css "$OUT/"
 [ -f preview.html ] && cp preview.html "$OUT/" || true
 cp -r assets config "$OUT/"
 cp -r css "$OUT/v/$ID/css"

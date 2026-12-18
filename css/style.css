@@ -22,7 +22,9 @@ main { max-width: 66rem; margin: 0 auto; padding: 0 1.25rem 1rem; }
 h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; margin: .5rem 0 .125rem; }
 .subtitle { margin: 0 0 .75rem; font-size: .875rem; color: var(--muted); }
 .intro { margin-bottom: .5rem; }
-#loading { margin: 0; padding: 3rem 0; color: var(--muted); }
+/* #loading lives in boot.css (T-092). The page fades in once, when it is complete (app, header, footer together). */
+#app:not([hidden]), .site-header, .site-footer { animation: page-in .25s ease-out; }
+@keyframes page-in { from { opacity: 0; } }
 .site-header { max-width: 66rem; margin: 0 auto; padding: .75rem 1.25rem 0; }
 .site-header a { display: inline-block; min-height: 44px; color: inherit; }
 /* logo tinted with the text colour (T-080): the PNG is only a mask, so light and dark mode both work */

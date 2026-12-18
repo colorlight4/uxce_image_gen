@@ -9,11 +9,12 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"> <!-- browser chrome follows the page, not the year accent (037) -->
   <meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="boot.css"> <!-- first paint + loading state only; the real css comes via boot.mjs (T-092) -->
 </head>
 <body>
   <div id="site-header"></div>
   <main>
-    <p id="loading">Loading…</p>
+    <div id="loading" role="status"><span class="loading-spinner" aria-hidden="true"></span><span class="loading-text">Loading…</span></div>
     <div id="app" hidden>
       <div class="intro">
         <h1 id="title">Make your share image</h1>
