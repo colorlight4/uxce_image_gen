@@ -44,3 +44,7 @@
 ## Suggested next step
 
 - Session 4 of 4 (Felix's list), then M6b review.
+
+## Addendum — T-101 (bar scrolls away, stage pins at the top)
+
+- iOS 27 Safari shows the page behind its address area, so a fixed bar cut the header in half while scrolling. `body::before` is now `position: absolute` (scrolls away with the header); stage pins at `top: 0` (phone portrait, landscape `.preview`) and `top: 1rem` (desktop); the 8 px bar is out of both `scroll-padding-top` values (phone 82 → 74 px). Nothing else changed; css/style.css only.

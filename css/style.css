@@ -10,10 +10,10 @@
 /* T-079: pinned phone preview height. --pin-h = canvas height; --pin-extra = crop slider row when shown. */
 :root { --pin-h: clamp(180px, 33vh, 280px); --pin-extra: 0px; }
 @supports (height: 1svh) { :root { --pin-h: clamp(180px, 33svh, 280px); } } /* svh: stays put while Safari's toolbar moves */
-html { scroll-padding-top: calc(var(--bar) + var(--pin-h) + var(--pin-extra) + 1rem + 8px); }
+html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 1rem + 8px); }
 @media (min-width: 900px) { html { scroll-padding-top: 1rem; } }
 body { margin: 0; padding-top: var(--bar); font: 15px/1.5 var(--font-body, system-ui, sans-serif); background: var(--bg); color: var(--fg); }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--bar); background: var(--accent); z-index: 9; } /* the year colour bar */
+body::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--bar); background: var(--accent); z-index: 9; } /* the year colour bar; scrolls away with the header (iOS Safari lets the page show behind its address area, a fixed bar would cut the header in half) */
 main { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem 1rem; }
 h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; margin: .5rem 0 .125rem; }
 .subtitle { margin: 0 0 .75rem; font-size: .875rem; color: var(--muted); }
@@ -36,7 +36,7 @@ h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.
 #preview .crop-control { margin-bottom: .25rem; }
 html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 /* Short viewports (landscape): only the canvas is pinned, the slider scrolls away. */
-@media (max-height: 499px) { html:has(#preview .crop-control:not([hidden])) { --pin-extra: 0px; } #preview { display: contents; } .preview { position: sticky; top: var(--bar); z-index: 5; background: var(--stage); margin-inline: -1.25rem; padding: .5rem 1.25rem 0; } }
+@media (max-height: 499px) { html:has(#preview .crop-control:not([hidden])) { --pin-extra: 0px; } #preview { display: contents; } .preview { position: sticky; top: 0; z-index: 5; background: var(--stage); margin-inline: -1.25rem; padding: .5rem 1.25rem 0; } }
 /* T-083 phones (< 900px): header row (logo left, "Make your / share image" right), H1 only for screen readers (the header text is aria-hidden). */
 .header-meta { display: none; }
 .cta-bar { display: contents; } /* desktop and short landscape: the button stays in the flow; order keeps button, share, message, rest */
@@ -58,10 +58,10 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 @media (max-width: 899px) and (min-height: 500px) {
   :root { --pin-h: clamp(170px, 29.4svh, 250px); }
   html:has(#preview .crop-control:not([hidden])) { --pin-h: clamp(160px, 26svh, 220px); --pin-extra: 48px; }
-  html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 82px); /* stage bottom (bar 8 + 14 + canvas + slider + 24) plus the step label above the focused row */ scroll-padding-bottom: calc(var(--bar-h, 80px + env(safe-area-inset-bottom)) + 8px); }
+  html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 74px); /* stage bottom (14 + canvas + slider + 24) plus the step label above the focused row */ scroll-padding-bottom: calc(var(--bar-h, 80px + env(safe-area-inset-bottom)) + 8px); }
   body { padding-bottom: var(--bar-h, calc(80px + env(safe-area-inset-bottom))); }
   /* the page-white pinned strip carries the grey stage as a rounded ::before, so the page edge stays white */
-  #preview { top: var(--bar); background: var(--bg); padding: 14px 1.25rem 24px; overflow: clip; } /* clip: the picture's shadow stops at the stage edge; unlike hidden it keeps sticky working */
+  #preview { background: var(--bg); padding: 14px 1.25rem 24px; overflow: clip; } /* clip: the picture's shadow stops at the stage edge; unlike hidden it keeps sticky working */
   #preview::before { content: ""; position: absolute; inset: 0 .75rem 10px; background: var(--stage); border-radius: 16px; z-index: -1; }
   #preview .preview-canvas { margin: 0 auto; }
   #preview .crop-control { margin: 4px auto -8px; padding-inline: .5rem; }
@@ -210,7 +210,7 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
   #app:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; grid-template-rows: 1fr auto auto 1fr; column-gap: 4.5rem; align-items: start; padding-top: .75rem; }
   .intro { grid-column: 2; grid-row: 2; }
   #steps { grid-column: 2; grid-row: 3; }
-  #preview { grid-column: 1; grid-row: 1 / 5; top: calc(var(--bar) + 1rem); margin: 0; padding: 2rem; border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100vh - 10.25rem); height: calc(100dvh - 10.25rem); min-height: 26rem; }
+  #preview { grid-column: 1; grid-row: 1 / 5; top: 1rem; margin: 0; padding: 2rem; border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100vh - 10.25rem); height: calc(100dvh - 10.25rem); min-height: 26rem; }
   .preview { position: static; width: 100%; margin-inline: 0; padding: 0; border: 0; background: none; }
   /* --pin-extra (crop slider row, only after an upload) keeps picture + slider inside the stage */
   /* T-090: --pic-w = picture width (stage width, 34rem or the height limit). The picture and its crop slider share it
