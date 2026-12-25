@@ -40,7 +40,7 @@ h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.
 #preview .crop-control { margin-bottom: .25rem; }
 html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 /* Short viewports (landscape): only the canvas is pinned, the slider scrolls away. */
-@media (max-height: 559px) { html:has(#preview .crop-control:not([hidden])) { --pin-extra: 0px; } #preview { display: contents; } .preview { position: sticky; top: 0; z-index: 5; background: var(--stage); margin-inline: -1.25rem; padding: .5rem 1.25rem 0; } }
+@media (max-height: 499px) { html:has(#preview .crop-control:not([hidden])) { --pin-extra: 0px; } #preview { display: contents; } .preview { position: sticky; top: 0; z-index: 5; background: var(--stage); margin-inline: -1.25rem; padding: .5rem 1.25rem 0; } }
 /* T-083 phones (< 900px): header row (logo left, date right), H1 only for screen readers, the date comes from the header. */
 .header-meta { display: none; }
 .cta-bar { display: contents; } /* desktop and short landscape: the button stays in the flow; order keeps button, share, message, rest */
@@ -55,16 +55,15 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
   .header-meta { display: block; font-size: .8125rem; color: var(--muted); white-space: nowrap; }
   #steps { max-width: 30rem; margin-inline: auto; padding-top: 1rem; } /* tablets in portrait: one comfortable column; air under the pinned stage */
 }
-/* Phones in portrait: pinned stage with 14px padding, button bar fixed at the bottom. Short landscape (< 560px high) skips this. */
-@media (max-width: 899px) and (min-height: 560px) {
+/* Phones in portrait: pinned stage with 14px padding, button bar fixed at the bottom. Short landscape (< 500px high) skips this. */
+@media (max-width: 899px) and (min-height: 500px) {
   html:has(#preview .crop-control:not([hidden])) { --pin-extra: 52px; }
   html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 36px); scroll-padding-bottom: calc(var(--bar-h, 80px + env(safe-area-inset-bottom)) + 8px); }
   body { padding-bottom: var(--bar-h, calc(80px + env(safe-area-inset-bottom))); }
-  #preview { padding: 14px 1.25rem; }
+  #preview { padding: 14px 1.25rem; overflow: clip; } /* clip: the picture's shadow stops at the stage edge; unlike hidden it keeps sticky working */
   #preview .preview-canvas { margin: 0 auto; }
   #preview .crop-control { margin: 8px auto 0; }
   .cta-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column-reverse; gap: .5rem; padding: 14px max(20px, calc((100% - 30rem) / 2)) calc(14px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--hair); }
-  @supports (color: color-mix(in srgb, red, blue)) { .cta-bar { background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } }
   .cta-bar > p { margin: 0; }
 }
 /* T-082 desktop: the picture sits on a sticky stage (column 1); title and controls (column 2) are centred against it
@@ -105,7 +104,8 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .choice:has(input:focus-visible) img, .choice-text:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 5px; }
 .banner { border: 1px solid var(--err); background: color-mix(in srgb, var(--err) 6%, var(--bg)); padding: 1rem; border-radius: var(--r-md); }
 .banner code { white-space: pre-wrap; word-break: break-word; }
-.preview-canvas { touch-action: none; display: block; width: 100%; max-width: 24rem; height: auto; margin: 1rem auto; border-radius: 4px; box-shadow: var(--shadow-pic); }
+#preview:has(.crop-control:not([hidden])) .preview-canvas { touch-action: none; } /* own photo: drag and pinch */
+.preview-canvas { touch-action: pan-y; display: block; width: 100%; max-width: 24rem; height: auto; margin: 1rem auto; border-radius: 4px; box-shadow: var(--shadow-pic); }
 .error-card, .notice { background: var(--bg); border: 1px solid var(--err); border-radius: var(--r-md); padding: .75rem 1rem; margin: .5rem 0; }
 .error-card { background: color-mix(in srgb, var(--err) 6%, var(--bg)); }
 .notice { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 6%, var(--bg)); }
