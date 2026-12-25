@@ -1,6 +1,6 @@
-# SPEC — UXcamp Europe 2027 sharepic generator
+# SPEC — UXcamp Europe 2027 share image generator
 
-Static, client-side sharepic generator for attendees of UXcamp Europe 2027 (May 15–16, 2027, Berlin).
+Static, client-side share image generator for attendees of UXcamp Europe 2027 (May 15–16, 2027, Berlin).
 Replaces the 2026 Next.js/Vercel app with a no-build, GitHub-Pages-hosted vanilla web app that a
 maintainer controls entirely through `config/` + `assets/`.
 
@@ -145,14 +145,14 @@ Acceptance criteria:
 - No i18n framework or translation files (EN only).
 - No multi-year archiving UI, no user accounts, no persistence beyond the session (no localStorage
   of images; at most UI-state like last format).
-- No server-side rendering of sharepics, no API for other tools.
+- No server-side rendering of share images, no API for other tools.
 - No editing beyond pan/zoom (no filters, no text-on-canvas editing, no color pickers).
 - No IE/legacy support; iOS 16+ (HEIC decode needs 17+, handled with an error message).
 
 ## Out of scope until asked
 
 - Custom domains (decide at launch; repo Pages URL is fine per Felix's answer 8c).
-- The Instagram in-app browser opening sharepics directly (platform limitation).
+- The Instagram in-app browser opening share images directly (platform limitation).
 - Image rights/credits beyond a config-controlled footer line (Felix's answer 2c: no credits).
 
 ## Test matrix (M6)

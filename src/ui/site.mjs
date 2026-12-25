@@ -3,6 +3,12 @@ import { h } from './dom.mjs';
 
 const hostOf = (url) => { try { return new URL(url).host.replace(/^www\./, ''); } catch { return url; } };
 
+// "Version 27.52" for bug reports (T-114); boot.mjs sets it from build-id.json. Empty on a local server.
+export const versionText = () => {
+  const version = document.documentElement?.dataset?.version;
+  return version ? `Version ${version}` : '';
+};
+
 // Footer items in order; a missing URL drops that item, no `site` block leaves only the owner.
 export function footerItems(config) {
   const { homeUrl, legalNoticeUrl, privacyUrl } = config.site ?? {};
@@ -11,6 +17,7 @@ export function footerItems(config) {
     homeUrl && { text: hostOf(homeUrl), href: homeUrl },
     legalNoticeUrl && { text: 'Legal notice', href: legalNoticeUrl },
     privacyUrl && { text: 'Privacy policy', href: privacyUrl },
+    versionText() && { text: versionText() },
   ].filter(Boolean);
 }
 

@@ -9,12 +9,15 @@ locally: the GitHub Action "Check config and deploy" validates on every push and
 deploy. Field descriptions and examples are in `config/schema.json` — GitHub's web editor shows
 field help only if you install a JSON-schema extension in VS Code; the raw schema always has it.
 
+A commit on `main` changes the live site. To look at a change first, commit it on the `dev` branch: it
+appears under `/dev/` on the same address (for example `…/dev/index.html`) and leaves the live site alone.
+
 ## The config file at a glance
 
 ```jsonc
 {
-  "event":      { "name": ..., "year": 2027, "hashtag": "#uxce27" },  // identity + captions
-  "phase":      { "mode": "auto", "auto": { "liveStart": ..., "postStart": ... } },
+  "event":      { "name": ..., "startDate": "2027-05-15", "endDate": "2027-05-16", "hashtag": "#uxce{yy}" },  // identity + captions
+  "phase":      { "mode": "auto" },                                    // switch times come from the dates
   "phases":     { "pre": {...}, "live": {...}, "post": {...} },        // per-phase content
   "features":   { "ownName": false, ... },                              // optional toggles
   "caption":    { "template": "{tagline} {eventName} ..." },           // copy-caption block
@@ -87,7 +90,8 @@ back to true is a one-word edit.
 
 ## Masks
 
-Each format has a mask PNG (`formats.<f>.mask`) drawn over the photo:
+A format can have a mask PNG (`formats.<f>.mask`) drawn over the photo. The 2027 portrait picture has none: its
+frame is `formats.portrait.background`. If you use one:
 
 - **Size:** the mask must be exactly the format size (`formats.<f>.width` × `height`). It is
   stretched over the whole canvas, so a wrong size distorts it. The GitHub Action checks this
@@ -108,7 +112,11 @@ A new year is three changes: the logo, one colour, the first and last day.
    - `event.startDate` and `event.endDate` (`"2028-05-13"`). The year, the date line ("May 13–14, 2028,
      Berlin"), the `{yy}` in the hashtags (`#uxce28`) and the phase switch times (live from 17:00 Berlin
      time the day before `startDate`, post from 17:00 on `endDate`) are all derived from these.
-   - the logo: put it in `assets/<newYear>/logo.png` (or .svg) and point `brand.logo` at it.
+   - the logo: put it in `assets/<newYear>/logo.png` (or .svg) and point `brand.logo` at it. The folder does not
+     exist yet: on your computer, make a folder named like the year (`2028`) with the logo in it, open `assets/`
+     on GitHub, Add file → Upload files, and drag the whole folder in. Do this before step 3.
+     The picture paints the logo in one colour (`brand.logoColor`). If the new logo has several colours that
+     must stay, delete the `logoColor` line; the page header always shows it in black.
 3. `config/active.json` → point at the new file.
 4. Wait for the Action to go green, open the site, and walk through all three steps.
 5. Open `preview.html` and eyeball every format × phase.
@@ -134,8 +142,8 @@ links honest.
 **Replace every year** (in `assets/<year>/` and `config/<year>.json`):
 - **Logo** (`brand.logo`). Set `brand.logoColor` to `onAccent` for a logo on the year colour (or to a
   `brand.colors` token). The page header tints it automatically.
-- **One colour** (`brand.colors.accent`). Then check contrast: button text on `accent` ≥ 4.5:1,
-  and the selection ring against the page background ≥ 3:1.
+- **One colour** (`brand.colors.accent`). It appears only in the bar on top of the page and in the picture;
+  buttons and rings stay black. Check that the tagline reads well on it in the picture.
 - **Dates**: `event.startDate`, `event.endDate`; `event.place` if the city changes.
 
 **May stay** (change only if you want a new look): photos (`images[]`), taglines, headlines, the other
@@ -174,6 +182,17 @@ Manual switch (e.g. if you want recap early, or the dates were wrong):
 Every deploy stamps the commit id into the site, and the page asks for the config, schema and
 validator with that id. So after a deploy visitors get the new files together, never a new config
 next to an old validator; a normal reload is enough. Nothing to do for maintainers.
+
+## Which version is this?
+
+The last item in the footer (and the last line of an error screen) says for example "Version 27.52": the event year,
+then the number of commits on `main`. The preview under `/dev/` counts the commits on `dev` and says "27.52-dev".
+The number counts itself, there is nothing to update. To find the commit behind 27.52 (for "-dev" use `dev` instead
+of `main`):
+
+```sh
+git log --first-parent --reverse --format='%h %ad %s' main | sed -n 52p
+```
 
 ## If something breaks
 

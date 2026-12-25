@@ -53,6 +53,7 @@ jobs:
         with:
           ref: main
           path: main-src
+          fetch-depth: 0 # the version counts the commits
       # The root is rebuilt from main on every run, so main must pass here too (a dev push could otherwise
       # publish a main whose own deploy was stopped). No continue-on-error: failing here deploys nothing.
       - name: Check main
@@ -74,6 +75,7 @@ jobs:
         with:
           ref: dev
           path: dev-src
+          fetch-depth: 0
       # A dev that fails its own checks is left out; it must never take the root down with it.
       # (On a dev push `check` already stopped the run, so this only matters for pushes to main.)
       - name: Check dev
@@ -88,9 +90,9 @@ jobs:
       - uses: actions/configure-pages@v6
       - name: Build _site (main at the root, dev under dev/)
         run: |
-          (cd main-src && bash scripts/build-site.sh "$(git rev-parse HEAD)" ../_site)
+          (cd main-src && bash scripts/build-site.sh "$(git rev-parse HEAD)" ../_site "$(git rev-list --count --first-parent HEAD)")
           if [ "${{ steps.dev.outputs.exists }}" = "true" ] && [ "${{ steps.devcheck.outcome }}" = "success" ]; then
-            (cd dev-src && bash scripts/build-site.sh "$(git rev-parse HEAD)" ../_site/dev)
+            (cd dev-src && bash scripts/build-site.sh "$(git rev-parse HEAD)" ../_site/dev "$(git rev-list --count --first-parent HEAD)-dev")
             # The preview must not be indexed (done here, not in the source file, so main stays clean).
             for page in _site/dev/index.html _site/dev/preview.html; do
               [ -f "$page" ] || continue

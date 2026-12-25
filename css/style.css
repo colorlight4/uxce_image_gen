@@ -1,5 +1,5 @@
 /* Design tokens (044 look): white page, one bar in the year colour, grey stage, light mode only. The year colour
-   (--accent, set from config by src/theme.mjs together with --ink/--paper/--on-accent and the fonts) appears only in the
+   (--accent, set from config by src/theme.mjs together with --ink/--paper and the fonts) appears only in the
    bar on top and in the picture; everything else is ink, grey and white. --bar is the bar's height. */
 :root { color-scheme: light; --bg: #fff; --fg: #141414; --muted: #555; --line: #767676; --border: #d6d6d6; --focus: #0b57d0; --err: #b00020; --warn: #8a5200; --r-md: 8px; --r-lg: 8px;
   --bar: 8px; --stage: #f2f2f2; --surface: #f5f5f5; --hair: #dedede;
@@ -45,7 +45,7 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .cta-bar ~ * { order: 2; }
 .cta-bar ~ .btn-secondary:not(.btn-small) { order: 0; }
 @media (max-width: 899px) {
-  h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .intro h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .subtitle { display: none; }
   .intro { margin: 0; }
   .site-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; padding: 0 1.25rem; }
@@ -165,7 +165,6 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 /* M6b T-070: one full-width primary, small secondary, spinner in the primary, info line */
 .btn-primary { font-weight: 700; width: 100%; min-height: 52px; font-size: 1rem; border-radius: var(--r-lg); display: inline-flex; align-items: center; justify-content: center; gap: .6rem; transition: background-color .15s ease-out, filter .15s ease-out; } /* ink fill + --bg text come from .btn */
 .btn-primary:active { filter: brightness(.95); }
-.btn-primary:disabled { opacity: .6; cursor: progress; }
 .btn-icon { display: inline-flex; }
 /* T-091: icon and spinner share one 24px cell; while preparing the spinner replaces the icon, so the label never shifts
    (before, the spinner was appended after the label and the centred content moved ~12px left on every change). */
@@ -233,6 +232,15 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
   .choice-row:has(input:checked)::before { background: radial-gradient(circle, var(--fg) 0 4px, transparent 4.5px); }
   .cta-bar > .export-result { margin-bottom: .25rem; }
   .export-info { margin-top: .25rem; } /* the row above the button took the room; keeps 1440×900 on one screen */
+}
+
+/* Forced colours (Windows high contrast) drop shadows, fills and gradients, which carry the chosen photo, the chosen line and
+   the masked logo; borders survive (T-110). */
+@media (forced-colors: active) {
+  .choice-image:has(input:checked) img, .upload-thumb { border: 4px solid Highlight; padding: 3px; background: Canvas; } /* padding: a gap, so the ring shows on any photo */
+  .choice-row:has(input:checked)::before { border: 5px solid Highlight; }
+  .dropzone:not(.is-uploaded) { border: 1px solid; }
+  .site-logo { forced-color-adjust: none; background: CanvasText; }
 }
 
 /* preview.html (maintainers) */

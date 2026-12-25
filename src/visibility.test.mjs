@@ -155,6 +155,15 @@ const cls = (e, name) => (e.attrs?.class ?? '').split(' ').includes(name);
   };
   const shareNav = { share: async () => {}, canShare: () => true };
 
+  // T-103: the bar is observed by its border box; its padding grows (safe area) while the content box stays the same
+  {
+    const seen = [];
+    globalThis.ResizeObserver = class { observe(el, opts) { seen.push([el, opts]); } };
+    build(false, shareNav);
+    delete globalThis.ResizeObserver;
+    assert.deepEqual(seen.filter(([el]) => cls(el, 'cta-bar')).map(([, opts]) => opts), [{ box: 'border-box' }], 'cta-bar observed as border-box');
+  }
+
   // desktop + share-capable
   {
     const { primary, secondary, labelOf, msg, root } = build(true, shareNav);

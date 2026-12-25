@@ -117,7 +117,8 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   // scroll-padding-bottom, so nothing hides under it. Feedback sits above the button (DOM order).
   const bar = h('div', { class: 'cta-bar' }, errCard, result, primary);
   const syncBar = () => globalThis.document?.documentElement?.style?.setProperty('--bar-h', `${bar.offsetHeight}px`);
-  if (globalThis.ResizeObserver) new ResizeObserver(syncBar).observe(bar);
+  // border-box: when Safari's toolbar collapses only the safe-area padding grows, the content box (the default) does not (T-103).
+  if (globalThis.ResizeObserver) new ResizeObserver(syncBar).observe(bar, { box: 'border-box' });
   // No scrolling after a result (T-089): "Copy hashtags" sits in the result row beside the message, already in view.
   const setSaved = () => { setMsg(SAVED(config.event)); setSavedLook(true); syncBar(); };
   const setErr = (text) => { errCard.textContent = text; errCard.hidden = !text; };

@@ -39,6 +39,7 @@ for (const [name, f] of Object.entries(cfg.formats)) {
 // Orphan check: anything in assets/<year>/ that the config never references.
 const known = new Set();
 (function walkDir(dir) {
+  if (!existsSync(dir)) return; // a new year may still use the old year's files
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walkDir(p);

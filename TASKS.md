@@ -103,6 +103,18 @@ Status: todo | doing | review | done. Update this file every session (PLAYBOOK r
 | T-100 | M6b | Page wording ("share image", "Your photo", "Your line", "Upload", commas in the info line, phone header title) and a neutral ink favicon | T-097 | S | Sonnet | Felix, 2026-12-25 | done (handoff 044) |
 | T-101 | M6b | Coloured bar scrolls away with the header; the phone stage pins to the very top (iOS 27 Safari shows the page behind its address area) | T-100 | S | Sonnet | Felix, 2026-12-25 | done (handoff 044, addendum) |
 | T-102 | M6b | Hashtag line always visible above the main button, stronger after saving | T-101 | S | Sonnet | Felix, 2026-12-25 | done (handoff 044, addendum) |
+| T-103 | M6b | Footer end hidden behind the phone button bar after Safari's toolbar collapses: observe `.cta-bar` by its border box | T-102 | S | Opus | Known bug, Felix 2026-12-25 | done (handoff 045; iPhone check pending) |
+| T-104 | M6b | HIGH: unit tests read the live config/2027.json, so documented edits (recap mode, new dates, Story on, optional features) fail a test and block the deploy. Point them at a frozen copy in config/fixtures/ | T-103 | S | Opus | M6b final review | todo — Felix decides (handoff 045) |
+| T-105 | M6b | LOW: check-assets crashed when `assets/<year>/` does not exist | T-103 | S | Opus | M6b final review | done (handoff 045) |
+| T-106 | M6b | LOW: MAINTENANCE.md gaps for a new year (new folder, multi-colour logo, /dev/, outdated parts) | T-103 | S | Opus | M6b final review | done (handoff 045) |
+| T-107 | M6b | MED: config errors in plain words (missing date, wrong date, colour code, unknown field or value) | T-103 | S | Opus | M6b final review | done (handoff 045) |
+| T-108 | M6b | MED: broken JSON or a wrong file name in active.json gives one readable line instead of a stack trace | T-103 | S | Opus | M6b final review | done (handoff 045) |
+| T-109 | M6b | LOW: a load failure tells visitors to reload, not to fix the config; banner heading visible on phones | T-103 | S | Opus | M6b final review | done (handoff 045) |
+| T-110 | M6b | MED: forced colours show the chosen photo, the chosen line and the logo | T-103 | S | Opus | M6b final review | done (handoff 045) |
+| T-111 | M6b | LOW: picture description says the event name instead of "logo" | T-103 | S | Opus | M6b final review | done (handoff 045) |
+| T-112 | M6b | LOW: in-app browsers: move the "Open in your browser" panel up to the notice | T-103 | S | Opus | M6b final review; changes the look | todo — Felix decides (handoff 045) |
+| T-113 | M6b | LOW: leftovers (dead CSS rule, unused --on-accent, old comments, "sharepic" in README/SPEC/ARCHITECTURE) | T-103 | S | Opus | M6b final review | done (handoff 045) |
+| T-114 | M6b | Show a readable version in the footer and on the error screens ("Version 27.52" = event year + number of commits on the branch, "-dev" on the preview; replaces the idea of showing the commit hash) | T-113 | S | Opus | Felix, 2026-12-25 | done (handoff 045, addendum; live check after deploy) |
 | T-041 | M7 | Real assets integration (logo, fonts, masks, photos, colors) | — | S | Sonnet | Config edits + checks | todo — M7 remainder after T-080: final logo as SVG (replaces interim PNG; then drop `brand.logoColor` if the SVG is already ink-coloured), real masks, real photos, og:image. Also add a self-hosted og:image + `<meta property="og:image">` (T-077 left it out until the real assets exist; CSP allows img-src self) |
 | T-042 | M7 | Phase-switch rehearsal pre→live + live→post (per MAINTENANCE.md) | T-041 | M | Opus | Production event, needs judgment | todo |
 | T-043 | M7 | Launch checklist (font license, URL communication, final QA) | T-042 | M | Opus | Launch judgment call | todo |

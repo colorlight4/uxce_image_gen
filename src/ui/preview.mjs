@@ -34,8 +34,8 @@ export function buildPreview(config, state) {
     const show = showGrid && scene.formatName === 'portrait';
     caption.hidden = !show;
     if (show) drawGridCrop(ctx, scene.format, canvas);
-    // Headline is optional (T-075): the alt text reads tagline → headline (if any) → logo.
-    const texts = [scene.texts.tagline, scene.texts.headline, assets.logo ? 'logo' : ''].filter(Boolean).join(' ');
+    // Headline is optional (T-075): the alt text reads tagline → headline (if any) → event name (the logo), as one sentence.
+    const texts = [scene.texts.tagline, scene.texts.headline, assets.logo ? config.event.name : ''].filter(Boolean).join(' ');
     canvas.setAttribute('aria-label', `Preview, ${scene.formatName} format: ${texts}`);
     const key = missing.map((m) => `${m.role}:${m.file}`).join('|');
     if (key === shownKey) return; // same list: don't rebuild, or screen readers re-announce the alerts

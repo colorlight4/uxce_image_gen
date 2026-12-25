@@ -1,4 +1,4 @@
-# ARCHITECTURE — UXcamp Europe 2027 sharepic generator
+# ARCHITECTURE — UXcamp Europe 2027 share image generator
 
 ## Principles
 
@@ -44,7 +44,9 @@ src/
   main.mjs              Bootstrap: load config, validate, build UI, wire events
   config-loader.mjs     fetch config/active.json → year config → validate (build-id.json → ?v= on every file, see T-078)
   state.mjs             App state (phase, format, image, crop, features), pub/sub
-  render.mjs            renderScene(ctx, scene): photo → mask → texts → logo
+  year.mjs              Fills year, date line, {yy} hashtags and switch times from event.startDate/endDate (pure)
+  theme.mjs             brand.colors + fonts → CSS custom properties; reserved picture colour onAccent
+  render.mjs            renderScene(ctx, scene): background → photo → mask (optional) → texts → logo
   text-layout.mjs       Auto-fit font size (max→min) + wrapping for a box
   image-input.mjs       Organizer photos + upload (createImageBitmap, EXIF, downscale)
   crop.mjs              Pan/zoom state math (pure) + pointer-events wiring

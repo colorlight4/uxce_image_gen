@@ -22,6 +22,17 @@ assert.deepEqual(errors, [
   "/brand must have required property 'variants'",
 ]);
 
+// Common slips are named in plain words, with the wrong value (T-107).
+const errorsFor = async (change) => { const x = structuredClone(base); change(x); return (await validateConfig(x)).errors; };
+const dates = (startDate, endDate) => (x) => { delete x.event.startDate; delete x.event.endDate; Object.assign(x.event, startDate && { startDate }, endDate && { endDate }); };
+assert.deepEqual(await errorsFor(dates('15.05.2027', '2027-05-16')), ['/event/startDate "15.05.2027" is not a valid date, write it like "2027-05-15" (year-month-day)']);
+assert.match((await errorsFor(dates('2027-05-15')))[0], /^event\.endDate: is missing/);
+assert.match((await errorsFor(dates(null, '2027-05-16')))[0], /^event\.startDate: is missing/);
+assert.equal((await errorsFor(dates('2027-05-15'))).length, 1, 'one missing date is one problem, not three');
+assert.deepEqual(await errorsFor((x) => { x.brand.colors.accent = 'A7AB4F'; }), ['/brand/colors/accent "A7AB4F" is not a colour code like "#A7AB4F" (# and six digits or letters a to f)']);
+assert.deepEqual(await errorsFor((x) => { x.event.enddate = '2027-05-16'; }), ['/event "enddate" is not a known field here (a typo?)']);
+assert.deepEqual(await errorsFor((x) => { x.phase.mode = 'recap'; }), ['/phase/mode "recap" is not allowed, use one of: auto, pre, live, post']);
+
 // Validator hash guard: matches only when the first line carries the sha256 of the exact schema text.
 const schemaText = readFileSync(new URL('../config/schema.json', import.meta.url), 'utf8');
 const sha = (s) => createHash('sha256').update(s).digest('hex');

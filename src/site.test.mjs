@@ -43,6 +43,12 @@ const noSite = structuredClone(base);
 delete noSite.site;
 assert.deepEqual(footerItems(noSite), [{ text: 'A tool by UXcamp Europe' }]);
 
+// (d2) T-114: with a version it is the last item, plain text; without one (above) it is left out.
+document.documentElement = { dataset: { version: '27.52-dev' } };
+assert.deepEqual(footerItems(base).at(-1), { text: 'Version 27.52-dev' });
+assert.equal(footerItems(base).length, all.length + 1);
+delete document.documentElement;
+
 // Share hashtags are space-joined in config order.
 assert.equal(hashtagText({ hashtags: ['#uxce27', '#uxcampeurope'] }), '#uxce27 #uxcampeurope');
 

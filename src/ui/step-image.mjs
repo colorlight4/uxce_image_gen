@@ -1,5 +1,5 @@
 // Step 1: organizer image picker (native radio group) + user upload (file input + drag-drop, R5/R5b/R8).
-// T-076: after an upload the drop zone becomes a selected "Your photo" tile with a ✓ badge and a
+// T-076: after an upload the drop zone becomes a selected "Your photo" tile with a ring and a
 // "Change" action; picking an organizer photo returns it to its idle state.
 import { h } from './dom.mjs';
 import { announce } from '../a11y.mjs';
@@ -21,7 +21,7 @@ export function buildImageStep(config, state) {
   // idle = drop zone, uploaded = selected "Your photo" tile.
   const idle = h('span', { class: 'dropzone-idle' }, icon('upload'), 'Upload');
   const active = h('span', { class: 'dropzone-active' }, '⬇ Drop to use this photo');
-  const thumb = h('img', { class: 'upload-thumb', alt: '', hidden: true }); // decorative: the ✓ tile announces "Your photo"
+  const thumb = h('img', { class: 'upload-thumb', alt: '', hidden: true }); // decorative: the input's label announces "Your photo"
   const tileLabel = h('span', { class: 'upload-tile-label', hidden: true }, 'Your photo');
   const change = h('span', { class: 'upload-tile-change', hidden: true }, 'Change');
   const drop = h('label', { class: 'dropzone', for: 'upload-input' }, input, idle, active, thumb, tileLabel, change);

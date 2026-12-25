@@ -121,6 +121,9 @@ controls are switched off by config or shown only when needed. Review: handoffs/
 
 Sessions: S1 Sonnet (T-068–T-070, T-075, T-076, handoff 032) · S2 Sonnet (T-071–T-073, T-077, handoff 033) ·
 S3 Felix side-by-side check, then Opus review (T-074, handoff 034).
+Final round (2026-12-25, `dev`): S1 T-093–T-095 (handoff 042) · S2 T-096, T-097 (handoff 043) · S3 T-098–T-102 (handoff 044) ·
+S4 Opus review + T-103 (handoff 045): nothing in the review blocks the merge into `main`; open for Felix: T-104 (HIGH, tests block documented
+config edits, already so on `main`) and T-112 (in-app browser panel).
 
 **Done when:**
 - [ ] With the default config, nothing appears before the first choice except title, subtitle,

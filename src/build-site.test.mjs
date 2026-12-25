@@ -12,7 +12,13 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const site = join(mkdtempSync(join(tmpdir(), 'site-')), '_site');
 execFileSync('bash', [join(repo, 'scripts/build-site.sh'), 'abc123', site], { cwd: repo });
 
-assert.equal(JSON.parse(readFileSync(join(site, 'build-id.json'))).id, 'abc123');
+assert.deepEqual(JSON.parse(readFileSync(join(site, 'build-id.json'))), { id: 'abc123' }, 'no commit number: no version');
+// T-114: with a commit number, version = two-digit event year + number
+const versioned = join(dirname(site), 'versioned');
+execFileSync('bash', [join(repo, 'scripts/build-site.sh'), 'abc123', versioned, '52-dev'], { cwd: repo });
+const yearConfig = JSON.parse(readFileSync(join(repo, JSON.parse(readFileSync(join(repo, 'config/active.json'))).config)));
+const yy = String(yearConfig.event.startDate ?? yearConfig.event.year).slice(2, 4);
+assert.deepEqual(JSON.parse(readFileSync(join(versioned, 'build-id.json'))), { id: 'abc123', version: `${yy}.52-dev` });
 for (const f of ['index.html', 'boot.mjs', 'boot.css', 'config/active.json', 'assets', 'v/abc123/css/style.css', 'v/abc123/src/main.mjs', 'v/abc123/scripts/validate-config.mjs', 'v/abc123/scripts/vendor/config-validator.mjs']) {
   assert.ok(existsSync(join(site, f)), `${f} missing in the built site`);
 }
@@ -44,6 +50,7 @@ globalThis.document = {
 };
 await import(join(site, 'boot.mjs'));
 assert.deepEqual(links, ['v/abc123/css/style.css']);
+assert.ok(!('version' in document.documentElement.dataset), 'no version in build-id.json: none on the page');
 
 // The loader (page-relative json, module-relative validator import) works from inside v/<id>/.
 const { loadConfig } = await import(join(site, 'v', 'abc123', 'src', 'config-loader.mjs'));

@@ -24,8 +24,11 @@ export function crossChecks(c) {
   const { event = {}, phase = {} } = c;
   if (event.startDate && event.endDate) {
     if (event.endDate < event.startDate) errs.push(`event.endDate: ${event.endDate} is before event.startDate ${event.startDate}`);
+  } else if (event.startDate || event.endDate) {
+    const [gone, has] = event.startDate ? ['endDate', 'startDate'] : ['startDate', 'endDate'];
+    errs.push(`event.${gone}: is missing. Add it next to event.${has}, written like "2027-05-15" (for a one-day event both are the same day)`);
   } else {
-    const why = event.startDate || event.endDate ? 'startDate and endDate must both be set, otherwise' : 'without event.startDate and event.endDate,';
+    const why = 'without event.startDate and event.endDate,';
     if (event.year === undefined) errs.push(`event.year: is required (${why} year is not derived)`);
     if (event.dateLine === undefined) errs.push(`event.dateLine: is required (${why} the date line is not derived)`);
     if (phase.mode === 'auto' && !phase.auto) errs.push(`phase.auto: is required in mode "auto" (${why} the switch times are not derived)`);
@@ -69,6 +72,17 @@ export function crossChecks(c) {
   return errs;
 }
 
+// Plain wording for the slips maintainers make most (T-107); anything else keeps the validator's own message.
+function explain(e, config) {
+  const value = JSON.stringify(e.instancePath.split('/').slice(1).reduce((v, k) => v?.[k], config));
+  if (e.keyword === 'additionalProperties') return `"${e.params.additionalProperty}" is not a known field here (a typo?)`;
+  if (e.keyword === 'enum') return `${value} is not allowed, use one of: ${e.params.allowedValues.join(', ')}`;
+  if (e.params.format === 'date') return `${value} is not a valid date, write it like "2027-05-15" (year-month-day)`;
+  if (e.params.format === 'date-time') return `${value} is not a valid time, write it like "2027-05-14T17:00:00+02:00"`;
+  if (e.params.pattern?.includes('a-fA-F')) return `${value} is not a colour code like "#A7AB4F" (# and six digits or letters a to f)`;
+  return e.message;
+}
+
 // Precompiled by scripts/build-validator.mjs; check-config.mjs verifies it matches schema.json.
 // The schema argument is kept for caller compatibility but unused.
 // `buildId` (browser only) versions the import URL so it matches the config the deploy shipped with.
@@ -76,7 +90,7 @@ export function crossChecks(c) {
 export async function validateConfig(config, _schema, buildId = '') {
   const { validate } = await import(buildId ? `./vendor/config-validator.mjs?v=${encodeURIComponent(buildId)}` : './vendor/config-validator.mjs');
   const schemaErrs = [];
-  if (!validate(config)) for (const e of validate.errors || []) schemaErrs.push(`${e.instancePath || '/'} ${e.message}`);
+  if (!validate(config)) for (const e of validate.errors || []) schemaErrs.push(`${e.instancePath || '/'} ${explain(e, config)}`);
   const crossErrs = schemaErrs.length ? [] : crossChecks(config);
   return { ok: schemaErrs.length === 0 && crossErrs.length === 0, errors: [...schemaErrs, ...crossErrs] };
 }

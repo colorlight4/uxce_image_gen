@@ -1,6 +1,6 @@
-# UXcamp Europe sharepic generator
+# UXcamp Europe share image generator
 
-Make your own sharepic for UXcamp Europe — pick a photo, pick a tagline, share it. Built for
+Make your own share image for UXcamp Europe — pick a photo, pick a tagline, share it. Built for
 attendees, not the organizing team.
 
 **2027 event:** May 15–16, 2027 · Humboldt-Universität zu Berlin · #uxce27
