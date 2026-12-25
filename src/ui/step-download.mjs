@@ -29,7 +29,7 @@ const PRIVACY_NOTE = 'Made on your device. Nothing is uploaded, no tracking, no 
 // One-line notice at the top of the steps for in-app users, so nobody builds a picture and gets stuck.
 export function buildInAppNotice(deps = {}) {
   if (!detectInAppBrowser(userAgent(deps)).inApp) return null;
-  return h('p', { class: 'notice', role: 'status' }, "This in-app browser can't save your sharepic. ", h('a', { href: '#open-in-browser' }, 'Open this page in your browser first.'));
+  return h('p', { class: 'notice', role: 'status' }, "This in-app browser can't save your share image. ", h('a', { href: '#open-in-browser' }, 'Open this page in your browser first.'));
 }
 
 // Fallback panel: no share/download buttons, no export. Copy link, or show the URL to copy by hand.
@@ -84,7 +84,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   const info = h('p', { class: 'export-info' });
   const setInfo = (s) => {
     const f = config.formats[s.format];
-    info.textContent = `${MIME_NAMES[f.export.mimeType] ?? f.export.mimeType} · ${f.width} × ${f.height} · ready for Instagram and LinkedIn`;
+    info.textContent = `${MIME_NAMES[f.export.mimeType] ?? f.export.mimeType}, ${f.width} × ${f.height}, ready for Instagram and LinkedIn`;
   };
   const setMsg = (text) => { msg.textContent = text; msg.hidden = !text; };
   // After a successful save/share: "Copy hashtags" (clipboard, else select-to-copy like the caption block).
@@ -125,7 +125,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   let downloadWhenReady = false; // download tapped during prep: run it once the blob is ready
 
   // Which button does what (T-070 device split). shareNow is refined on every ready result.
-  let shareNow = shareMode(nav, new File([new Blob()], 'sharepic.jpg', { type: 'image/jpeg' })) === 'share';
+  let shareNow = shareMode(nav, new File([new Blob()], 'share-image.jpg', { type: 'image/jpeg' })) === 'share';
   const actionSet = () => desktop
     ? { main: 'Download image', mainShares: false, alt: 'Share image', showAlt: shareNow, altShares: true }
     : shareNow
@@ -153,7 +153,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
         label.textContent = 'Try again';
         setPreparing(false);
       } else if (r) {
-        r.file = new File([r.blob], `uxcamp-europe-sharepic.${r.mimeType === 'image/png' ? 'png' : 'jpg'}`, { type: r.mimeType });
+        r.file = new File([r.blob], `uxcamp-europe-share-image.${r.mimeType === 'image/png' ? 'png' : 'jpg'}`, { type: r.mimeType });
         shareNow = shareMode(nav, r.file) === 'share';
         const a = actionSet();
         label.textContent = a.main;

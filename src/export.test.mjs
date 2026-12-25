@@ -55,7 +55,7 @@ assert.equal(btn.attrs['aria-disabled'], 'false');
 assert.equal(labelOf(btn), 'Download image', 'desktop primary is Download');
 assert.equal(secondary.textContent, 'Share image', 'desktop secondary is Share');
 assert.ok(!secondary.hidden, 'secondary visible when canShare');
-assert.equal(infoOf(els), 'JPG · 1080 × 1350 · ready for Instagram and LinkedIn', 'info line shows format + type');
+assert.equal(infoOf(els), 'JPG, 1080 × 1350, ready for Instagram and LinkedIn', 'info line shows format + type');
 const before = exports;
 assert.ok(before >= 1);
 await btn.listeners.click();
@@ -89,13 +89,15 @@ assert.equal(labelOf(tP), 'Save or share', 'touch primary opens the share sheet'
 assert.equal(tS.textContent, 'Download instead', 'touch secondary is Download');
 assert.ok(!tS.hidden);
 let shared = 0;
-const touchNav = { share: async () => { shared++; }, canShare: () => true };
+let sharedName = '';
+const touchNav = { share: async (data) => { shared++; sharedName = data.files[0].name; }, canShare: () => true };
 els.length = 0;
 buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: touchNav, delay: 5, matchMedia: mm(false) });
 const [sP, sS] = els.filter((e) => e.tag === 'button');
 await wait(50);
 await sP.listeners.click();
 assert.equal(shared, 1, 'touch primary calls share()');
+assert.equal(sharedName, 'uxcamp-europe-share-image.jpg', 'shared file is named uxcamp-europe-share-image.jpg');
 assert.equal(sMsg0(els).textContent, 'Saved. Post it with #uxce27', 'successful share shows the saved line (T-073)');
 function sMsg0(list) { return list.find((e) => e.tag === 'p' && e.attrs.role === 'status'); }
 await sS.listeners.click();
@@ -153,6 +155,7 @@ await p.btns[0].listeners.click();
 assert.equal(p.input.hidden, false);
 assert.ok(p.status.textContent.length > 0, 'never fail silently');
 assert.ok(buildInAppNotice({ ua: IG }) && !buildInAppNotice({ ua: 'Mozilla/5.0 Safari' }));
+assert.equal(buildInAppNotice({ ua: IG }).kids[0], "This in-app browser can't save your share image. ", 'in-app notice wording');
 
 // Export error: alert card shows, primary becomes "Try again" and re-runs the export; a state change leaves no empty card.
 els.length = 0;

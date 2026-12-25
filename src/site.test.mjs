@@ -1,4 +1,4 @@
-// Run: node src/site.test.mjs — footerItems (optional site block drops missing links), buildHeader (date line last) and hashtagText (share hashtags line).
+// Run: node src/site.test.mjs — footerItems (optional site block drops missing links), buildHeader (last child is the decorative "Make your share image" tagline, no date line) and hashtagText (share hashtags line).
 import assert from 'node:assert/strict';
 import { footerItems, buildHeader } from './ui/site.mjs';
 import { hashtagText } from './ui/step-download.mjs';
@@ -46,16 +46,18 @@ assert.deepEqual(footerItems(noSite), [{ text: 'A tool by UXcamp Europe' }]);
 // Share hashtags are space-joined in config order.
 assert.equal(hashtagText({ hashtags: ['#uxce27', '#uxcampeurope'] }), '#uxce27 #uxcampeurope');
 
-// (e) Header ends with the date line, with a homeUrl link and without a site block.
+// (e) Header ends with the decorative "Make your share image" line (never the date line), with a homeUrl link and without a site block.
 const headerCfg = { ...base, event: { ...base.event, dateLine: 'May 15–16, 2027 · Berlin' }, brand: { logo: 'assets/2027/logo.png' } };
 const lastOf = (header) => header.kids[header.kids.length - 1];
 const withSite = buildHeader(headerCfg);
 assert.equal(lastOf(withSite).attrs.class, 'header-meta');
-assert.equal(lastOf(withSite).textContent, headerCfg.event.dateLine);
+assert.equal(lastOf(withSite).textContent, 'Make your\nshare image');
+assert.equal(lastOf(withSite).attrs['aria-hidden'], 'true');
 const bareCfg = structuredClone(headerCfg);
 delete bareCfg.site;
 const bare = buildHeader(bareCfg);
 assert.equal(lastOf(bare).attrs.class, 'header-meta');
-assert.equal(lastOf(bare).textContent, bareCfg.event.dateLine);
+assert.equal(lastOf(bare).textContent, 'Make your\nshare image');
+assert.equal(lastOf(bare).attrs['aria-hidden'], 'true');
 
 console.log('site.test.mjs: all assertions passed');

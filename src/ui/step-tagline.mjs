@@ -26,7 +26,7 @@ export function buildTaglineStep(config, state) {
       }
       const hadFocus = group.contains(document.activeElement); // rebuild would drop focus to <body>
       refocus = hadFocus;
-      group.replaceChildren(h('legend', {}, h('h2', { class: 'step-title' }, 'Choose a tagline')), ...kids, ...buildDetails(features, state));
+      group.replaceChildren(h('legend', {}, h('h2', { class: 'step-title' }, 'Your line')), ...kids, ...buildDetails(features, state));
     }
     const radios = group.querySelectorAll('input[name="tagline"]');
     radios.forEach((r) => { r.checked = Number(r.value) === s.taglineIndex; });

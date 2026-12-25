@@ -14,7 +14,7 @@ export function footerItems(config) {
   ].filter(Boolean);
 }
 
-// The logo is a CSS mask filled with currentColor (works in light and dark mode). The hidden <img> only gives
+// The logo is a CSS mask filled with currentColor (keeps the page's ink colour). The hidden <img> only gives
 // the box its size; the accessible name sits on the link (or the span), because a hidden img is not announced.
 export function buildHeader(config) {
   const img = h('img', { src: config.brand.logo, alt: '', height: 32 });
@@ -23,7 +23,7 @@ export function buildHeader(config) {
   const { homeUrl } = config.site ?? {};
   if (homeUrl) logo.setAttribute('aria-hidden', 'true');
   else { logo.setAttribute('role', 'img'); logo.setAttribute('aria-label', config.event.name); }
-  return h('header', { class: 'site-header' }, homeUrl ? h('a', { href: homeUrl, rel: 'noopener', 'aria-label': config.event.name }, logo) : logo, h('span', { class: 'header-meta' }, config.event.dateLine));
+  return h('header', { class: 'site-header' }, homeUrl ? h('a', { href: homeUrl, rel: 'noopener', 'aria-label': config.event.name }, logo) : logo, h('span', { class: 'header-meta', 'aria-hidden': 'true' }, 'Make your\nshare image'));
 }
 
 export function buildFooter(config) {

@@ -25,7 +25,6 @@ if (!result.ok) {
   applyBrand(config);
   const { event } = config;
   document.title = `${event.name} ${event.year} share image generator`;
-  document.getElementById('title').textContent = `Make your ${event.name} ${event.year} share image`;
   document.getElementById('subtitle').textContent = event.dateLine;
   document.getElementById('site-header').replaceWith(buildHeader(config));
   document.getElementById('site-footer').replaceWith(buildFooter(config));

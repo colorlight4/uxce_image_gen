@@ -19,7 +19,7 @@ export function buildImageStep(config, state) {
   // The tile is a real <label> wrapping the focusable input (so :has(:focus-visible) matches):
   // Tab, Enter/Space, click and tap open the file dialog. Two faces share it (T-076):
   // idle = drop zone, uploaded = selected "Your photo" tile.
-  const idle = h('span', { class: 'dropzone-idle' }, icon('upload'), 'Your photo');
+  const idle = h('span', { class: 'dropzone-idle' }, icon('upload'), 'Upload');
   const active = h('span', { class: 'dropzone-active' }, '⬇ Drop to use this photo');
   const thumb = h('img', { class: 'upload-thumb', alt: '', hidden: true }); // decorative: the ✓ tile announces "Your photo"
   const tileLabel = h('span', { class: 'upload-tile-label', hidden: true }, 'Your photo');
@@ -64,7 +64,7 @@ export function buildImageStep(config, state) {
   drop.addEventListener('drop', (e) => { e.preventDefault(); handle(e.dataTransfer.files[0]); });
 
   const group = h('fieldset', { class: 'step' },
-    h('legend', {}, h('h2', { class: 'step-title' }, 'Choose a photo')), picker, drop, error);
+    h('legend', {}, h('h2', { class: 'step-title' }, 'Your photo')), picker, drop, error);
   const sync = (s) => {
     radios.forEach((l) => { l.firstChild.checked = !s.upload && l.firstChild.value === s.imageId; });
     if (!s.upload) setTile(null); // organizer pick (or phase swap) returns the tile to idle

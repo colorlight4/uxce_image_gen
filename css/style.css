@@ -1,36 +1,32 @@
-/* Design tokens (037 look): calm, neutral chrome. Surfaces are --ink (dark mode: --fg) mixed into --bg; the
-   accent is used only as the tint of the selected tagline row and the crop slider. Brand vars (--accent/--ink/
-   --paper/--on-accent, --font-heading/--font-body) are set from config at runtime by src/theme.mjs, not here.
-   The plain hex values are fallbacks for browsers without color-mix (iOS Safari 16.0-16.1). */
-:root { --bg: #fff; --fg: #141414; --muted: #555; --line: #767676; --border: #d6d6d6; --focus: #0b57d0; --err: #b00020; --warn: #8a5200; --r-md: 10px; --r-lg: 14px;
-  --stage: #f3f3f3; --surface: #f5f5f5; --hair: rgb(0 0 0 / .09);
-  --shadow-pic: 0 1px 2px rgb(0 0 0 / .08), 0 18px 40px -16px rgb(0 0 0 / .4); } /* the only shadow: under the picture */
-@supports (color: color-mix(in oklab, red, blue)) { :root { --stage: color-mix(in oklab, var(--ink, var(--fg)) 5%, var(--bg)); --surface: color-mix(in oklab, var(--ink, var(--fg)) 4%, var(--bg)); --hair: color-mix(in oklab, var(--ink, var(--fg)) 9%, transparent); } }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #141414; --fg: #f4f4f4; --muted: #b5b5b5; --line: #8a8a8a; --border: #3a3a3a; --focus: #8ab4f8; --err: #ff6b81; --warn: #f0a030; --stage: #282828; --surface: #242424; --hair: rgb(255 255 255 / .12); }
-  @supports (color: color-mix(in oklab, red, blue)) { :root { --stage: color-mix(in oklab, var(--fg) 9%, var(--bg)); --surface: color-mix(in oklab, var(--fg) 7%, var(--bg)); --hair: color-mix(in oklab, var(--fg) 12%, transparent); } }
-}
+/* Design tokens (044 look): white page, one bar in the year colour, grey stage, light mode only. The year colour
+   (--accent, set from config by src/theme.mjs together with --ink/--paper/--on-accent and the fonts) appears only in the
+   bar on top and in the picture; everything else is ink, grey and white. --bar is the bar's height. */
+:root { color-scheme: light; --bg: #fff; --fg: #141414; --muted: #555; --line: #767676; --border: #d6d6d6; --focus: #0b57d0; --err: #b00020; --warn: #8a5200; --r-md: 8px; --r-lg: 8px;
+  --bar: 8px; --stage: #f2f2f2; --surface: #f5f5f5; --hair: #dedede;
+  --shadow-pic: 0 1px 2px rgb(0 0 0 / .1), 0 10px 24px -12px rgb(0 0 0 / .28); } /* the only shadow: under the picture */
+@supports (color: color-mix(in oklab, red, blue)) { :root { --surface: color-mix(in oklab, var(--ink, var(--fg)) 4%, var(--bg)); } } /* plain hex above: iOS Safari 16.0-16.1 has no color-mix */
 * { box-sizing: border-box; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; } /* safety net: slider, links, url-box, summary */
 /* T-079: pinned phone preview height. --pin-h = canvas height; --pin-extra = crop slider row when shown. */
 :root { --pin-h: clamp(180px, 33vh, 280px); --pin-extra: 0px; }
 @supports (height: 1svh) { :root { --pin-h: clamp(180px, 33svh, 280px); } } /* svh: stays put while Safari's toolbar moves */
-html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 1rem + 8px); }
+html { scroll-padding-top: calc(var(--bar) + var(--pin-h) + var(--pin-extra) + 1rem + 8px); }
 @media (min-width: 900px) { html { scroll-padding-top: 1rem; } }
-body { margin: 0; font: 15px/1.5 var(--font-body, system-ui, sans-serif); background: var(--bg); color: var(--fg); }
-main { max-width: 66rem; margin: 0 auto; padding: 0 1.25rem 1rem; }
+body { margin: 0; padding-top: var(--bar); font: 15px/1.5 var(--font-body, system-ui, sans-serif); background: var(--bg); color: var(--fg); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--bar); background: var(--accent); z-index: 9; } /* the year colour bar */
+main { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem 1rem; }
 h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; margin: .5rem 0 .125rem; }
 .subtitle { margin: 0 0 .75rem; font-size: .875rem; color: var(--muted); }
 .intro { margin-bottom: .5rem; }
 /* #loading lives in boot.css (T-092). The page fades in once, when it is complete (app, header, footer together). */
 #app:not([hidden]), .site-header, .site-footer { animation: page-in .25s ease-out; }
 @keyframes page-in { from { opacity: 0; } }
-.site-header { max-width: 66rem; margin: 0 auto; padding: .75rem 1.25rem 0; }
+.site-header { max-width: 72rem; margin: 0 auto; padding: .75rem 1.25rem 0; }
 .site-header a { display: inline-block; min-height: 44px; color: inherit; }
-/* logo tinted with the text colour (T-080): the PNG is only a mask, so light and dark mode both work */
-.site-logo { display: block; width: fit-content; margin: 6px 0; background: currentColor; -webkit-mask: var(--logo-url) center / contain no-repeat; mask: var(--logo-url) center / contain no-repeat; }
-.site-logo img { display: block; height: 24px; width: auto; visibility: hidden; }
-.site-footer { max-width: 66rem; margin: 1rem auto 0; padding: .5rem 1.25rem 1rem; font-size: .8125rem; color: var(--muted); }
+/* logo tinted with the text colour (T-080): the PNG is only a mask */
+.site-logo { display: block; width: fit-content; margin: 0; background: currentColor; -webkit-mask: var(--logo-url) center / contain no-repeat; mask: var(--logo-url) center / contain no-repeat; }
+.site-logo img { display: block; height: 40px; width: auto; visibility: hidden; }
+.site-footer { max-width: 72rem; margin: 1rem auto 0; padding: .5rem 1.25rem 1rem; font-size: .8125rem; color: var(--muted); }
 .site-footer p { margin: 0; display: flex; flex-wrap: wrap; column-gap: 1.25rem; align-items: center; } /* whole items wrap; no separators to dangle */
 .site-footer a { display: inline-block; line-height: 44px; color: var(--muted); text-decoration-color: var(--hair); text-underline-offset: 3px; }
 .site-footer a:hover { color: var(--fg); }
@@ -40,8 +36,8 @@ h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.
 #preview .crop-control { margin-bottom: .25rem; }
 html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 /* Short viewports (landscape): only the canvas is pinned, the slider scrolls away. */
-@media (max-height: 499px) { html:has(#preview .crop-control:not([hidden])) { --pin-extra: 0px; } #preview { display: contents; } .preview { position: sticky; top: 0; z-index: 5; background: var(--stage); margin-inline: -1.25rem; padding: .5rem 1.25rem 0; } }
-/* T-083 phones (< 900px): header row (logo left, date right), H1 only for screen readers, the date comes from the header. */
+@media (max-height: 499px) { html:has(#preview .crop-control:not([hidden])) { --pin-extra: 0px; } #preview { display: contents; } .preview { position: sticky; top: var(--bar); z-index: 5; background: var(--stage); margin-inline: -1.25rem; padding: .5rem 1.25rem 0; } }
+/* T-083 phones (< 900px): header row (logo left, "Make your / share image" right), H1 only for screen readers (the header text is aria-hidden). */
 .header-meta { display: none; }
 .cta-bar { display: contents; } /* desktop and short landscape: the button stays in the flow; order keeps button, share, message, rest */
 .cta-bar > :not(.btn) { order: 1; }
@@ -50,45 +46,34 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 @media (max-width: 899px) {
   h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .subtitle { display: none; }
-  .site-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; padding: 0 1.25rem; }
+  .intro { margin: 0; }
+  .site-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; padding: 0 1.25rem; }
   .site-header a { display: inline-flex; align-items: center; }
-  .header-meta { display: block; font-size: .8125rem; color: var(--muted); white-space: nowrap; }
+  .header-meta { display: block; font-size: .875rem; line-height: 1.25; font-weight: 700; color: var(--fg); white-space: pre-line; text-align: right; }
+  .step:has(.photos) { margin-bottom: 1.5rem; }
+  .step:has(.choice-row) { margin-bottom: 1rem; }
   #steps { max-width: 30rem; margin-inline: auto; padding-top: 1rem; } /* tablets in portrait: one comfortable column; air under the pinned stage */
 }
 /* Phones in portrait: pinned stage with 14px padding, button bar fixed at the bottom. Short landscape (< 500px high) skips this. */
 @media (max-width: 899px) and (min-height: 500px) {
-  html:has(#preview .crop-control:not([hidden])) { --pin-extra: 52px; }
-  html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 36px); scroll-padding-bottom: calc(var(--bar-h, 80px + env(safe-area-inset-bottom)) + 8px); }
+  :root { --pin-h: clamp(170px, 29.4svh, 250px); }
+  html:has(#preview .crop-control:not([hidden])) { --pin-h: clamp(160px, 26svh, 220px); --pin-extra: 48px; }
+  html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 82px); /* stage bottom (bar 8 + 14 + canvas + slider + 24) plus the step label above the focused row */ scroll-padding-bottom: calc(var(--bar-h, 80px + env(safe-area-inset-bottom)) + 8px); }
   body { padding-bottom: var(--bar-h, calc(80px + env(safe-area-inset-bottom))); }
-  #preview { padding: 14px 1.25rem; overflow: clip; } /* clip: the picture's shadow stops at the stage edge; unlike hidden it keeps sticky working */
+  /* the page-white pinned strip carries the grey stage as a rounded ::before, so the page edge stays white */
+  #preview { top: var(--bar); background: var(--bg); padding: 14px 1.25rem 24px; overflow: clip; } /* clip: the picture's shadow stops at the stage edge; unlike hidden it keeps sticky working */
+  #preview::before { content: ""; position: absolute; inset: 0 .75rem 10px; background: var(--stage); border-radius: 16px; z-index: -1; }
   #preview .preview-canvas { margin: 0 auto; }
-  #preview .crop-control { margin: 8px auto 0; }
+  #preview .crop-control { margin: 4px auto -8px; padding-inline: .5rem; }
+  #steps { padding-top: .375rem; }
+  .dropzone.is-uploaded { overflow: visible; }
+  .upload-tile-change { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; background: rgb(20 20 20 / .82); color: #fff; font-size: .75rem; border-radius: 0 0 8px 8px; }
   .cta-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column-reverse; gap: .5rem; padding: 14px max(20px, calc((100% - 30rem) / 2)) calc(14px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--hair); }
   .cta-bar > p { margin: 0; }
 }
-/* T-082 desktop: the picture sits on a sticky stage (column 1); title and controls (column 2) are centred against it
-   by the two 1fr rows around them. */
-@media (min-width: 900px) {
-  h1 { font-size: 1.5rem; margin-top: 0; }
-  .intro { margin-bottom: 1.5rem; }
-  #app:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); grid-template-rows: 1fr auto auto 1fr; column-gap: 3.5rem; align-items: start; padding-top: .75rem; }
-  .intro { grid-column: 2; grid-row: 2; }
-  #steps { grid-column: 2; grid-row: 3; }
-  #preview { grid-column: 1; grid-row: 1 / 5; top: 1.25rem; margin: 0; padding: 2rem; border: 0; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100vh - 9rem); height: calc(100dvh - 9rem); min-height: 26rem; }
-  .preview { position: static; width: 100%; margin-inline: 0; padding: 0; border: 0; background: none; }
-  /* --pin-extra (crop slider row, only after an upload) keeps picture + slider inside the stage */
-  /* T-090: --pic-w = picture width (stage width, 32rem or the height limit). The picture and its crop slider share it
-     and are centred with auto margins; before, margin 0 left the picture at the stage's left edge whenever 32rem or the
-     window height made it narrower than the stage (1440×900: 32 px left / 64 px right; 1280×720: 32 / 179). */
-  #preview { --pic-w: min(100%, 32rem, calc((100vh - 14rem - var(--pin-extra)) * var(--ar, .8))); }
-  @supports (height: 1dvh) { #preview { --pic-w: min(100%, 32rem, calc((100dvh - 14rem - var(--pin-extra)) * var(--ar, .8))); } }
-  #preview .preview-canvas { width: var(--pic-w); margin: 0 auto; }
-  #preview .crop-control { width: var(--pic-w); max-width: none; margin: .5rem auto 0; }
-  main { padding-bottom: 0; }
-  .site-footer { margin-top: 0; padding-bottom: .5rem; }
-}
 .step { border: 0; padding: 0; margin: 0 0 1.5rem; display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; }
-.step legend, .format-picker legend { font-weight: 500; font-size: .8125rem; color: var(--muted); margin-bottom: .5rem; padding: 0; }
+.step legend { font-size: 1rem; font-weight: 700; color: var(--fg); margin-bottom: .625rem; padding: 0; }
+.format-picker legend { font-weight: 500; font-size: .8125rem; color: var(--muted); margin-bottom: .5rem; padding: 0; }
 .choice { position: relative; display: flex; flex-direction: column; gap: .25rem; min-height: 44px; min-width: 44px; cursor: pointer; }
 .choice input { position: absolute; opacity: 0; inset: 0; }
 /* Photos: one row of four. .photos only passes its tiles up to the fieldset grid, so the upload tile is the next cell. */
@@ -105,7 +90,7 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .banner { border: 1px solid var(--err); background: color-mix(in srgb, var(--err) 6%, var(--bg)); padding: 1rem; border-radius: var(--r-md); }
 .banner code { white-space: pre-wrap; word-break: break-word; }
 #preview:has(.crop-control:not([hidden])) .preview-canvas { touch-action: none; } /* own photo: drag and pinch */
-.preview-canvas { touch-action: pan-y; display: block; width: 100%; max-width: 24rem; height: auto; margin: 1rem auto; border-radius: 4px; box-shadow: var(--shadow-pic); }
+.preview-canvas { touch-action: pan-y; display: block; width: 100%; max-width: 24rem; height: auto; margin: 1rem auto; border-radius: 0; box-shadow: var(--shadow-pic); }
 .error-card, .notice { background: var(--bg); border: 1px solid var(--err); border-radius: var(--r-md); padding: .75rem 1rem; margin: .5rem 0; }
 .error-card { background: color-mix(in srgb, var(--err) 6%, var(--bg)); }
 .notice { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 6%, var(--bg)); }
@@ -119,7 +104,6 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 /* T-089 hover: the ink fill only for filled buttons. Text buttons (.btn-secondary) keep their ink text and get a light
    surface tint + thicker underline; before, they took the ink fill too and their text vanished (ink on ink). */
 @media (hover: hover) { .btn:not(.btn-secondary):hover { background: #2a2a2a; border-color: #2a2a2a; } }
-@media (hover: hover) and (prefers-color-scheme: dark) { .btn:not(.btn-secondary):hover { background: #fff; border-color: #fff; } }
 @media (hover: hover) { .btn-secondary:hover { background: var(--surface); text-decoration-thickness: 2px; } }
 .btn:disabled { opacity: .6; cursor: progress; }
 .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -129,12 +113,13 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 
 .crop-control { display: flex; align-items: center; gap: .75rem; max-width: 24rem; margin: 0 auto 1rem; }
 .crop-control[hidden] { display: none; } /* display:flex below would otherwise beat the hidden attribute */
-.crop-control input { flex: 1; min-height: 44px; accent-color: var(--accent); }
+.crop-control input { flex: 1; min-height: 44px; accent-color: var(--fg); }
 .preview-canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .choices { display: flex; flex-wrap: wrap; gap: .75rem; }
-/* Upload tile: the fourth photo tile. Idle = icon above the label on --surface; uploaded = thumbnail with ring + "Change" (T-076). */
-.dropzone { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; aspect-ratio: 1; min-width: 44px; padding: .25rem; text-align: center; font-size: .75rem; font-weight: 500; line-height: 1.25; color: var(--muted); background: var(--surface); border-radius: var(--r-md); cursor: pointer; transition: background-color .15s ease-out; }
+/* Upload tile: the fourth photo tile. Idle = icon above the label on --stage; uploaded = thumbnail with ring + "Change" (T-076). */
+.dropzone { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; aspect-ratio: 1; min-width: 44px; padding: .25rem; text-align: center; font-size: .75rem; font-weight: 500; line-height: 1.25; color: var(--fg); background: var(--stage); border-radius: var(--r-md); cursor: pointer; transition: background-color .15s ease-out; }
+.dropzone .icon { width: 22px; height: 22px; }
 .dropzone-idle { display: flex; flex-direction: column; align-items: center; gap: .125rem; }
 .dropzone:has(#upload-input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .dropzone-active { display: none; }
@@ -145,18 +130,17 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .upload-error:empty { display: none; }
 .upload-error:not(:empty) { border: 1px solid var(--err); border-radius: var(--r-md); padding: .75rem 1rem; background: color-mix(in srgb, var(--err) 6%, var(--bg)); }
 .choice-format:has(input:checked) span::before { content: "✓ " / ""; } /* selection not by colour alone */
-/* Taglines: one grouped list on --surface. The radio stays in the DOM, invisible but focusable (.choice input);
-   the selected row is bold, tinted, and shows a check mark at the right. */
+/* Taglines: big lines in the poster's type (capitals come from CSS, the text stays in normal spelling) with a slim radio
+   marker. The real radio stays in the DOM, invisible but focusable (.choice input); the marker is the row's ::before. */
 .step:has(.choice-row) { gap: 0; }
-.choice-row { flex-direction: row; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 46px; padding: 0 .875rem; background: var(--surface); }
-.choice-row + .choice-row { border-top: 1px solid var(--hair); }
-legend + .choice-row { border-top-left-radius: var(--r-md); border-top-right-radius: var(--r-md); }
-.choice-row:not(:has(~ .choice-row)) { border-bottom-left-radius: var(--r-md); border-bottom-right-radius: var(--r-md); }
+.step:has(.choice-row) legend { margin-bottom: 0; } /* the 44px row already brings the 10px gap */
+.choice-row { flex-direction: row; align-items: center; justify-content: flex-start; gap: .625rem; width: 100%; min-height: 44px; padding: 0; }
+.choice-row > span { font: 900 1.25rem/1.2 var(--font-heading); text-transform: uppercase; color: var(--muted); }
+.choice-row::before { content: ""; box-sizing: border-box; flex: none; width: 16px; height: 16px; border: 1.5px solid var(--line); border-radius: 50%; }
+.choice-row:has(input:checked) > span { color: var(--fg); }
+.choice-row:has(input:checked)::before { border-color: var(--fg); background: radial-gradient(circle, var(--fg) 0 3.5px, transparent 4px); }
 .choice-row:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: -3px; }
-@media (hover: hover) { .choice-row:hover { background: color-mix(in srgb, var(--fg) 4%, var(--surface)); } }
-.choice-row:has(input:checked) { font-weight: 700; }
-@supports (color: color-mix(in oklab, red, blue)) { .choice-row:has(input:checked) { background: color-mix(in oklab, var(--accent, var(--fg)) 22%, var(--bg)); } }
-.choice-row:has(input:checked)::after { content: ""; flex: none; width: .7rem; height: .38rem; margin-right: .25rem; border-left: 2px solid var(--fg); border-bottom: 2px solid var(--fg); transform: rotate(-45deg); }
+@media (hover: hover) { .choice-row:hover > span { color: var(--fg); } .choice-row:hover::before { border-color: var(--fg); } }
 .step:has(.choice-row) > input[type="text"] { margin-top: .5rem; }
 
 /* M3 text inputs + step-3 extras */
@@ -205,7 +189,7 @@ legend + .choice-row { border-top-left-radius: var(--r-md); border-top-right-rad
 
 /* M6b T-076: uploaded photo tile (the drop zone's selected face): thumbnail with the photo-tile ring, "Change" below.
    "Your photo" stays for screen readers only (the thumbnail is decorative). */
-.dropzone.is-uploaded { padding: 0; background: none; justify-content: flex-start; aspect-ratio: auto; }
+.dropzone.is-uploaded { color: var(--muted); padding: 0; background: none; justify-content: flex-start; aspect-ratio: auto; }
 .upload-thumb { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-md); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
 .upload-thumb[hidden] { display: none; }
 .dropzone.is-uploaded .dropzone-idle, .dropzone.is-uploaded .dropzone-active { display: none; }
@@ -214,6 +198,40 @@ legend + .choice-row { border-top-left-radius: var(--r-md); border-top-right-rad
 .upload-tile-label[hidden], .upload-tile-change[hidden] { display: none; }
 .upload-tile-change { margin-top: .375rem; text-decoration: underline; }
 .dropzone.is-dragover.is-uploaded .upload-thumb, .dropzone.is-dragover.is-uploaded .upload-tile-label, .dropzone.is-dragover.is-uploaded .upload-tile-change { display: none; }
+
+/* T-082 desktop (last block of the layout rules, so it wins over the base rules above): the picture sits on a sticky stage
+   (column 1); title and controls (column 2) are centred against it by the two 1fr rows around them. */
+@media (min-width: 900px) {
+  .site-header { padding-top: 1.25rem; }
+  .site-logo img { height: 48px; }
+  h1 { font: 900 2.75rem/1 var(--font-heading); text-transform: uppercase; letter-spacing: -.005em; margin: 0 0 .75rem; }
+  .subtitle { font-size: 1rem; color: var(--fg); margin: 0; }
+  .intro { margin-bottom: 2.25rem; }
+  #app:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; grid-template-rows: 1fr auto auto 1fr; column-gap: 4.5rem; align-items: start; padding-top: .75rem; }
+  .intro { grid-column: 2; grid-row: 2; }
+  #steps { grid-column: 2; grid-row: 3; }
+  #preview { grid-column: 1; grid-row: 1 / 5; top: calc(var(--bar) + 1rem); margin: 0; padding: 2rem; border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100vh - 10.25rem); height: calc(100dvh - 10.25rem); min-height: 26rem; }
+  .preview { position: static; width: 100%; margin-inline: 0; padding: 0; border: 0; background: none; }
+  /* --pin-extra (crop slider row, only after an upload) keeps picture + slider inside the stage */
+  /* T-090: --pic-w = picture width (stage width, 34rem or the height limit). The picture and its crop slider share it
+     and are centred with auto margins; before, margin 0 left the picture at the stage's left edge whenever 34rem or the
+     window height made it narrower than the stage (1440×900: 32 px left / 64 px right; 1280×720: 32 / 179). */
+  #preview { --pic-w: min(100%, 34rem, calc((100vh - 14.75rem - var(--pin-extra)) * var(--ar, .8))); }
+  @supports (height: 1dvh) { #preview { --pic-w: min(100%, 34rem, calc((100dvh - 14.75rem - var(--pin-extra)) * var(--ar, .8))); } }
+  #preview .preview-canvas { width: var(--pic-w); margin: 0 auto; }
+  #preview .crop-control { width: var(--pic-w); max-width: none; margin: .5rem auto 0; }
+  main { padding-bottom: 0; }
+  .site-footer { margin-top: 0; padding-bottom: .5rem; }
+  .step { margin-bottom: 1.75rem; }
+  #steps > .step:last-child { margin-bottom: 0; } /* the page ends with the button: 1440×900 fits without scrolling */
+  .step:has(.photos) { grid-template-columns: repeat(4, 1fr); gap: .625rem; }
+  .choice-row { gap: .75rem; min-height: 46px; }
+  .choice-row > span { font-size: 1.375rem; }
+  .choice-row::before { width: 18px; height: 18px; }
+  .choice-row:has(input:checked)::before { background: radial-gradient(circle, var(--fg) 0 4px, transparent 4.5px); }
+  .export-result { order: 3; margin-top: .75rem; }
+  .cta-bar .btn-primary + *, .export-info { margin-top: .875rem; }
+}
 
 /* preview.html (maintainers) */
 .preview-grid { display: flex; flex-wrap: wrap; gap: 1rem; }

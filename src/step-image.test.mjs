@@ -51,7 +51,8 @@ assert.equal(tileLabel.hidden, true);
 assert.equal(change.hidden, true);
 assert.equal(tileLabel.textContent, 'Your photo');
 assert.equal(change.textContent, 'Change');
-assert.equal(idle.textContent, 'Your photo', 'idle upload face reads "Your photo"');
+assert.equal(idle.textContent, 'Upload', 'idle upload face reads "Upload"');
+assert.equal(find(group, (e) => e.tag === 'h2')?.textContent, 'Your photo', 'step heading reads "Your photo"');
 assert.equal(input.attrs['aria-label'], 'Upload your own photo', 'file input keeps an accessible name');
 assert.equal(find(group, (e) => e.attrs?.class === 'privacy'), undefined, 'no privacy line under the photos');
 
