@@ -1,0 +1,60 @@
+:root { color-scheme: light; --bar: 8px; --stage: #f2f2f2; --hair: #dedede; --r-md: 8px; --r-lg: 8px;
+  --shadow-pic: 0 1px 2px rgb(0 0 0 / .1), 0 10px 24px -12px rgb(0 0 0 / .28); }
+/* year colour: only this bar and the picture */
+body { padding-top: var(--bar); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--bar); background: var(--accent); z-index: 9; }
+.site-logo { margin: 0; }
+.site-logo img { height: 40px; }
+.preview-canvas { border-radius: 0; }
+.crop-control input { accent-color: var(--fg); }
+.step legend { font-size: 1rem; font-weight: 700; color: var(--fg); margin-bottom: .625rem; }
+.dropzone:not(.is-uploaded) { color: var(--fg); background: var(--stage); }
+.dropzone .icon { width: 22px; height: 22px; }
+/* taglines: big lines in the poster's type, slim radio markers */
+.choice-row, .choice-row:hover, .choice-row:has(input:checked) { background: none; }
+.choice-row + .choice-row { border-top: 0; }
+.choice-row { justify-content: flex-start; gap: .625rem; padding: 0; min-height: 44px; }
+.choice-row > span { font: 900 1.25rem/1.2 var(--font-heading); text-transform: uppercase; color: var(--muted); }
+.choice-row:hover > span, .choice-row:has(input:checked) > span { color: var(--fg); }
+.choice-row::before { content: ""; box-sizing: border-box; flex: none; width: 16px; height: 16px; border: 1.5px solid var(--line); border-radius: 50%; }
+.choice-row:hover::before, .choice-row:has(input:checked)::before { border-color: var(--fg); }
+.choice-row:has(input:checked)::before { background: radial-gradient(circle, var(--fg) 0 3.5px, transparent 4px); }
+.choice-row:has(input:checked)::after { display: none; }
+.step:has(.choice-row) legend { margin-bottom: 0; } /* the 44px row already brings the 10px gap */
+@media (max-width: 899px) {
+  .site-header { min-height: 60px; }
+  .intro { margin: 0; }
+  .header-meta { font-size: .875rem; line-height: 1.25; font-weight: 700; color: var(--fg); white-space: pre-line; text-align: right; }
+  .step:has(.photos) { margin-bottom: 1.5rem; }
+  .step:has(.choice-row) { margin-bottom: 1rem; }
+}
+@media (max-width: 899px) and (min-height: 500px) {
+  :root { --pin-h: clamp(170px, 29.4svh, 250px); }
+  html:has(#preview .crop-control:not([hidden])) { --pin-h: clamp(160px, 26svh, 220px); --pin-extra: 48px; }
+  #preview { top: var(--bar); background: var(--bg); padding: 14px 1.25rem 24px; }
+  #preview::before { content: ""; position: absolute; inset: 0 .75rem 10px; background: var(--stage); border-radius: 16px; z-index: -1; }
+  #preview .crop-control { margin-top: 4px; padding-inline: .5rem; }
+  #preview .crop-control:not([hidden]) { margin-bottom: -8px; }
+  #steps { padding-top: .375rem; }
+  .dropzone.is-uploaded { overflow: visible; }
+  .upload-tile-change { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; background: rgb(20 20 20 / .82); color: #fff; font-size: .75rem; border-radius: 0 0 8px 8px; }
+}
+@media (min-width: 900px) {
+  main, .site-header, .site-footer { max-width: 72rem; }
+  .site-header { padding-top: 1.25rem; }
+  .site-logo img { height: 48px; }
+  #app:not([hidden]) { grid-template-columns: minmax(0, 1fr) 24rem; column-gap: 4.5rem; }
+  #preview { border-radius: 20px; top: calc(var(--bar) + 1rem); height: calc(100dvh - 10.25rem); --pic-w: min(100%, 34rem, calc((100dvh - 14.75rem - var(--pin-extra)) * var(--ar, .8))); }
+  h1 { font: 900 2.75rem/1 var(--font-heading); text-transform: uppercase; letter-spacing: -.005em; margin: 0 0 .75rem; }
+  .subtitle { font-size: 1rem; color: var(--fg); margin: 0; }
+  .intro { margin-bottom: 2.25rem; }
+  .step { margin-bottom: 1.75rem; }
+  .step:has(.photos) { grid-template-columns: repeat(4, 1fr); gap: .625rem; }
+  .choice-row { gap: .75rem; min-height: 46px; }
+  .choice-row > span { font-size: 1.375rem; }
+  .choice-row::before { width: 18px; height: 18px; }
+  .choice-row:has(input:checked)::before { background: radial-gradient(circle, var(--fg) 0 4px, transparent 4.5px); }
+  .export-result { order: 3; margin-top: .75rem; }
+  .cta-bar .btn-primary + *, .export-info { margin-top: .875rem; }
+  .export-info + .export-info { margin-top: .25rem; }
+}
