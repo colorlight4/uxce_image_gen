@@ -3,6 +3,7 @@
 import { fitText } from './text-layout.mjs';
 import { layout } from './crop.mjs';
 import { resolveFeatures } from './state.mjs';
+import { onAccent } from './theme.mjs';
 
 const imageCache = new Map(); // url → Promise<HTMLImageElement>; failures are evicted so a retry can succeed
 
@@ -51,10 +52,11 @@ export function buildScene(config, state, formatName = state.format ?? config.de
   // Feature off → first variant always; unknown id falls back to it too.
   const variants = config.brand.variants;
   const variant = (features.variants && variants.find((v) => v.id === state.variant)) || variants[0];
+  const colors = { ...config.brand.colors, ...variant.colorOverrides };
   return {
     formatName,
     format,
-    colors: { ...config.brand.colors, ...variant.colorOverrides },
+    colors: { ...colors, onAccent: onAccent(colors.accent, colors.ink) },
     fontFamily: font?.family,
     fontWeight: font?.weight ?? 700,
     logoColor: config.brand.logoColor,
@@ -67,7 +69,7 @@ export function buildScene(config, state, formatName = state.format ?? config.de
 
 // Never rejects: missing files come back in `missing` (file + reason) so the UI can name them.
 export async function loadAssets(scene) {
-  const entries = Object.entries(scene.files).filter(([role]) => !(role === 'photo' && scene.upload));
+  const entries = Object.entries(scene.files).filter(([role, url]) => !(role === 'photo' && scene.upload) && !(role === 'mask' && !url)); // no mask configured = nothing over the photo
   const results = await Promise.allSettled(entries.map(([, url]) => (url ? loadImage(url) : Promise.reject(new Error('no file configured')))));
   const assets = {};
   const missing = [];
@@ -100,8 +102,9 @@ function drawContain(ctx, img, box, tint) {
   ctx.drawImage(c, x, y, w, h);
 }
 
-function drawText(ctx, scene, box, text) {
-  if (!box || !text) return;
+function drawText(ctx, scene, box, raw) {
+  if (!box || !raw) return;
+  const text = box.transform === 'uppercase' ? raw.toUpperCase() : raw; // before measuring, or the autofit is wrong
   const family = scene.fontFamily ? `"${scene.fontFamily}", system-ui, sans-serif` : 'system-ui, sans-serif';
   const font = (size) => `${scene.fontWeight} ${size}px ${family}`;
   const measure = (t, size) => { ctx.font = font(size); return ctx.measureText(t).width; };
@@ -123,7 +126,7 @@ function drawText(ctx, scene, box, text) {
 export function renderScene(ctx, scene, assets) {
   const { format } = scene;
   ctx.clearRect(0, 0, format.width, format.height);
-  ctx.fillStyle = scene.colors.paper ?? '#fff';
+  ctx.fillStyle = scene.colors[format.background] ?? scene.colors.paper ?? '#fff';
   ctx.fillRect(0, 0, format.width, format.height);
   if (assets.photo) {
     ctx.save();

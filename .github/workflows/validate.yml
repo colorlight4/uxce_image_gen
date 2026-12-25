@@ -2,10 +2,11 @@ name: Check config and deploy
 
 # Validates the year config before deploy. Maintainers edit only config/ and assets/,
 # so this is the single quality gate for everything they touch.
+# A push to main or dev publishes one Pages artifact: main at the root, dev under dev/ (T-093).
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
 
 permissions:
@@ -28,21 +29,75 @@ jobs:
           for f in src/*.test.mjs; do node "$f" || exit 1; done
 
   deploy:
-    # GitHub Pages deploy. Needs only if: main branch pushes — but keep the config gate.
+    # `check` ran on the pushed branch, so a failing dev stops a dev push before anything is published.
     needs: check
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') && github.event_name == 'push'
     runs-on: ubuntu-latest
+    # One deploy at a time, never cancelled half-way: two pushes cannot overtake each other.
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      # The root is always exactly what main contains, whichever branch triggered this run.
       - uses: actions/checkout@v6
+        with:
+          ref: main
+          path: main-src
+      # The root is rebuilt from main on every run, so main must pass here too (a dev push could otherwise
+      # publish a main whose own deploy was stopped). No continue-on-error: failing here deploys nothing.
+      - name: Check main
+        working-directory: main-src
+        run: |
+          node scripts/check-config.mjs
+          node scripts/check-assets.mjs
+          for f in src/*.test.mjs; do node "$f" || exit 1; done
+      - name: Does dev exist?
+        id: dev
+        run: |
+          if git -C main-src ls-remote --exit-code --heads origin dev >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v6
+        if: steps.dev.outputs.exists == 'true'
+        with:
+          ref: dev
+          path: dev-src
+      # A dev that fails its own checks is left out; it must never take the root down with it.
+      # (On a dev push `check` already stopped the run, so this only matters for pushes to main.)
+      - name: Check dev
+        id: devcheck
+        if: steps.dev.outputs.exists == 'true'
+        continue-on-error: true
+        working-directory: dev-src
+        run: |
+          node scripts/check-config.mjs
+          node scripts/check-assets.mjs
+          for f in src/*.test.mjs; do node "$f" || exit 1; done
       - uses: actions/configure-pages@v6
-      - name: Build _site with only what the site loads
-        run: bash scripts/build-site.sh "${GITHUB_SHA}" _site
+      - name: Build _site (main at the root, dev under dev/)
+        run: |
+          (cd main-src && bash scripts/build-site.sh "$(git rev-parse HEAD)" ../_site)
+          if [ "${{ steps.dev.outputs.exists }}" = "true" ] && [ "${{ steps.devcheck.outcome }}" = "success" ]; then
+            (cd dev-src && bash scripts/build-site.sh "$(git rev-parse HEAD)" ../_site/dev)
+            # The preview must not be indexed (done here, not in the source file, so main stays clean).
+            for page in _site/dev/index.html _site/dev/preview.html; do
+              [ -f "$page" ] || continue
+              perl -pi -e 's|<head>|<head>\n  <meta name="robots" content="noindex">|' "$page"
+              grep -q 'name="robots" content="noindex"' "$page"
+            done
+          fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

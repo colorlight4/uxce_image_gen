@@ -99,16 +99,32 @@ Each format has a mask PNG (`formats.<f>.mask`) drawn over the photo:
 
 ## Checklist: Set up a new year
 
+A new year is three changes: the logo, one colour, the first and last day.
+
 1. Copy `config/2027.json` → `config/<newYear>.json` (Add file → copy → paste, in the web editor).
-2. In the new file: `event.year` and `event.dateLine`, hashtags (`#uxce28`…), `phase.auto` dates,
-   headlines, taglines.
-3. Create `assets/<newYear>/` with: `logo.png` (or .svg; fonts are shared, see the brand checklist), `masks/*.png` (one
-   per format, exported from Figma at the exact canvas size), `photos/*.jpg`.
-4. Update every `assets/2027/...` path in the new config to `assets/<newYear>/...` (search &
-   replace "2027" in the file — `event.year`, date lines, hashtags and `phase.auto` dates too).
-5. `config/active.json` → point at the new file.
-6. Wait for the Action to go green, open the site, and walk through all three steps.
-7. Open `preview.html` and eyeball every format × phase.
+2. In the new file change only:
+   - `brand.colors.accent`: the year colour. The picture frame is filled with it; type and logo on it are
+     white (`onAccent`).
+   - `event.startDate` and `event.endDate` (`"2028-05-13"`). The year, the date line ("May 13–14, 2028,
+     Berlin"), the `{yy}` in the hashtags (`#uxce28`) and the phase switch times (live from 17:00 Berlin
+     time the day before `startDate`, post from 17:00 on `endDate`) are all derived from these.
+   - the logo: put it in `assets/<newYear>/logo.png` (or .svg) and point `brand.logo` at it.
+3. `config/active.json` → point at the new file.
+4. Wait for the Action to go green, open the site, and walk through all three steps.
+5. Open `preview.html` and eyeball every format × phase.
+
+Only `brand.logo` gets a new path. Photos and the masks of the disabled formats may stay in
+`assets/2027/` (do **not** search & replace "2027" in the paths: `check-assets` would fail, because those
+files don't exist in the new folder). Change a photo path only if you add a new photo. Photos and taglines
+may stay as they are. The portrait picture needs no mask (no `mask` = nothing is drawn over the photo).
+
+**Very light colours.** `onAccent` is white, unless white on `accent` has a contrast below 2:1 (for example
+a bright yellow like `#F2C230`); then the type and the logo turn into `ink` (black). The 2027 olive
+(`#A7AB4F`) is 2.45:1 and stays white: a known, accepted decision.
+
+**Written values win.** If you do write `event.year`, `event.dateLine` or `phase.auto` yourself, that value
+is used instead of the derived one (e.g. for a date line like "May 15–16 · Berlin"). Without
+`startDate`/`endDate` those three fields are required, as before.
 
 Gotcha: keep old `assets/<year>/` folders and old configs — they cost nothing and keep old years'
 links honest.
@@ -116,13 +132,14 @@ links honest.
 ## New year: brand checklist
 
 **Replace every year** (in `assets/<year>/` and `config/<year>.json`):
-- **Logo** (`brand.logo`). If it is white or one colour, set `brand.logoColor` to a `brand.colors`
-  token so the picture tints it. The page header tints it automatically.
-- **Colours** (`brand.colors`, incl. `accent`). Then check contrast: button text on `accent` ≥ 4.5:1,
+- **Logo** (`brand.logo`). Set `brand.logoColor` to `onAccent` for a logo on the year colour (or to a
+  `brand.colors` token). The page header tints it automatically.
+- **One colour** (`brand.colors.accent`). Then check contrast: button text on `accent` ≥ 4.5:1,
   and the selection ring against the page background ≥ 3:1.
-- **Photos** (`images[]`).
-- **Masks** (`formats.<f>.mask`): one PNG per format at exact canvas size.
-- **Dates and event text**: `event.*`, `phase.auto`, hashtags.
+- **Dates**: `event.startDate`, `event.endDate`; `event.place` if the city changes.
+
+**May stay** (change only if you want a new look): photos (`images[]`), taglines, headlines, the other
+colours (`ink`, `paper`).
 
 **Stays the same** (`assets/shared/`):
 - **Fonts** (`brand.fonts` points at `assets/shared/fonts/…`). Mulish 900 for headings, Poppins 500/700
@@ -132,8 +149,8 @@ links honest.
 
 ## Checklist: Switch to recap mode
 
-The normal case is fully automatic: `phase.mode: "auto"` flips pre → live at `phase.auto.liveStart`
-(May 14, 5pm Berlin) and live → post at `postStart` (May 16, 5pm). Nothing to do.
+The normal case is fully automatic: `phase.mode: "auto"` flips pre → live the day before `event.startDate` at 5pm Berlin time
+(May 14, 2027) and live → post on `event.endDate` at 5pm (May 16). Both are derived; `phase.auto` overrides them. Nothing to do.
 
 Manual switch (e.g. if you want recap early, or the dates were wrong):
 

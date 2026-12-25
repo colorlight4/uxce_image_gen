@@ -15,12 +15,13 @@ class El {
 }
 const live = { textContent: '' };
 globalThis.document = { createElement: (t) => new El(t), getElementById: () => live };
+const { expandConfig } = await import('./year.mjs');
 const { createState, initialState, phasePatch } = await import('./state.mjs');
 const { buildScene } = await import('./render.mjs');
 const { buildLook, buildCaptionBlock } = await import('./ui/step-extras.mjs');
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
 const fx = read('../config/fixtures/all-features.json');
-const shipped = read('../config/2027.json');
+const shipped = expandConfig(read('../config/2027.json'));
 const mk = (cfg) => createState(initialState(cfg, new Date('2020-01-01'), 'live'));
 
 // scene: variant colours + portrait mask override; square keeps default mask; survives format switch
@@ -72,5 +73,5 @@ assert.ok(ta.selected);
 const s0 = mk(shipped);
 assert.equal(buildLook(shipped, s0).all().length, 0);
 assert.equal(buildCaptionBlock(shipped, s0).all().length, 0);
-assert.deepEqual(buildScene(shipped, s0.get()).colors, shipped.brand.colors);
+assert.deepEqual(buildScene(shipped, s0.get()).colors, { ...shipped.brand.colors, onAccent: '#ffffff' });
 console.log('step-extras tests passed');

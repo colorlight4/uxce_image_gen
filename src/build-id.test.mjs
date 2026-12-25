@@ -8,7 +8,7 @@ assert.equal(versioned('config/2027.json', ''), 'config/2027.json');
 assert.equal(versioned('config/2027.json', 'abc123'), 'config/2027.json?v=abc123');
 assert.equal(versioned('a', 'x y'), 'a?v=x%20y');
 
-const files = { 'config/active.json': { config: 'config/2027.json' }, 'config/2027.json': { n: 1 }, 'config/schema.json': {} };
+const files = { 'config/active.json': { config: 'config/2027.json' }, 'config/2027.json': { event: { hashtag: '#a', hashtags: ['#a'] }, phase: {} }, 'config/schema.json': {} };
 function env(id, validatorResults) {
   const calls = [], imports = [];
   const fetchFn = async (url, opts) => {

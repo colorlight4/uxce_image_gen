@@ -17,8 +17,19 @@ export function crossChecks(c) {
     else if (!f.enabled) errs.push(`defaultFormat: "${c.defaultFormat}" is disabled (formats.${c.defaultFormat}.enabled is false)`);
   }
   const colorNames = Object.keys((c.brand || {}).colors || {});
+  // onAccent is reserved (white, or ink on a very light accent); it is not a brand.colors token.
+  if (colorNames.includes('onAccent')) errs.push('brand.colors.onAccent: is a reserved name, remove it (it is derived from accent)');
   const lc = (c.brand || {}).logoColor;
-  if (lc !== undefined && !colorNames.includes(lc)) errs.push(`brand.logoColor: "${lc}" is not one of brand.colors ([${colorNames.join(', ')}])`);
+  if (lc !== undefined && lc !== 'onAccent' && !colorNames.includes(lc)) errs.push(`brand.logoColor: "${lc}" is not one of brand.colors ([${colorNames.join(', ')}]) or onAccent`);
+  const { event = {}, phase = {} } = c;
+  if (event.startDate && event.endDate) {
+    if (event.endDate < event.startDate) errs.push(`event.endDate: ${event.endDate} is before event.startDate ${event.startDate}`);
+  } else {
+    const why = event.startDate || event.endDate ? 'startDate and endDate must both be set, otherwise' : 'without event.startDate and event.endDate,';
+    if (event.year === undefined) errs.push(`event.year: is required (${why} year is not derived)`);
+    if (event.dateLine === undefined) errs.push(`event.dateLine: is required (${why} the date line is not derived)`);
+    if (phase.mode === 'auto' && !phase.auto) errs.push(`phase.auto: is required in mode "auto" (${why} the switch times are not derived)`);
+  }
   const fontFams = new Set(((c.brand || {}).fonts || []).map((f) => f.family));
   for (const [fName, f] of Object.entries(c.formats || {})) {
     for (const b of ['tagline', 'headline', 'name', 'role', 'sessionTitle']) {
@@ -27,13 +38,14 @@ export function crossChecks(c) {
       const ref = `formats.${fName}.${b}`;
       if (box.x + box.width > f.width || box.y + box.height > f.height) errs.push(`${ref}: box exceeds the ${f.width}x${f.height} canvas`);
       if (box.x < 16 || box.y < 16 || box.x + box.width > f.width - 16 || box.y + box.height > f.height - 16) errs.push(`${ref}: closer than 16px to a canvas edge`);
-      if (!colorNames.includes(box.color)) errs.push(`${ref}.color: "${box.color}" is not one of brand.colors ([${colorNames.join(', ')}])`);
+      if (box.color !== 'onAccent' && !colorNames.includes(box.color)) errs.push(`${ref}.color: "${box.color}" is not one of brand.colors ([${colorNames.join(', ')}]) or onAccent`);
       if (box.family && !fontFams.has(box.family)) errs.push(`${ref}.family: "${box.family}" is not one of brand.fonts`);
       if (Array.isArray(box.fontSize)) {
         if (box.fontSize[0] < box.fontSize[1]) errs.push(`${ref}.fontSize: max must be >= min (got [${box.fontSize}])`);
         if (box.fontSize[1] < 16) errs.push(`${ref}.fontSize: min < 16px, text would be unreadable`);
       }
     }
+    if (f.background !== undefined && !colorNames.includes(f.background)) errs.push(`formats.${fName}.background: "${f.background}" is not one of brand.colors ([${colorNames.join(', ')}])`);
     for (const b of ['logo', 'photo']) {
       if (!f[b]) continue;
       if (f[b].x + f[b].width > f.width || f[b].y + f[b].height > f.height) errs.push(`formats.${fName}.${b}: box exceeds the ${f.width}x${f.height} canvas`);

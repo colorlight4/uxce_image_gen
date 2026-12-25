@@ -21,7 +21,7 @@
     "event": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "year", "dateLine", "url", "hashtag", "hashtags"],
+      "required": ["name", "url", "hashtag", "hashtags"],
       "description": "Event identity used in copy and captions.",
       "properties": {
         "name": {
@@ -34,13 +34,31 @@
           "type": "integer",
           "minimum": 2020,
           "maximum": 2100,
-          "description": "Event year; also the assets/<year>/ folder name.",
+          "description": "Optional. Event year; also the assets/<year>/ folder name. Derived from startDate when you set the dates; required without them.",
           "examples": [2027]
         },
         "dateLine": {
           "type": "string",
-          "description": "One-line date and place for the UI and captions.",
-          "examples": ["May 15–16, 2027 · Berlin"]
+          "description": "Optional. One-line date and place for the UI and captions. Built from startDate, endDate and place when omitted; required without the dates.",
+          "examples": ["May 15–16, 2027, Berlin"]
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date",
+          "description": "First day of the event (YYYY-MM-DD). With endDate it gives the year, the date line and the phase switch times.",
+          "examples": ["2027-05-15"]
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Last day of the event (YYYY-MM-DD); the same as startDate for a one-day event.",
+          "examples": ["2027-05-16"]
+        },
+        "place": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional. City, added to the derived date line.",
+          "examples": ["Berlin"]
         },
         "url": {
           "type": "string",
@@ -49,9 +67,9 @@
         },
         "hashtag": {
           "type": "string",
-          "pattern": "^#[A-Za-z0-9]+$",
-          "description": "Primary (year) hashtag.",
-          "examples": ["#uxce27"]
+          "pattern": "^#([A-Za-z0-9]|\\{yy\\})+$",
+          "description": "Primary (year) hashtag. {yy} becomes the two-digit year.",
+          "examples": ["#uxce{yy}"]
         },
         "hashtags": {
           "type": "array",
@@ -59,12 +77,12 @@
           "maxItems": 6,
           "items": {
             "type": "string",
-            "pattern": "^#[A-Za-z0-9]+$",
-            "description": "A hashtag including the #.",
-            "examples": ["#uxce27"]
+            "pattern": "^#([A-Za-z0-9]|\\{yy\\})+$",
+            "description": "A hashtag including the #. {yy} becomes the two-digit year.",
+            "examples": ["#uxce{yy}"]
           },
           "description": "Hashtags used in captions, primary first.",
-          "examples": [["#uxce27", "#uxcampeurope"]]
+          "examples": [["#uxce{yy}", "#uxcampeurope"]]
         }
       }
     },
@@ -77,14 +95,14 @@
         "mode": {
           "type": "string",
           "enum": ["auto", "pre", "live", "post"],
-          "description": "\"auto\": switch by the dates in phase.auto. Manual values force a phase — set \"post\" once the event is over. ?phase= in the URL overrides everything, for testing only.",
+          "description": "\"auto\": switch by the dates in phase.auto, or derived from event.startDate and event.endDate when phase.auto is omitted. Manual values force a phase — set \"post\" once the event is over. ?phase= in the URL overrides everything, for testing only.",
           "examples": ["auto"]
         },
         "auto": {
           "type": "object",
           "additionalProperties": false,
           "required": ["liveStart", "postStart"],
-          "description": "Switch times for mode \"auto\" (ignored otherwise). Before liveStart → pre; liveStart to postStart → live; from postStart → post.",
+          "description": "Optional. Switch times for mode \"auto\" (ignored otherwise). Derived from event.startDate/endDate when omitted; required without them. Before liveStart → pre; liveStart to postStart → live; from postStart → post.",
           "properties": {
             "liveStart": {
               "type": "string",
@@ -100,13 +118,7 @@
             }
           }
         }
-      },
-      "allOf": [
-        {
-          "if": { "properties": { "mode": { "const": "auto" } } },
-          "then": { "required": ["auto"] }
-        }
-      ]
+      }
     },
     "phases": {
       "type": "object",
@@ -168,7 +180,7 @@
         },
         "logoColor": {
           "type": "string",
-          "description": "Optional. Name of a brand.colors token. The picture draws the (single-colour) logo tinted with that color; unset draws the logo as it is. Use it when the logo file is white or the wrong color for the picture background.",
+          "description": "Optional. Name of a brand.colors token. The picture draws the (single-colour) logo tinted with that color (or onAccent: white, or ink on a very light accent); unset draws the logo as it is. Use it when the logo file is white or the wrong color for the picture background.",
           "examples": ["ink"]
         },
         "colors": {
@@ -358,7 +370,7 @@
     "format": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["enabled", "width", "height", "export", "mask", "photo"],
+      "required": ["enabled", "width", "height", "export", "photo"],
       "properties": {
         "enabled": {
           "type": "boolean",
@@ -384,8 +396,14 @@
         },
         "mask": {
           "$ref": "#/$defs/filePath",
-          "description": "Full-canvas PNG overlay with a transparent window where the photo shows.",
+          "description": "Optional. Full-canvas PNG overlay with a transparent window where the photo shows. Without it nothing is drawn over the photo.",
           "examples": ["assets/2027/masks/portrait.png"]
+        },
+        "background": {
+          "type": "string",
+          "minLength": 2,
+          "description": "Optional. Name of a brand.colors token that fills the whole canvas before the photo. Unset = paper.",
+          "examples": ["accent"]
         },
         "photo": {
           "$ref": "#/$defs/photoBox",
@@ -463,7 +481,7 @@
         "color": {
           "type": "string",
           "minLength": 2,
-          "description": "Color token name from brand.colors.",
+          "description": "Color token name from brand.colors, or the reserved name onAccent (white, or ink when white on accent would be below 2:1).",
           "examples": ["ink"]
         },
         "family": {
@@ -476,6 +494,12 @@
           "enum": ["left", "center", "right"],
           "description": "Horizontal alignment inside the box.",
           "examples": ["left"]
+        },
+        "transform": {
+          "type": "string",
+          "enum": ["uppercase"],
+          "description": "Optional. Only the picture shows the text in capitals; the config and the page keep normal spelling.",
+          "examples": ["uppercase"]
         },
         "lineHeight": {
           "type": "number",

@@ -13,6 +13,10 @@ export const contrastRatio = (a, b) => {
 // White or ink, whichever reads better on the accent. Ties go to ink.
 export const pickOnAccent = (accent, ink) => (contrastRatio(accent, ink) >= contrastRatio(accent, '#ffffff') ? ink : '#ffffff');
 
+// Reserved colour name `onAccent` for picture text/logo on an accent frame: white, unless white on accent is below 2:1 (then ink).
+// Deliberately weaker than pickOnAccent: Felix wants white on the 2027 olive (2.45:1).
+export const onAccent = (accent, ink) => (contrastRatio(accent, '#ffffff') < 2 ? ink : '#ffffff');
+
 export function applyBrand(config, root = document.documentElement) {
   const { accent, ink, paper } = config.brand.colors;
   const set = (k, v) => root.style.setProperty(k, v);

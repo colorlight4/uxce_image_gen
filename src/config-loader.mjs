@@ -4,6 +4,7 @@
 // load as one set; the id itself comes from a no-cache fetch, never from a cached module.
 // validate-config.mjs is imported dynamically for the same reason (its cross-checks can be stale too).
 import { versioned } from './build-id.mjs';
+import { expandConfig } from './year.mjs';
 
 const defaults = { fetchFn: (...a) => fetch(...a), importFn: (spec) => import(spec) };
 
@@ -44,7 +45,7 @@ export async function loadConfig(deps = {}) {
     const id = await buildId(d.fetchFn);
     let r = await attempt(d, id, 'no-cache');
     if (!r.result.ok && id) r = await attempt(d, `${id}-retry`, 'reload'); // stale cache safety net
-    return r.result.ok ? { ok: true, config: r.config } : { ok: false, errors: r.result.errors, file: r.file };
+    return r.result.ok ? { ok: true, config: expandConfig(r.config) } : { ok: false, errors: r.result.errors, file: r.file };
   } catch (e) {
     return { ok: false, errors: [e.message] };
   }

@@ -4,6 +4,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative, sep } from 'node:path';
+import { expandConfig } from '../src/year.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -11,7 +12,7 @@ const root = join(here, '..');
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const active = read(join(root, 'config/active.json'));
 const cfg = read(join(root, active.config));
-const year = cfg.event.year;
+const year = expandConfig(cfg).event.year;
 
 // Collect every string under assets/ the config mentions.
 const referenced = new Set();

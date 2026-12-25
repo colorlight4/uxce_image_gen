@@ -3,18 +3,15 @@
   "defaultFormat": "portrait",
   "event": {
     "name": "UXcamp Europe",
-    "year": 2027,
-    "dateLine": "May 15–16, 2027 · Berlin",
+    "startDate": "2027-05-15",
+    "endDate": "2027-05-16",
+    "place": "Berlin",
     "url": "uxcampeurope.org",
-    "hashtag": "#uxce27",
-    "hashtags": ["#uxce27", "#uxcampeurope"]
+    "hashtag": "#uxce{yy}",
+    "hashtags": ["#uxce{yy}", "#uxcampeurope"]
   },
   "phase": {
-    "mode": "auto",
-    "auto": {
-      "liveStart": "2027-05-14T17:00:00+02:00",
-      "postStart": "2027-05-16T17:00:00+02:00"
-    }
+    "mode": "auto"
   },
   "phases": {
     "pre": {
@@ -53,7 +50,7 @@
   },
   "brand": {
     "logo": "assets/2027/logo.png",
-    "logoColor": "ink",
+    "logoColor": "onAccent",
     "colors": {
       "ink": "#141414",
       "paper": "#FAF7F2",
@@ -94,17 +91,17 @@
       "width": 1080,
       "height": 1350,
       "export": { "mimeType": "image/jpeg", "quality": 0.9 },
-      "mask": "assets/2027/masks/portrait.png",
-      "photo": { "x": 0, "y": 0, "width": 1080, "height": 1000 },
+      "background": "accent",
+      "photo": { "x": 54, "y": 54, "width": 972, "height": 846 },
       "tagline": {
-        "x": 64, "y": 1020, "width": 952, "height": 130,
-        "fontSize": [64, 40], "color": "ink", "align": "left", "lineHeight": 1.15
+        "x": 64, "y": 958, "width": 952, "height": 92,
+        "fontSize": [74, 42], "color": "onAccent", "align": "center", "lineHeight": 1.15, "transform": "uppercase"
       },
       "headline": {
         "x": 64, "y": 1180, "width": 700, "height": 80,
         "fontSize": [40, 24], "color": "ink", "align": "left", "lineHeight": 1.15
       },
-      "logo": { "x": 820, "y": 1180, "width": 196, "height": 80 }
+      "logo": { "x": 220, "y": 1078, "width": 640, "height": 172 }
     },
     "square": {
       "enabled": false,
