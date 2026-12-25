@@ -151,7 +151,7 @@ const cls = (e, name) => (e.attrs?.class ?? '').split(' ').includes(name);
     const secondary = buttons.find((b) => cls(b, 'btn-secondary') && !cls(b, 'btn-small'));
     const labelOf = (b) => b.kids.find((k) => k.attrs?.class === 'btn-label').textContent;
     const msg = all(root).find((e) => cls(e, 'export-msg'));
-    return { primary, secondary, labelOf, msg, root };
+    return { primary, secondary, labelOf, msg, root, state };
   };
   const shareNav = { share: async () => {}, canShare: () => true };
 
@@ -176,6 +176,33 @@ const cls = (e, name) => (e.attrs?.class ?? '').split(' ').includes(name);
     assert.ok(all(row).includes(msg), 'message is in the result row');
     assert.equal(copyTags?.textContent, 'Copy hashtags', '"Copy hashtags" is in the result row');
     assert.equal(copyTags.hidden, false, '"Copy hashtags" shows after a save');
+  }
+
+  // T-102: idle -> saved -> copied -> idle
+  {
+    const { primary, msg, root, state } = build(true, { ...shareNav, clipboard: { writeText: async () => {} } });
+    const row = all(root).find((e) => cls(e, 'export-result'));
+    const hint = all(row).find((e) => cls(e, 'export-hint'));
+    const copyTags = all(row).find((e) => e.tag === 'button');
+    const rowClass = () => row.attrs.class;
+    assert.equal(hint.hidden, false, 'idle: static hint shows');
+    assert.ok(hint.attrs.role !== 'status' && !all(msg).includes(hint), 'hint is outside the status paragraph');
+    assert.equal(copyTags.hidden, false, 'idle: "Copy hashtags" always visible');
+    assert.ok(!rowClass().includes('is-saved'));
+    await wait(50);
+    primary.listeners.click();
+    assert.equal(hint.hidden, true, 'saved: hint hidden');
+    assert.ok(msg.textContent.startsWith('Saved. Now add #uxce'), 'saved message');
+    assert.ok(rowClass().includes('is-saved'), 'saved: row gets is-saved');
+    await copyTags.listeners.click();
+    assert.equal(msg.textContent, 'Copied. Now paste them.');
+    assert.ok(!rowClass().includes('is-saved'), 'copied: is-saved removed');
+    primary.listeners.click(); // save again, then a state change brings the row back to idle
+    assert.ok(rowClass().includes('is-saved'));
+    state.set({ taglineIndex: 1 });
+    assert.equal(hint.hidden, false, 'idle again after a change: hint back');
+    assert.equal(msg.hidden, true);
+    assert.ok(!rowClass().includes('is-saved'));
   }
 
   // touch + share-capable

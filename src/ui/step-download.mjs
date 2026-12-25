@@ -23,7 +23,8 @@ const finePointer = (mm = globalThis.matchMedia) => { try { return !!mm?.('(poin
 const MIME_NAMES = { 'image/jpeg': 'JPG', 'image/png': 'PNG' };
 // T-073: success line + hashtags to copy (event.hashtags joined by spaces).
 export const hashtagText = (event) => event.hashtags.join(' ');
-const SAVED = (event) => `Saved. Post it with ${event.hashtags[0]}`;
+const SAVED = (event) => `Saved. Now add ${event.hashtags[0]}`;
+const COPIED = 'Copied. Now paste them.';
 const PRIVACY_NOTE = 'Made on your device. Nothing is uploaded, no tracking, no location data in the file.';
 
 // One-line notice at the top of the steps for in-app users, so nobody builds a picture and gets stuck.
@@ -86,18 +87,23 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
     const f = config.formats[s.format];
     info.textContent = `${MIME_NAMES[f.export.mimeType] ?? f.export.mimeType}, ${f.width} × ${f.height}, ready for Instagram and LinkedIn`;
   };
-  const setMsg = (text) => { msg.textContent = text; msg.hidden = !text; };
-  // After a successful save/share: "Copy hashtags" (clipboard, else select-to-copy like the caption block).
+  // T-102: the hashtag row is always there. Idle: the static hint (outside the status paragraph, so it is never announced)
+  // + "Copy hashtags". Saved/shared: the status line replaces the hint and `is-saved` makes the button solid.
+  const hint = h('p', { class: 'export-hint' }, 'Post it with ', h('strong', {}, config.event.hashtags[0]));
+  const result = h('div', { class: 'export-result' });
+  const setMsg = (text) => { msg.textContent = text; msg.hidden = !text; hint.hidden = !!text; };
+  const setSavedLook = (on) => result.setAttribute('class', on ? 'export-result is-saved' : 'export-result');
+  // "Copy hashtags": clipboard, else select-to-copy like the caption block.
   const tagBox = h('input', { type: 'text', readonly: true, class: 'url-box', 'aria-label': 'Hashtags' });
   tagBox.value = hashtagText(config.event);
   tagBox.hidden = true;
   const copyTags = h('button', { type: 'button', class: 'btn btn-secondary btn-small' }, 'Copy hashtags');
-  copyTags.hidden = true;
   copyTags.addEventListener('click', async () => {
     try {
       await nav.clipboard.writeText(tagBox.value);
       tagBox.hidden = true;
-      setMsg('Hashtags copied.');
+      setMsg(COPIED);
+      setSavedLook(false);
     } catch {
       tagBox.hidden = false;
       tagBox.focus();
@@ -105,16 +111,15 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
       setMsg('Could not copy. Select the hashtags below and copy them by hand.');
     }
   });
-  // Result row (T-089): the message and its follow-up ("Copy hashtags", or the select-to-copy box) stay together next
-  // to the button, so a result never adds or moves anything in the page flow.
-  const result = h('div', { class: 'export-result' }, msg, copyTags, tagBox);
+  // Result row (T-089/T-102): hint or message, "Copy hashtags", or the select-to-copy box, directly above the button.
+  result.append(hint, msg, copyTags, tagBox);
   // Phones (< 900px): the primary and its feedback sit in a fixed bar. --bar-h (its real height) reserves page space and
-  // scroll-padding-bottom, so nothing hides under it. Feedback goes above the button by CSS (column-reverse).
-  const bar = h('div', { class: 'cta-bar' }, primary, result, errCard);
+  // scroll-padding-bottom, so nothing hides under it. Feedback sits above the button (DOM order).
+  const bar = h('div', { class: 'cta-bar' }, errCard, result, primary);
   const syncBar = () => globalThis.document?.documentElement?.style?.setProperty('--bar-h', `${bar.offsetHeight}px`);
   if (globalThis.ResizeObserver) new ResizeObserver(syncBar).observe(bar);
   // No scrolling after a result (T-089): "Copy hashtags" sits in the result row beside the message, already in view.
-  const setSaved = () => { setMsg(SAVED(config.event)); copyTags.hidden = false; syncBar(); };
+  const setSaved = () => { setMsg(SAVED(config.event)); setSavedLook(true); syncBar(); };
   const setErr = (text) => { errCard.textContent = text; errCard.hidden = !text; };
   const setPreparing = (on) => {
     spinner.hidden = !on;
@@ -144,7 +149,8 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
       const r = prep.get();
       const err = prep.getError();
       setMsg('');
-      copyTags.hidden = tagBox.hidden = true;
+      tagBox.hidden = true;
+      setSavedLook(false);
       setErr('');
       retry = false;
       if (err) {

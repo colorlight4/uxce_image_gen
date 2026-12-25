@@ -48,3 +48,10 @@
 ## Addendum — T-101 (bar scrolls away, stage pins at the top)
 
 - iOS 27 Safari shows the page behind its address area, so a fixed bar cut the header in half while scrolling. `body::before` is now `position: absolute` (scrolls away with the header); stage pins at `top: 0` (phone portrait, landscape `.preview`) and `top: 1rem` (desktop); the 8 px bar is out of both `scroll-padding-top` values (phone 82 → 74 px). Nothing else changed; css/style.css only.
+
+## Addendum — T-102 (hashtag row always visible)
+
+- `.export-result` is now always shown directly above the main button (phone bar and desktop). Idle: static `.export-hint` ("Post it with **#uxce27**", outside the `role="status"` paragraph, hidden while a message shows) + "Copy hashtags". Saved/shared: "Saved. Now add #uxce27" and `is-saved` (solid ink button). Copied: "Copied. Now paste them.", `is-saved` off. A photo/crop/tagline change returns to idle. `.cta-bar` DOM order is now error card, row, button (phone: plain `column`, no `column-reverse`; desktop order rule for the row).
+- Phone portrait: bar padding 10px / `max(14px, safe-area)`, `--pin-h: clamp(160px, 26svh, 230px)`. Desktop: `.export-info` margin-top .875rem → .25rem, otherwise 1440×900 scrolled by 9 px.
+- Checks: check-config, check-assets, all src/*.test.mjs pass (new idle→saved→copied→idle test in visibility.test.mjs). Headless Chrome (CDP, clipboard/share stubbed): 390×753 (34px safe area), 390×664, 375×553, 360×640, 667×331, 1440×900: row directly above the button, button position identical idle/saved/copied, 1440×900 does not scroll, footer ends at the bar's top edge when scrolled to the end.
+- Not seen: real iOS/Android share sheet. If the share fails and falls back to a download, the row keeps `is-saved` with the "Sharing did not work…" message (the download counts as saved).

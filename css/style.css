@@ -41,6 +41,7 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .header-meta { display: none; }
 .cta-bar { display: contents; } /* desktop and short landscape: the button stays in the flow; order keeps button, share, message, rest */
 .cta-bar > :not(.btn) { order: 1; }
+.cta-bar > .export-result { order: 0; } /* the hashtag row sits directly above the button */
 .cta-bar ~ * { order: 2; }
 .cta-bar ~ .btn-secondary:not(.btn-small) { order: 0; }
 @media (max-width: 899px) {
@@ -56,7 +57,7 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 }
 /* Phones in portrait: pinned stage with 14px padding, button bar fixed at the bottom. Short landscape (< 500px high) skips this. */
 @media (max-width: 899px) and (min-height: 500px) {
-  :root { --pin-h: clamp(170px, 29.4svh, 250px); }
+  :root { --pin-h: clamp(160px, 26svh, 230px); }
   html:has(#preview .crop-control:not([hidden])) { --pin-h: clamp(160px, 26svh, 220px); --pin-extra: 48px; }
   html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 74px); /* stage bottom (14 + canvas + slider + 24) plus the step label above the focused row */ scroll-padding-bottom: calc(var(--bar-h, 80px + env(safe-area-inset-bottom)) + 8px); }
   body { padding-bottom: var(--bar-h, calc(80px + env(safe-area-inset-bottom))); }
@@ -68,7 +69,8 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
   #steps { padding-top: .375rem; }
   .dropzone.is-uploaded { overflow: visible; }
   .upload-tile-change { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; background: rgb(20 20 20 / .82); color: #fff; font-size: .75rem; border-radius: 0 0 8px 8px; }
-  .cta-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column-reverse; gap: .5rem; padding: 14px max(20px, calc((100% - 30rem) / 2)) calc(14px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--hair); }
+  .cta-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; gap: .5rem; padding: 10px max(20px, calc((100% - 30rem) / 2)) max(14px, env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--hair); }
+  .cta-bar > :not(.btn) { order: 0; } /* error card, hashtag row, button: top to bottom */
   .cta-bar > p { margin: 0; }
 }
 .step { border: 0; padding: 0; margin: 0 0 1.5rem; display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; }
@@ -176,15 +178,15 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .btn-spinner[hidden] { display: none; }
 @keyframes btn-spin { to { transform: rotate(360deg); } }
 .export-info { margin: .5rem 0 0; font-size: .8125rem; color: var(--muted); }
-/* T-089 result row: message left, "Copy hashtags" right, one line. Hidden while empty; on desktop the line is reserved
-   (empty, invisible) so a result doesn't re-centre the controls column. The text button keeps a 44px hit area but only
-   takes 24px of layout (negative block margin), so the phone bar grows by one text line, not a button row. */
-.export-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: .75rem; row-gap: .5rem; width: 100%; min-width: 0; min-height: 1.5rem; }
-.export-result:not(:has(> :not([hidden]))) { display: none; }
-.export-result .export-msg { flex: 1 1 12rem; margin: 0; }
-.export-result .btn-small { margin: -10px -.5rem -10px 0; padding: 0 .5rem; }
-.export-result .url-box { flex-basis: 100%; }
-@media (min-width: 900px) { .export-result:not(:has(> :not([hidden]))) { display: flex; visibility: hidden; } }
+/* T-089/T-102 hashtag row: always shown directly above the button. Idle: hint + "Copy hashtags" (text button). After a
+   save/share `is-saved` turns the button solid ink. The button keeps a 44px hit area at every size. */
+.export-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: .75rem; width: 100%; min-width: 0; min-height: 44px; padding: 0 .25rem 0 .875rem; background: var(--stage); border-radius: var(--r-md); font-size: .875rem; }
+.export-result p { flex: 1 1 8rem; margin: 0; }
+.export-result .btn-small { position: relative; min-height: 44px; margin: 0; padding: 0 .75rem; }
+.export-result .url-box { flex-basis: 100%; margin-bottom: .5rem; }
+.export-result.is-saved .btn-small { min-height: 34px; margin: 5px 2px 5px 0; background: var(--fg); color: #fff; text-decoration: none; border-radius: 6px; }
+.export-result.is-saved .btn-small:hover { background: #2a2a2a; }
+.export-result.is-saved .btn-small::after { content: ""; position: absolute; inset: -5px 0; }
 .export-info + .export-info { margin-top: .25rem; } /* privacy line sits tighter under the format info */
 
 /* M6b T-076: uploaded photo tile (the drop zone's selected face): thumbnail with the photo-tile ring, "Change" below.
@@ -229,8 +231,8 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
   .choice-row > span { font-size: 1.375rem; }
   .choice-row::before { width: 18px; height: 18px; }
   .choice-row:has(input:checked)::before { background: radial-gradient(circle, var(--fg) 0 4px, transparent 4.5px); }
-  .export-result { order: 3; margin-top: .75rem; }
-  .cta-bar .btn-primary + *, .export-info { margin-top: .875rem; }
+  .cta-bar > .export-result { margin-bottom: .25rem; }
+  .export-info { margin-top: .25rem; } /* the row above the button took the room; keeps 1440×900 on one screen */
 }
 
 /* preview.html (maintainers) */

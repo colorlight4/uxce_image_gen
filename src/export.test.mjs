@@ -60,7 +60,7 @@ const before = exports;
 assert.ok(before >= 1);
 await btn.listeners.click();
 assert.equal(exports, before, 'tap path must not call exportBlob');
-assert.match(msg.textContent, /^Saved. Post it with \#uxce27/, 'download result message');
+assert.match(msg.textContent, /^Saved. Now add \#uxce27/, 'download result message');
 // state change → stale at once; label must NOT change while preparing (R4)
 const labelBefore = labelOf(btn);
 state.set({ taglineIndex: 1 });
@@ -74,7 +74,7 @@ const dlBefore = anchorsClicked();
 await secondary.listeners.click();
 assert.equal(deskShared, 1, 'desktop "Share image" calls share() (T-086)');
 assert.equal(anchorsClicked(), dlBefore, 'desktop "Share image" does not download');
-assert.match(msg.textContent, /^Saved. Post it with \#uxce27/);
+assert.match(msg.textContent, /^Saved. Now add \#uxce27/);
 assert.equal(btn.disabled, false, 'both buttons are enabled again after the share');
 // no announce() channel: only the status paragraph carries the result
 assert.ok(!/error-card/.test(msg.className), `export failed: ${msg.textContent}`);
@@ -98,10 +98,10 @@ await wait(50);
 await sP.listeners.click();
 assert.equal(shared, 1, 'touch primary calls share()');
 assert.equal(sharedName, 'uxcamp-europe-share-image.jpg', 'shared file is named uxcamp-europe-share-image.jpg');
-assert.equal(sMsg0(els).textContent, 'Saved. Post it with #uxce27', 'successful share shows the saved line (T-073)');
+assert.equal(sMsg0(els).textContent, 'Saved. Now add #uxce27', 'successful share shows the saved line (T-073)');
 function sMsg0(list) { return list.find((e) => e.tag === 'p' && e.attrs.role === 'status'); }
 await sS.listeners.click();
-assert.match(sMsg0(els).textContent, /^Saved. Post it with \#uxce27/, 'touch secondary downloads');
+assert.match(sMsg0(els).textContent, /^Saved. Now add \#uxce27/, 'touch secondary downloads');
 
 // Desktop share cancelled by the user: silent, nothing downloaded, buttons usable again (T-086).
 els.length = 0;
