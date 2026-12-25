@@ -27,7 +27,7 @@ const { buildCropControl } = await import('./ui/crop-control.mjs');
 const { buildDownloadStep } = await import('./ui/step-download.mjs');
 const { createState, initialState } = await import('./state.mjs');
 
-const config = JSON.parse(readFileSync(new URL('../config/2027.json', import.meta.url)));
+const config = JSON.parse(readFileSync(new URL('../config/fixtures/2027.json', import.meta.url)));
 const clone = () => structuredClone(config);
 const all = (el, out = []) => {
   out.push(el);

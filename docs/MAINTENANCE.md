@@ -135,7 +135,7 @@ is used instead of the derived one (e.g. for a date line like "May 15–16 · Be
 `startDate`/`endDate` those three fields are required, as before.
 
 Gotcha: keep old `assets/<year>/` folders and old configs — they cost nothing and keep old years'
-links honest.
+links honest. `config/fixtures/` is only for tests and is never edited for a new year.
 
 ## New year: brand checklist
 

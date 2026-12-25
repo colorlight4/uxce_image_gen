@@ -25,13 +25,14 @@ for (const p of [
 }
 
 // brand.logoColor: unset or a brand.colors token passes; an unknown token is a cross-check error.
-const base = JSON.parse(readFileSync(new URL('../config/2027.json', import.meta.url), 'utf8'));
+const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
+const base = read(read('config/active.json').config); // the live config: assert no specific values of it
 
 const unchanged = await validateConfig(structuredClone(base));
 assert.ok(!unchanged.errors.some((e) => e.includes('logoColor')));
 
 const ink = structuredClone(base);
-ink.brand.logoColor = 'ink';
+ink.brand.logoColor = Object.keys(base.brand.colors)[0];
 assert.ok(!(await validateConfig(ink)).errors.some((e) => e.includes('logoColor')));
 
 const nope = structuredClone(base);

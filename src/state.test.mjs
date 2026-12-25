@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { initialState, createState, resolvePhase, phasePatch, resolveFeatures, applyPhaseTick } from './state.mjs';
 import { buildScene } from './render.mjs';
 
-const config = expandConfig(JSON.parse(readFileSync(new URL('../config/2027.json', import.meta.url))));
+const config = expandConfig(JSON.parse(readFileSync(new URL('../config/fixtures/2027.json', import.meta.url))));
 const now = new Date('2020-01-01');
 const scene = (p) => { const s = initialState(config, now, p); return { s, sc: buildScene(config, s) }; };
 for (const p of ['pre', 'live', 'post']) {

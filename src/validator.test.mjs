@@ -6,7 +6,7 @@ import { validateConfig } from '../scripts/validate-config.mjs';
 import { checkValidatorHash } from '../scripts/check-config.mjs';
 
 // Schema errors for a broken config, in ajv's reporting order.
-const base = JSON.parse(readFileSync(new URL('../config/2027.json', import.meta.url)));
+const base = JSON.parse(readFileSync(new URL('../config/fixtures/2027.json', import.meta.url)));
 const c = structuredClone(base);
 c.brand = {};
 delete c.formats;

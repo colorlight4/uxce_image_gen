@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createState, initialState } from './state.mjs';
 
-const config = expandConfig(JSON.parse(readFileSync(new URL('../config/2027.json', import.meta.url))));
+const config = expandConfig(JSON.parse(readFileSync(new URL('../config/fixtures/2027.json', import.meta.url))));
 const noopCtx = new Proxy({}, { get: (t, k) => (k === 'measureText' ? () => ({ width: 10 }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
 const els = [];
 class El {

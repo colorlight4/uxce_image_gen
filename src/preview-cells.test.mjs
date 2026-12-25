@@ -55,9 +55,9 @@ assert.deepEqual(previewCells(fake({ a: fmt(false), b: fmt(false) }, { pre: {} }
 // Boundary: a single enabled format with a single phase and single image gives 2 cells.
 assert.equal(previewCells(fake({ a: fmt(true) }, { pre: {} }, [{ id: 'i1' }])).length, 2);
 
-// Real config: 2027 enables portrait only (square + story switched off, T-069).
+// Frozen 2027 config: it enables portrait only (square + story switched off, T-069).
 {
-  const config = JSON.parse(readFileSync(new URL('../config/2027.json', import.meta.url)));
+  const config = JSON.parse(readFileSync(new URL('../config/fixtures/2027.json', import.meta.url)));
   const enabled = Object.entries(config.formats).filter(([, f]) => f.enabled).map(([n]) => n);
   assert.deepEqual(enabled, ['portrait']);
   const cells = previewCells(config);

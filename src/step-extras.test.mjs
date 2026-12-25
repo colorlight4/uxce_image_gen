@@ -21,7 +21,7 @@ const { buildScene } = await import('./render.mjs');
 const { buildLook, buildCaptionBlock } = await import('./ui/step-extras.mjs');
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
 const fx = read('../config/fixtures/all-features.json');
-const shipped = expandConfig(read('../config/2027.json'));
+const shipped = expandConfig(read('../config/fixtures/2027.json'));
 const mk = (cfg) => createState(initialState(cfg, new Date('2020-01-01'), 'live'));
 
 // scene: variant colours + portrait mask override; square keeps default mask; survives format switch

@@ -22,15 +22,17 @@
 
 ## Findings
 
-**HIGH, not fixed (your decision)**
+**HIGH, fixed afterwards**
 
 - **T-104: documented config edits block the deploy.** 9 test files read the live `config/2027.json` and expect today's
   values (for example src/state.test.mjs:8, src/visibility.test.mjs:30, src/format.test.mjs:9). Tried one edit at a time in a copy: `phase.mode: "post"` (the
   "Switch to recap mode" checklist), new event dates, Story or Square on, dashed lines/crop on, caption/own tagline on, and
-  a very light accent all pass check-config, then a test fails with a bare AssertionError and nothing is published. New
+  a very light accent all pass check-config, then a test failed with a bare AssertionError and nothing is published. New
   taglines, headline, a normal accent, no `site`, no `logoColor` are fine. A 2028 config is not affected (the tests never read it).
   Already so on `main` (checked with the same kind of edits), so the merge does not make it worse.
-  Proposed fix: copy today's config to `config/fixtures/2027.json` and point the tests at it; keep brand-paths, build-site and
+  **Fixed** ("M6b final 5"): unit tests read the copy in config/fixtures/; in a temporary copy each edit above, plus
+  phase.mode "live" and other taglines, passes both checks and all tests; a missing endDate still fails check-config.
+  Proposal was: copy today's config to `config/fixtures/2027.json` and point the tests at it; keep brand-paths, build-site and
   the two check scripts on the live config. About 9 one-line changes, no change for visitors.
 
 **MED, fixed**
@@ -62,7 +64,7 @@
 ## Result
 
 - **Changed files:** src/ui/{step-download,banner,preview,step-image}.mjs, src/theme.mjs, css/style.css, scripts/{validate-config,check-config,check-assets}.mjs,
-  tests (visibility, validator, main, theme), docs/MAINTENANCE.md, README.md, SPEC.md, ARCHITECTURE.md, PLAN.md, TASKS.md. Not committed. config/ is unchanged; the workflow only changed for T-114 (addendum).
+  tests (visibility, validator, main, theme), docs/MAINTENANCE.md, README.md, SPEC.md, ARCHITECTURE.md, PLAN.md, TASKS.md. Committed ("M6b final 4"; T-104 in "M6b final 5"). The year config is unchanged; the workflow only changed for T-114 (addendum).
 - **Checks run + output:** see the last row of the table.
 
 ## Do-not-touch (next session)
@@ -71,14 +73,13 @@
 
 ## Open questions / risks
 
-- T-104: fix before or after the merge?
 - The `github-pages` environment on GitHub must allow both `main` and `dev`; if /dev/ is online, it does.
 - If `dev` is deleted (GitHub can do that automatically after a merge), /dev/ stays online until the next push to `main`.
 - T-103 and T-110 were seen in headless Chrome only, not on the iPhone or a Windows PC.
 
 ## Suggested next step
 
-- T-104 (recommended before the merge), then merge `dev` into `main` and look at the live page once.
+- Merge `dev` into `main` and look at the live page once.
 
 ## Addendum — T-114 (readable version)
 

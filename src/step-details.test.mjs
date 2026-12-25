@@ -21,7 +21,7 @@ const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
 const textInputs = (g) => g.all().filter((e) => e.tag === 'input' && e.attrs.type === 'text');
 
 // shipped config: all off → only tagline radios, no text inputs, no "Write your own"
-const shipped = read('../config/2027.json');
+const shipped = read('../config/fixtures/2027.json');
 const g0 = buildTaglineStep(shipped, createState(initialState(shipped, new Date('2020-01-01'), 'live')));
 assert.equal(textInputs(g0).length, 0);
 assert.equal(g0.querySelectorAll('input[name="tagline"]').length, shipped.phases.live.taglines.length);
