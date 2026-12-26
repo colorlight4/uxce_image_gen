@@ -119,4 +119,5 @@ Status: todo | doing | review | done. Update this file every session (PLAYBOOK r
 | T-042 | M7 | Phase-switch rehearsal pre→live + live→post (per MAINTENANCE.md) | T-041 | M | Opus | Production event, needs judgment | todo |
 | T-043 | M7 | Launch checklist (font license, URL communication, final QA) | T-042 | M | Opus | Launch judgment call | todo |
 | T-115 | M6b | Page shifts while scrolling on the iPhone when Safari's toolbar slides (reserved space followed the safe area) | T-103 | S | Sonnet | Felix, 2026-12-26 | done (handoff 046; iPhone check open) |
-| T-116 | M6b | Page still jumps at its end on the iPhone: turn off scroll anchoring (Safari 27) for the page | T-115 | S | Sonnet | Felix, 2026-12-26 | done (handoff 047; iPhone check open) |
+| T-116 | M6b | Page still jumps at its end on the iPhone: turn off scroll anchoring (Safari 27) for the page | T-115 | S | Sonnet | Felix, 2026-12-26 | no effect on the iPhone; removed again in T-117 (handoff 047, 048) |
+| T-117 | M6b | Page snaps back at its end on the iPhone: turn off the bounce at the page ends below 900px (`overscroll-behavior-y: none`) | T-116 | S | Sonnet | Felix, 2026-12-26 | done (handoff 048; iPhone check open) |
