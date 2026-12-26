@@ -11,6 +11,7 @@
 :root { --pin-h: clamp(180px, 33vh, 280px); --pin-extra: 0px; }
 @supports (height: 1svh) { :root { --pin-h: clamp(180px, 33svh, 280px); } } /* svh: stays put while Safari's toolbar moves */
 html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 1rem + 8px); }
+html { overflow-anchor: none; } /* Safari 27 scroll anchoring snaps the page back at its end (T-116) */
 @media (min-width: 900px) { html { scroll-padding-top: 1rem; } }
 body { margin: 0; padding-top: var(--bar); font: 15px/1.5 var(--font-body, system-ui, sans-serif); background: var(--bg); color: var(--fg); }
 body::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--bar); background: var(--accent); z-index: 9; } /* the year colour bar; scrolls away with the header (iOS Safari lets the page show behind its address area, a fixed bar would cut the header in half) */
