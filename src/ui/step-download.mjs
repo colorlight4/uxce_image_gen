@@ -113,11 +113,16 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   });
   // Result row (T-089/T-102): hint or message, "Copy hashtags", or the select-to-copy box, directly above the button.
   result.append(hint, msg, copyTags, tagBox);
-  // Phones (< 900px): the primary and its feedback sit in a fixed bar. --bar-h (its real height) reserves page space and
+  // Phones (< 900px): the primary and its feedback sit in a fixed bar. --bar-h (its height without the bottom padding) reserves page space and
   // scroll-padding-bottom, so nothing hides under it. Feedback sits above the button (DOM order).
   const bar = h('div', { class: 'cta-bar' }, errCard, result, primary);
-  const syncBar = () => globalThis.document?.documentElement?.style?.setProperty('--bar-h', `${bar.offsetHeight}px`);
-  // border-box: when Safari's toolbar collapses only the safe-area padding grows, the content box (the default) does not (T-103).
+  // The bottom padding is the safe area, which changes while Safari's toolbar slides; the CSS reserves its maximum instead,
+  // so the page length stays the same during a scroll (T-115).
+  const syncBar = () => {
+    const pad = parseFloat(globalThis.getComputedStyle?.(bar).paddingBottom) || 0;
+    globalThis.document?.documentElement?.style?.setProperty('--bar-h', `${bar.offsetHeight - pad}px`);
+  };
+  // border-box, so a change of the bar's padding is observed too (T-103).
   if (globalThis.ResizeObserver) new ResizeObserver(syncBar).observe(bar, { box: 'border-box' });
   // No scrolling after a result (T-089): "Copy hashtags" sits in the result row beside the message, already in view.
   const setSaved = () => { setMsg(SAVED(config.event)); setSavedLook(true); syncBar(); };

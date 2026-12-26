@@ -59,8 +59,9 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 @media (max-width: 899px) and (min-height: 500px) {
   :root { --pin-h: clamp(160px, 26svh, 230px); }
   html:has(#preview .crop-control:not([hidden])) { --pin-h: clamp(160px, 26svh, 220px); --pin-extra: 48px; }
-  html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 74px); /* stage bottom (14 + canvas + slider + 24) plus the step label above the focused row */ scroll-padding-bottom: calc(var(--bar-h, 80px + env(safe-area-inset-bottom)) + 8px); }
-  body { padding-bottom: var(--bar-h, calc(80px + env(safe-area-inset-bottom))); }
+  html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 74px); /* stage bottom (14 + canvas + slider + 24) plus the step label above the focused row */ scroll-padding-bottom: calc(calc(var(--bar-h, 66px) + max(14px, env(safe-area-max-inset-bottom, 34px))) + 8px); }
+  /* constant: the largest safe area, not the current one, so Safari's sliding toolbar does not change the page length (T-115) */
+  body { padding-bottom: calc(var(--bar-h, 66px) + max(14px, env(safe-area-max-inset-bottom, 34px))); }
   /* the page-white pinned strip carries the grey stage as a rounded ::before, so the page edge stays white */
   #preview { background: var(--bg); padding: 14px 1.25rem 24px; overflow: clip; } /* clip: the picture's shadow stops at the stage edge; unlike hidden it keeps sticky working */
   #preview::before { content: ""; position: absolute; inset: 0 .75rem 10px; background: var(--stage); border-radius: 16px; z-index: -1; }

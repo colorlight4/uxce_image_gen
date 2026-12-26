@@ -164,6 +164,22 @@ const cls = (e, name) => (e.attrs?.class ?? '').split(' ').includes(name);
     assert.deepEqual(seen.filter(([el]) => cls(el, 'cta-bar')).map(([, opts]) => opts), [{ box: 'border-box' }], 'cta-bar observed as border-box');
   }
 
+  // T-115: --bar-h leaves out the bottom padding (the safe area), but follows the content
+  {
+    let resize, barH, pad = 14, content = 75;
+    globalThis.ResizeObserver = class { constructor(cb) { this.cb = cb; } observe(el) { if (cls(el, 'cta-bar')) { resize = this.cb; Object.defineProperty(el, 'offsetHeight', { get: () => content + pad }); } } };
+    globalThis.getComputedStyle = () => ({ paddingBottom: `${pad}px` });
+    document.documentElement = { style: { setProperty: (name, value) => { if (name === '--bar-h') barH = value; } } };
+    build(false, shareNav);
+    const after = (p, c) => { pad = p; content = c; resize(); return barH; };
+    assert.equal(after(14, 75), '75px', 'bar height without its bottom padding');
+    assert.equal(after(34, 75), '75px', 'padding 14 -> 34: unchanged');
+    assert.equal(after(34, 135), '135px', 'content grows: --bar-h grows');
+    delete globalThis.ResizeObserver;
+    delete globalThis.getComputedStyle;
+    delete document.documentElement;
+  }
+
   // desktop + share-capable
   {
     const { primary, secondary, labelOf, msg, root } = build(true, shareNav);
