@@ -51,7 +51,7 @@ export function buildPreview(config, state) {
 }
 
 // Preview-only (never exported): Instagram's 3:4 profile-grid crop as two dashed lines, white over dark so they show on any photo.
-function drawGridCrop(ctx, { width, height }, canvas) {
+export function drawGridCrop(ctx, { width, height }, canvas) {
   const { x, w } = gridCropRect(width, height);
   // format px per CSS px; the ctx transform then scales to device px, so the line is 2 CSS px and dashes 6 CSS px at any size/dpr
   const s = gridCropScale(width, canvas.getBoundingClientRect?.().width);

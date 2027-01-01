@@ -15,7 +15,7 @@ export async function exportBlob(config, stateValues, formatName = stateValues.f
   renderScene(canvas.getContext('2d'), scene, assets); // identity transform: 1 canvas px = 1 format px
   const { mimeType, quality } = scene.format.export;
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, mimeType, quality));
-  if (!blob || blob.type !== mimeType) throw new Error(`This browser could not create a ${mimeType} file.`);
+  if (!blob || blob.type !== mimeType) throw new Error('Your browser couldn’t create the image.');
   if (blob.size > MAX_BYTES) throw new Error(`The image is ${(blob.size / 1048576).toFixed(1)} MB, over the 5 MB limit. Lower export.quality in the config.`);
   return { blob, mimeType };
 }

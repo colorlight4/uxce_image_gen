@@ -51,16 +51,16 @@ assert.equal(tileLabel.hidden, true);
 assert.equal(change.hidden, true);
 assert.equal(tileLabel.textContent, 'Your photo');
 assert.equal(change.textContent, 'Change');
-assert.equal(idle.textContent, 'Upload', 'idle upload face reads "Upload"');
+assert.equal(idle.textContent, 'Add photo', 'idle upload face reads "Add photo"');
 assert.equal(find(group, (e) => e.tag === 'h2')?.textContent, 'Your photo', 'step heading reads "Your photo"');
-assert.equal(input.attrs['aria-label'], 'Upload your own photo', 'file input keeps an accessible name');
+assert.equal(input.attrs['aria-label'], 'Add your own photo', 'file input keeps an accessible name');
 assert.equal(find(group, (e) => e.attrs?.class === 'privacy'), undefined, 'no privacy line under the photos');
 
 const pick = async (name = 'p.jpg') => { input.files = [{ name, type: 'image/jpeg' }]; input.listeners.change(); await new Promise((r) => setTimeout(r, 0)); };
 state.set({ crops: { portrait: { scale: 2, x: 5, y: 5 } } });
 await pick();
 assert.deepEqual(state.get().crops, {}, 'upload resets every format crop');
-assert.equal(live.textContent, 'Photo uploaded.');
+assert.equal(live.textContent, 'Photo added.');
 assert.equal(state.get().upload, bmp);
 // uploaded state: selected tile — thumbnail, "Your photo", "Change", idle text hidden
 assert.ok(drop.classList.contains('is-uploaded'), 'dropzone shows its selected face');
@@ -73,7 +73,7 @@ assert.equal(input.attrs['aria-label'], 'Your photo, selected. Change photo', 'u
 // organizer pick returns the tile to idle and frees the object URL
 state.set({ imageId: 'a', upload: null, crops: {} });
 assert.ok(!drop.classList.contains('is-uploaded'), 'organizer pick deselects the upload tile');
-assert.equal(input.attrs['aria-label'], 'Upload your own photo', 'organizer pick restores the input name');
+assert.equal(input.attrs['aria-label'], 'Add your own photo', 'organizer pick restores the input name');
 assert.equal(thumb.hidden, true);
 assert.equal(tileLabel.hidden, true);
 assert.equal(change.hidden, true);

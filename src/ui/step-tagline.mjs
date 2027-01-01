@@ -4,7 +4,7 @@ import { resolveFeatures } from '../state.mjs';
 import { buildDetails } from './step-details.mjs';
 
 export function buildTaglineStep(config, state) {
-  const group = h('fieldset', { class: 'step' });
+  const group = h('fieldset', { class: 'step step-line' });
   let shownPhase;
   let customInput;
   let refocus = false;
@@ -26,7 +26,7 @@ export function buildTaglineStep(config, state) {
       }
       const hadFocus = group.contains(document.activeElement); // rebuild would drop focus to <body>
       refocus = hadFocus;
-      group.replaceChildren(h('legend', {}, h('h2', { class: 'step-title' }, 'Your line')), ...kids, ...buildDetails(features, state));
+      group.replaceChildren(h('legend', { class: 'sr-only' }, h('h2', {}, 'Your line')), ...kids, ...buildDetails(features, state));
     }
     const radios = group.querySelectorAll('input[name="tagline"]');
     radios.forEach((r) => { r.checked = Number(r.value) === s.taglineIndex; });

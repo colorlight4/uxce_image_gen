@@ -165,7 +165,7 @@ Manual switch (e.g. if you want recap early, or the dates were wrong):
 1. In `config/<year>.json`, set `"phase": { "mode": "post" }` (delete the `auto` block or leave it —
    it's ignored in manual mode).
 2. Commit. The Action validates and deploys. Done — no code, no ceremony.
-3. Verify: open the site in a private window; it should show post taglines ("I've pitched at"…)
+3. Verify: open the site in a private window; it should show post taglines ("I pitched at"…)
    and the post default image. Add `?phase=live` to the URL to compare against the live phase.
 
 ## Testing tools

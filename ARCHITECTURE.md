@@ -55,6 +55,7 @@ src/
   a11y.mjs              Live region, focus utils, radiogroup helpers
   in-app-browser.mjs    UA sniff (Instagram/LinkedIn/Facebook) → flags
   ui/                   DOM builders for each step (one module per step)
+                        poster-rail.mjs: phones, one small poster per line (T-120)
 ```
 
 ## Data flow

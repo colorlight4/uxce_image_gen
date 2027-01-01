@@ -2,7 +2,7 @@
 // The tap handlers never render: that would burn the user activation iOS needs for share().
 // T-070: one full-width primary + one small secondary, split by device. Desktop (fine pointer):
 // "Download image" primary, "Share image" secondary. Share-capable touch device: "Save or share"
-// primary (the OS sheet holds "Save Image" + Instagram), "Download instead" secondary.
+// primary (the OS sheet holds "Save Image" + Instagram), "Download image" secondary.
 // The primary keeps its label while preparing (aria-disabled + spinner, no "Preparing…" swap).
 // A tap on a download button during prep runs once the blob is ready; a tap on share during prep
 // shows the "try again in a moment" message (never await before share()).
@@ -14,23 +14,24 @@ import { buildLook, buildCaptionBlock } from './step-extras.mjs';
 import { detectInAppBrowser } from '../in-app-browser.mjs';
 
 const HINTS = {
-  instagram: 'Tap the ••• menu at the top right, then choose "Open in external browser".',
-  linkedin: 'Tap the ••• menu at the top right, then choose "Open in browser".',
-  facebook: 'Tap the ••• menu at the top right, then choose "Open in browser".',
+  instagram: 'Tap ••• at the top right, then “Open in external browser”.',
+  linkedin: 'Tap ••• at the top right, then “Open in browser”.',
+  facebook: 'Tap ••• at the top right, then “Open in browser”.',
 };
 const userAgent = (deps = {}) => deps.ua ?? (deps.nav ?? globalThis.navigator)?.userAgent;
 const finePointer = (mm = globalThis.matchMedia) => { try { return !!mm?.('(pointer: fine)')?.matches; } catch { return false; } };
 const MIME_NAMES = { 'image/jpeg': 'JPG', 'image/png': 'PNG' };
 // T-073: success line + hashtags to copy (event.hashtags joined by spaces).
 export const hashtagText = (event) => event.hashtags.join(' ');
-const SAVED = (event) => `Saved. Now add ${event.hashtags[0]}`;
-const COPIED = 'Copied. Now paste them.';
-const PRIVACY_NOTE = 'Made on your device. Nothing is uploaded, no tracking, no location data in the file.';
+const SAVED = (event) => `Saved. Post it with ${event.hashtags[0]}`;
+const SHARED = (event) => `Done. Post it with ${event.hashtags[0]}`; // the share sheet doesn't say whether the image was saved or sent
+const COPIED = 'Copied. Paste them into your post.';
+const PRIVACY_NOTE = 'Your photo stays on your device. No tracking, and no location data in the image.';
 
 // One-line notice at the top of the steps for in-app users, so nobody builds a picture and gets stuck.
 export function buildInAppNotice(deps = {}) {
   if (!detectInAppBrowser(userAgent(deps)).inApp) return null;
-  return h('p', { class: 'notice', role: 'status' }, "This in-app browser can't save your share image. ", h('a', { href: '#open-in-browser' }, 'Open this page in your browser first.'));
+  return h('p', { class: 'notice', role: 'status' }, 'You can’t save images inside this app. ', h('a', { href: '#open-in-browser' }, 'Open this page in your browser first.'));
 }
 
 // Fallback panel: no share/download buttons, no export. Copy link, or show the URL to copy by hand.
@@ -46,18 +47,18 @@ function buildFallbackPanel(app, deps) {
     try {
       await nav.clipboard.writeText(href); // throws if clipboard is missing or rejected
       urlBox.hidden = true;
-      status.textContent = 'Link copied';
+      status.textContent = 'Link copied. Paste it into your browser.';
       status.hidden = false;
     } catch {
       urlBox.hidden = false;
       urlBox.focus();
       urlBox.select();
-      status.textContent = 'Could not copy. Select the link below and copy it by hand.';
+      status.textContent = 'Copying didn’t work. Copy the selected link yourself.';
       status.hidden = false;
     }
   });
-  return h('div', { class: 'step' }, h('h2', { class: 'step-title', id: 'open-in-browser' }, 'Open in your browser'),
-    h('p', {}, "This in-app browser can't save images."), h('p', {}, HINTS[app]), copy, urlBox, status);
+  return h('div', { class: 'step' }, h('h2', { class: 'step-title', id: 'open-in-browser' }, 'Open this page in your browser'),
+    h('p', {}, HINTS[app]), copy, urlBox, status);
 }
 
 // deps are injectable for tests: { exportBlob, nav, delay, ua, href, later, matchMedia }
@@ -85,7 +86,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   const info = h('p', { class: 'export-info' });
   const setInfo = (s) => {
     const f = config.formats[s.format];
-    info.textContent = `${MIME_NAMES[f.export.mimeType] ?? f.export.mimeType}, ${f.width} × ${f.height}, ready for Instagram and LinkedIn`;
+    info.textContent = `Fits Instagram and LinkedIn. ${MIME_NAMES[f.export.mimeType] ?? f.export.mimeType}, ${f.width} × ${f.height} pixels.`;
   };
   // T-102: the hashtag row is always there. Idle: the static hint (outside the status paragraph, so it is never announced)
   // + "Copy hashtags". Saved/shared: the status line replaces the hint and `is-saved` makes the button solid.
@@ -108,7 +109,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
       tagBox.hidden = false;
       tagBox.focus();
       tagBox.select();
-      setMsg('Could not copy. Select the hashtags below and copy them by hand.');
+      setMsg('Copying didn’t work. Copy the selected hashtags yourself.');
     }
   });
   // Result row (T-089/T-102): hint or message, "Copy hashtags", or the select-to-copy box, directly above the button.
@@ -125,7 +126,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   // border-box, so a change of the bar's padding is observed too (T-103).
   if (globalThis.ResizeObserver) new ResizeObserver(syncBar).observe(bar, { box: 'border-box' });
   // No scrolling after a result (T-089): "Copy hashtags" sits in the result row beside the message, already in view.
-  const setSaved = () => { setMsg(SAVED(config.event)); setSavedLook(true); syncBar(); };
+  const setSaved = (text = SAVED(config.event)) => { setMsg(text); setSavedLook(true); syncBar(); };
   const setErr = (text) => { errCard.textContent = text; errCard.hidden = !text; };
   const setPreparing = (on) => {
     spinner.hidden = !on;
@@ -140,7 +141,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   const actionSet = () => desktop
     ? { main: 'Download image', mainShares: false, alt: 'Share image', showAlt: shareNow, altShares: true }
     : shareNow
-      ? { main: 'Save or share', mainShares: true, alt: 'Download instead', showAlt: true, altShares: false }
+      ? { main: 'Save or share', mainShares: true, alt: 'Download image', showAlt: true, altShares: false }
       : { main: 'Download image', mainShares: false, alt: '', showAlt: false, altShares: false };
 
   const prep = createPreparer({
@@ -194,7 +195,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   // Re-reads prep.get(): a state change during a pending share drops the result. Returns false if there is none.
   const download = () => {
     const r = prep.get();
-    if (!r) { setMsg('Preparing image… try again in a moment.'); return false; }
+    if (!r) { setMsg('Your image is almost ready. Try again in a moment.'); return false; }
     h('a', { href: r.url, download: r.file.name }).click();
     setSaved();
     return true;
@@ -202,7 +203,7 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
   // A tap while the blob is still building: download waits for the ready blob; share never awaits
   // before share() (activation), so it only gets the "try again" message.
   const tapWhilePreparing = (shares) => {
-    if (shares) setMsg('Preparing image… try again in a moment.');
+    if (shares) setMsg('Your image is almost ready. Try again in a moment.');
     else downloadWhenReady = true;
   };
   // Share with the pre-made file. Both buttons can be the share button (touch primary, desktop secondary).
@@ -213,8 +214,8 @@ export function buildDownloadStep(config, state, fontsReady, deps = {}) {
     let downloaded = true;
     try {
       const res = await shareOrDownload(nav, r.file, () => { downloaded = download(); });
-      if (res.outcome === 'shared') setSaved();
-      else if (res.message && downloaded) setMsg(res.message); // else keep the "Preparing…" message
+      if (res.outcome === 'shared') setSaved(SHARED(config.event));
+      else if (res.message && downloaded) setMsg(res.message); // else keep the "almost ready" message
     } finally {
       busy = false;
       primary.disabled = secondary.disabled = false;

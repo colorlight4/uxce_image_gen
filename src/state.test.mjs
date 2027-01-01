@@ -12,7 +12,7 @@ for (const p of ['pre', 'live', 'post']) {
   const { s, sc } = scene(p);
   assert.equal(s.phase, p); assert.equal(s.phaseIsTest, true);
   assert.equal(sc.texts.headline, config.phases[p].headline);
-  assert.equal(sc.texts.tagline, config.phases[p].taglines[0]);
+  assert.equal(sc.texts.tagline, config.phases[p].taglines[1]); // middle of 3 lines (T-119)
   assert.equal(s.imageId, config.phases[p].defaultImage);
 }
 assert.equal(scene(null).s.phaseIsTest, false);
@@ -67,7 +67,7 @@ assert.equal(phasePatch(config, pst({ phase: 'live', imageId: 'audience' }), at(
 
 // pre -> live while on pre's default image: swap to live's default, reset tagline and crops.
 assert.deepEqual(phasePatch(config, pst({}), at(L, 0)), {
-  phase: 'live', taglineIndex: 0, crops: {}, imageId: 'audience',
+  phase: 'live', taglineIndex: 1, crops: {}, imageId: 'audience',
 });
 
 // pre -> live with an upload: photo is kept (no imageId key).
@@ -84,8 +84,16 @@ assert.equal('crops' in chosen, false);
 
 // Stale state jumping two phases at once lands on post's default.
 assert.deepEqual(phasePatch(config, pst({}), at(P, 0)), {
-  phase: 'post', taglineIndex: 0, crops: {}, imageId: 'schedule',
+  phase: 'post', taglineIndex: 1, crops: {}, imageId: 'schedule',
 });
+
+// T-119: the starting line is the middle one, for any line count; phasePatch uses the NEW phase's count.
+const withLines = (n) => { const c = structuredClone(config); c.phases.pre.taglines = Array.from({ length: n }, (_, i) => `Line ${i}`); return c; };
+assert.deepEqual([1, 2, 3, 4, 5].map((n) => initialState(withLines(n), at(L, -1), null).taglineIndex), [0, 0, 1, 1, 2]);
+const live5 = structuredClone(config); live5.phases.live.taglines = ['a', 'b', 'c', 'd', 'e'];
+assert.equal(phasePatch(live5, pst({}), at(L, 0)).taglineIndex, 2); // pre (3 lines) -> live (5 lines)
+const pre5 = structuredClone(config); pre5.phases.pre.taglines = ['a', 'b', 'c', 'd', 'e'];
+assert.equal(phasePatch(pre5, pst({ phase: 'live' }), at(L, -1)).taglineIndex, 2); // live (3 lines) -> pre (5 lines)
 
 // resolveFeatures: global toggles are the baseline; the phase's features{} overrides per key, in either direction.
 const fcfg = (global, liveFeatures) => ({ features: global, phases: { pre: { features: {} }, live: { features: liveFeatures } } });

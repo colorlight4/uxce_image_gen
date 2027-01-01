@@ -16,17 +16,17 @@
   "phases": {
     "pre": {
       "defaultImage": "sketching",
-      "taglines": ["I'll be pitching at", "Can't wait for", "See you at"],
+      "taglines": ["I’ll be pitching at", "Can’t wait for", "See you at"],
       "features": {}
     },
     "live": {
       "defaultImage": "audience",
-      "taglines": ["I'm at", "I'm pitching at right now", "Join my session at"],
+      "taglines": ["I’m at", "I’m pitching at", "Join my session at"],
       "features": {}
     },
     "post": {
       "defaultImage": "schedule",
-      "taglines": ["I've pitched at", "Made friends at", "Had fun at"],
+      "taglines": ["I pitched at", "Made friends at", "Had fun at"],
       "features": {}
     }
   },

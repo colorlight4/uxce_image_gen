@@ -26,7 +26,7 @@ assert.equal(heading(), 'The config is not valid');
 // T-109: no file name = a load failure (e.g. a deploy went live during the load); a visitor must not be told to fix the config
 const { showConfigBanner } = await import('./ui/banner.mjs');
 showConfigBanner(app, ['config/2027.json: could not be loaded (HTTP 404)']);
-assert.equal(heading(), 'The page could not be loaded');
+assert.equal(heading(), 'The page didn’t load');
 // T-114: the version is the last line of the banner, and left out when there is none
 const lastLine = () => app.kids[0].kids.at(-1);
 assert.equal(lastLine().tag, 'ul', 'no version: the error list stays last');

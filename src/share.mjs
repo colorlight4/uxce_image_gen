@@ -18,7 +18,7 @@ export async function shareOrDownload(nav, file, download) {
   } catch (e) {
     if (e?.name === 'AbortError') return { outcome: 'cancelled' };
     download();
-    return { outcome: 'fallback', message: 'Sharing did not work, so the image was downloaded instead.' };
+    return { outcome: 'fallback', message: 'Sharing didn’t work, so we downloaded the image.' };
   }
 }
 

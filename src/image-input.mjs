@@ -7,8 +7,8 @@ export function fitEdge(w, h, max = MAX_EDGE) {
   return { width: Math.round(w * k), height: Math.round(h * k) };
 }
 
-export const HEIC_MESSAGE = 'This HEIC photo could not be read in this browser. Open this page in Safari (iOS 17+), or set your camera to JPEG and try again.';
-export const GENERIC_MESSAGE = 'Could not read this image. Please try a JPEG or PNG.';
+export const HEIC_MESSAGE = 'This browser can’t open HEIC photos. Use Safari, or choose a JPEG or PNG.';
+export const GENERIC_MESSAGE = 'This file didn’t open. Choose a JPEG or PNG photo.';
 
 // Pure: user-facing decode-error text. HEIC/HEIF by MIME type or extension (type is often empty on desktop).
 export function decodeErrorMessage(file) {

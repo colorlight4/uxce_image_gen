@@ -11,7 +11,7 @@ assert.equal(decodeErrorMessage({ name: 'photo.heif', type: '' }), HEIC_MESSAGE)
 assert.equal(decodeErrorMessage({ name: 'upload', type: 'image/heic' }), HEIC_MESSAGE);
 assert.equal(decodeErrorMessage({ name: 'upload', type: 'image/heif' }), HEIC_MESSAGE);
 assert.match(HEIC_MESSAGE, /HEIC/);
-assert.match(HEIC_MESSAGE, /Open this page in Safari/);
+assert.match(HEIC_MESSAGE, /Use Safari, or choose a JPEG or PNG/);
 assert.equal(decodeErrorMessage({ name: 'broken.jpg', type: 'image/jpeg' }), GENERIC_MESSAGE);
 assert.equal(decodeErrorMessage({ name: 'broken.png', type: '' }), GENERIC_MESSAGE);
 assert.equal(decodeErrorMessage({}), GENERIC_MESSAGE);

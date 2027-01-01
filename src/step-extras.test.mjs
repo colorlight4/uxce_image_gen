@@ -54,7 +54,7 @@ assert.equal(st.get().variant, 'default');
 // caption block: filled, custom tagline, upload alt, copy + fallback
 const cap = buildCaptionBlock(fx, st);
 const [ta, alt] = cap.all().filter((e) => e.tag === 'textarea');
-assert.equal(ta.value, `I'm at UXcamp Europe 2027 — #uxce27 #uxcampeurope · uxcampeurope.org`);
+assert.equal(ta.value, `I'm pitching at right now UXcamp Europe 2027 — #uxce27 #uxcampeurope · uxcampeurope.org`);
 assert.equal(alt.value, fx.images.find((i) => i.id === 'audience').alt);
 st.set({ taglineIndex: -1, texts: { customTagline: 'Hello from me' }, upload: { close() {} } });
 assert.ok(ta.value.startsWith('Hello from me UXcamp'));

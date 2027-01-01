@@ -1,23 +1,24 @@
-/* Design tokens (044 look): white page, one bar in the year colour, grey stage, light mode only. The year colour
-   (--accent, set from config by src/theme.mjs together with --ink/--paper and the fonts) appears only in the
-   bar on top and in the picture; everything else is ink, grey and white. --bar is the bar's height. */
-:root { color-scheme: light; --bg: #fff; --fg: #141414; --muted: #555; --line: #767676; --border: #d6d6d6; --focus: #0b57d0; --err: #b00020; --warn: #8a5200; --r-md: 8px; --r-lg: 8px;
-  --bar: 8px; --stage: #f2f2f2; --surface: #f5f5f5; --hair: #dedede;
-  --shadow-pic: 0 1px 2px rgb(0 0 0 / .1), 0 10px 24px -12px rgb(0 0 0 / .28); } /* the only shadow: under the picture */
-@supports (color: color-mix(in oklab, red, blue)) { :root { --surface: color-mix(in oklab, var(--ink, var(--fg)) 4%, var(--bg)); } } /* plain hex above: iOS Safari 16.0-16.1 has no color-mix */
+/* Design tokens ("Leise" look, T-122): white page, warm ink, light grey stage and tiles, system font, light mode only. The year
+   colour (--accent, set from config by src/theme.mjs together with --ink/--paper) appears only in the bar on top, in the
+   picture and as a trace in the picture's shadow. The brand fonts are for the picture only. --bar is the bar's height. */
+:root { color-scheme: light; --bg: #fff; --fg: #37352f; --fg-hover: #4a4841; --muted: #73716b; --line: #767676; --border: #d6d6d6; --focus: #0b57d0; --err: #b00020; --r-md: 10px; --r-tile: 12px;
+  --bar: 8px; --stage: #f7f6f3; --surface: #f5f5f5; --hair: #e9e8e4;
+  --shadow-pic: 0 0 0 .5px rgb(0 0 0 / .05), 0 2px 5px rgb(40 40 20 / .07), 0 18px 34px -16px rgb(0 0 0 / .4); }
+@supports (color: color-mix(in oklab, red, blue)) { :root { /* plain values above: iOS Safari 16.0-16.1 has no color-mix */
+  --surface: color-mix(in oklab, var(--ink, var(--fg)) 4%, var(--bg));
+  --shadow-pic: 0 0 0 .5px rgb(0 0 0 / .05), 0 2px 5px rgb(40 40 20 / .07), 0 18px 34px -16px color-mix(in srgb, color-mix(in oklab, var(--accent) 45%, #000) 45%, transparent); } }
 * { box-sizing: border-box; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; } /* safety net: slider, links, url-box, summary */
-/* T-079: pinned phone preview height. --pin-h = canvas height; --pin-extra = crop slider row when shown. */
+/* T-079: --pin-h = poster height on phones; --pin-extra = room for the button or slider under the picture (desktop). */
 :root { --pin-h: clamp(180px, 33vh, 280px); --pin-extra: 0px; }
 @supports (height: 1svh) { :root { --pin-h: clamp(180px, 33svh, 280px); } } /* svh: stays put while Safari's toolbar moves */
-html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 1rem + 8px); }
+html { scroll-padding-top: 1rem; }
 @media (max-width: 899px) { html, body { overscroll-behavior-y: none; } } /* Safari bounces past the end and snaps back (T-117) */
-@media (min-width: 900px) { html { scroll-padding-top: 1rem; } }
-body { margin: 0; padding-top: var(--bar); font: 15px/1.5 var(--font-body, system-ui, sans-serif); background: var(--bg); color: var(--fg); }
+body { margin: 0; padding-top: var(--bar); font: 15px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background: var(--bg); color: var(--fg); }
 body::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--bar); background: var(--accent); z-index: 9; } /* the year colour bar; scrolls away with the header (iOS Safari lets the page show behind its address area, a fixed bar would cut the header in half) */
 main { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem 1rem; }
-h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; margin: .5rem 0 .125rem; }
-.subtitle { margin: 0 0 .75rem; font-size: .875rem; color: var(--muted); }
+h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; margin: .5rem 0 .125rem; }
+.subtitle { margin: 0 0 .75rem; font-size: .875rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .intro { margin-bottom: .5rem; }
 /* #loading lives in boot.css (T-092). The page fades in once, when it is complete (app, header, footer together). */
 #app:not([hidden]), .site-header, .site-footer { animation: page-in .25s ease-out; }
@@ -31,14 +32,24 @@ h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.
 .site-footer p { margin: 0; display: flex; flex-wrap: wrap; column-gap: 1.25rem; align-items: center; } /* whole items wrap; no separators to dangle */
 .site-footer a { display: inline-block; line-height: 44px; color: var(--muted); text-decoration-color: var(--hair); text-underline-offset: 3px; }
 .site-footer a:hover { color: var(--fg); }
-/* T-071/T-079 layout. Phones: #preview is pinned (sticky), full-bleed, opaque, canvas height = --pin-h. */
-#preview { position: sticky; top: 0; z-index: 5; background: var(--stage); margin-inline: -1.25rem; padding: .5rem 1.25rem 0; }
-#preview .preview-canvas { max-width: none; width: min(100%, calc(var(--pin-h) * var(--ar, .8))); margin: 0 auto .5rem; }
-#preview .crop-control { margin-bottom: .25rem; }
-html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
-/* Short viewports (landscape): only the canvas is pinned, the slider scrolls away. */
-@media (max-height: 499px) { html:has(#preview .crop-control:not([hidden])) { --pin-extra: 0px; } #preview { display: contents; } .preview { position: sticky; top: 0; z-index: 5; background: var(--stage); margin-inline: -1.25rem; padding: .5rem 1.25rem 0; } }
-/* T-083 phones (< 900px): header row (logo left, "Make your / share image" right), H1 only for screen readers (the header text is aria-hidden). */
+/* #preview holds: .rail (phones: one poster per line), .preview (the big picture), .under (dots, hint, "Move or zoom photo"),
+   .crop-control (zoom slider + "Done"). The slider shows only in the move mode (T-121), so these rules read the mode from it. */
+#preview { z-index: 5; margin-inline: -1.25rem; }
+.preview-canvas { touch-action: pan-y; display: block; height: auto; border-radius: 4px; box-shadow: var(--shadow-pic); }
+.preview-canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: 8px; } /* outside the ring of the move mode */
+#preview:has(.crop-control:not([hidden])) .preview-canvas { touch-action: none; cursor: move; box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px var(--fg); }
+.under { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.adjust, .adjust-done { position: relative; border: 0; font: inherit; font-size: .9375rem; font-weight: 600; line-height: 1; height: 36px; cursor: pointer; transition: transform .15s ease-out; }
+.adjust { padding: 0 14px; color: var(--fg); background: #fff; border-radius: 9px; box-shadow: 0 1px 3px rgb(0 0 0 / .16); }
+.adjust-done { min-width: 64px; color: #fff; background: var(--fg); border-radius: 10px; }
+.adjust::after, .adjust-done::after { content: ""; position: absolute; inset: -6px 0; } /* 44px hit area */
+.adjust:active, .adjust-done:active { transform: scale(.97); }
+@media (hover: hover) { .adjust:hover { background: #fbfaf8; } }
+.crop-control { display: flex; align-items: center; gap: .75rem; max-width: 24rem; }
+.crop-control input { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--fg); }
+.crop-control[hidden], .adjust[hidden], .rail[hidden], .dots[hidden], .hint[hidden] { display: none; } /* the display rules would otherwise beat the hidden attribute */
+.step { border: 0; padding: 0; margin: 0 0 1.5rem; display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; }
+/* T-083 phones (< 900px): header row (logo left, "Make your share image" right), H1 only for screen readers (the header text is aria-hidden). */
 .header-meta { display: none; }
 .cta-bar { display: contents; } /* desktop and short landscape: the button stays in the flow; order keeps button, share, message, rest */
 .cta-bar > :not(.btn) { order: 1; }
@@ -49,81 +60,99 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
   .intro h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .subtitle { display: none; }
   .intro { margin: 0; }
-  .site-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; padding: 0 1.25rem; }
+  .site-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 54px; padding: 0 1.25rem; }
   .site-header a { display: inline-flex; align-items: center; }
-  .header-meta { display: block; font-size: .875rem; line-height: 1.25; font-weight: 700; color: var(--fg); white-space: pre-line; text-align: right; }
-  .step:has(.photos) { margin-bottom: 1.5rem; }
-  .step:has(.choice-row) { margin-bottom: 1rem; }
-  #steps { max-width: 30rem; margin-inline: auto; padding-top: 1rem; } /* tablets in portrait: one comfortable column; air under the pinned stage */
+  .site-logo img { height: 36px; }
+  .header-meta { display: block; font-size: .875rem; line-height: 1.25; font-weight: 600; white-space: nowrap; }
+  .step-photo, .step-line { margin-bottom: 12px; }
+  #steps { max-width: 30rem; margin-inline: auto; padding-top: 4px; } /* tablets in portrait: one comfortable column */
+  /* the page-white strip carries the grey stage as a rounded ::before, so the page edge stays white */
+  #preview { position: relative; background: var(--bg); padding: 12px 1.25rem 20px; overflow: clip; } /* clip: shadows stop at the stage edge; unlike hidden it cannot be scrolled */
+  #preview::before { content: ""; position: absolute; inset: 0 .75rem 8px; background: var(--stage); border-radius: 20px; z-index: -1; }
+  /* T-120 swipe rail. --card-w: the poster's width from its height and the format (--ar, set by the scripts). */
+  .rail, .preview-canvas { --card-w: min(var(--pin-h) * var(--ar, .8), 100vw - 3.5rem); }
+  .rail { position: relative; display: flex; gap: 14px; margin: 0 -8px -18px; padding: 6px calc(50% + 8px - var(--card-w) / 2) 34px; border-radius: 16px; /* 8px: 50% leaves out the margins; the bottom padding keeps the shadow visible */
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; } /* Safari before 18.2 */
+  .card { position: relative; flex: none; scroll-snap-align: center; cursor: pointer; }
+  .card input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+  .card canvas { display: block; width: var(--card-w); aspect-ratio: var(--ar, .8); border-radius: 8px; box-shadow: var(--shadow-pic); transition: transform .22s ease-out, opacity .22s; }
+  .card:not(.on) canvas { transform: scale(.93); opacity: .7; }
+  .card:has(input:focus-visible) canvas { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .under { position: relative; min-height: 32px; margin-bottom: 2px; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 7px; height: 7px; border-radius: 9px; background: #c6c3bb; transition: width .2s, background-color .2s; }
+  .dots i.on { width: 20px; background: var(--fg); }
+  .hint { margin: 0; font-size: .875rem; color: var(--muted); }
+  .under:has(.adjust:not([hidden])) .hint { display: none; }
+  .adjust { height: 32px; font-size: .875rem; }
+  /* The big picture takes the rail's place in the move mode and for an own text (the rail has no poster for it). */
+  .preview-canvas { width: var(--card-w); margin: 6px auto 0; }
+  #preview:not(:has(.crop-control:not([hidden]), .rail[hidden])) .preview-canvas { display: none; }
+  #preview:has(.crop-control:not([hidden])) :is(.rail, .under) { display: none; }
+  .crop-control { min-height: 50px; margin: 8px auto -9px; padding-inline: .5rem; }
+  /* The rail replaces the text list, except when an own text can be written; optional text fields stay. */
+  .step-line:not(:has(input[type="text"])), .step-line:not(:has(> input[type="text"])) .choice-row { display: none; }
 }
-/* Phones in portrait: pinned stage with 14px padding, button bar fixed at the bottom. Short landscape (< 500px high) skips this. */
+@media (max-width: 349px) { .header-meta { white-space: pre-line; text-align: right; line-height: 1.2; } }
+/* Phones in portrait: pinned stage, button bar fixed at the bottom. Short landscape (< 500px high) skips this: everything scrolls. */
 @media (max-width: 899px) and (min-height: 500px) {
-  :root { --pin-h: clamp(160px, 26svh, 230px);
+  :root { --pin-h: clamp(150px, 100svh - 392px, 420px); /* 392px: header 62, stage around the poster 88, photo row 94, button bar 148 */
     --bar-pad: max(14px, env(safe-area-max-inset-bottom, 34px)); /* the largest safe area, never the current one (T-118) */ }
-  html:has(#preview .crop-control:not([hidden])) { --pin-h: clamp(160px, 26svh, 220px); --pin-extra: 48px; }
-  html { scroll-padding-top: calc(var(--pin-h) + var(--pin-extra) + 74px); /* stage bottom (14 + canvas + slider + 24) plus the step label above the focused row */ scroll-padding-bottom: calc(calc(var(--bar-h, 66px) + var(--bar-pad)) + 8px); }
+  html { scroll-padding-top: calc(var(--pin-h) + 96px); /* the pinned stage (88px + poster) and some air */ scroll-padding-bottom: calc(var(--bar-h, 66px) + var(--bar-pad) + 8px); }
   /* constant: the largest safe area, not the current one, so Safari's sliding toolbar does not change the page length (T-115) */
   body { padding-bottom: calc(var(--bar-h, 66px) + var(--bar-pad)); }
-  /* the page-white pinned strip carries the grey stage as a rounded ::before, so the page edge stays white */
-  #preview { background: var(--bg); padding: 14px 1.25rem 24px; overflow: clip; } /* clip: the picture's shadow stops at the stage edge; unlike hidden it keeps sticky working */
-  #preview::before { content: ""; position: absolute; inset: 0 .75rem 10px; background: var(--stage); border-radius: 16px; z-index: -1; }
-  #preview .preview-canvas { margin: 0 auto; }
-  #preview .crop-control { margin: 4px auto -8px; padding-inline: .5rem; }
-  #steps { padding-top: .375rem; }
-  .dropzone.is-uploaded { overflow: visible; }
-  .upload-tile-change { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; background: rgb(20 20 20 / .82); color: #fff; font-size: .75rem; border-radius: 0 0 8px 8px; }
-  .cta-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; gap: .5rem; padding: 10px max(20px, calc((100% - 30rem) / 2)) var(--bar-pad); background: var(--bg); border-top: 1px solid var(--hair); }
+  #preview { position: sticky; top: 0; }
+  #preview:has(.error-card) { position: relative; } /* with a missing-file message the stage is too tall to pin: the photo row would stay behind it */
+  .cta-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; gap: .5rem; padding: 10px max(20px, calc((100% - 30rem) / 2)) var(--bar-pad); background: var(--bg); }
   .cta-bar > :not(.btn) { order: 0; } /* error card, hashtag row, button: top to bottom */
   .cta-bar > p { margin: 0; }
 }
-.step { border: 0; padding: 0; margin: 0 0 1.5rem; display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; }
 .step legend { font-size: 1rem; font-weight: 700; color: var(--fg); margin-bottom: .625rem; padding: 0; }
 .format-picker legend { font-weight: 500; font-size: .8125rem; color: var(--muted); margin-bottom: .5rem; padding: 0; }
 .choice { position: relative; display: flex; flex-direction: column; gap: .25rem; min-height: 44px; min-width: 44px; cursor: pointer; }
 .choice input { position: absolute; opacity: 0; inset: 0; }
 /* Photos: one row of four. .photos only passes its tiles up to the fieldset grid, so the upload tile is the next cell. */
-.step:has(.photos) { display: grid; grid-template-columns: repeat(4, minmax(0, 6.5rem)); } /* capped: tiles stay thumbnail-sized on wide phones and tablets */
+.step-photo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .choices.photos { display: contents; }
-.step:has(.photos) .upload-error { grid-column: 1 / -1; }
-.choice img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-md); background: var(--paper, var(--bg)); }
+/* Chosen photo (and an own one): an ink ring with the picture shrunk inside it, a shape change, not colour alone; no layout shift. */
+.choice-image, .dropzone { border-radius: var(--r-tile); transition: box-shadow .18s ease-out, background-color .15s ease-out; }
+.choice-image img, .upload-thumb { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: var(--paper, var(--bg)); clip-path: inset(0 round var(--r-tile)); transition: clip-path .18s ease-out, transform .15s ease-out; }
+.choice-image:has(input:checked), .dropzone.is-uploaded { box-shadow: inset 0 0 0 2.5px var(--fg); }
+.choice-image:has(input:checked) img, .upload-thumb { clip-path: inset(5px round 8px); }
+.choice-image:active img { transform: scale(.97); }
+@media (hover: hover) { .choice-image:not(:has(input:checked)):hover img { transform: scale(1.03); } }
 .choice-text { flex-direction: row; align-items: center; width: 100%; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: var(--r-md); }
 .choice-text:has(input:checked) { border-color: var(--fg); border-width: 2px; padding: calc(.6rem - 1px) calc(.9rem - 1px); }
 @media (hover: hover) { .choice-text:hover { border-color: var(--fg); } }
-/* selected photo: 2px gap + 2px ink ring (a shape change, not colour alone; no layout shift) */
-.choice-image:has(input:checked) img { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
-.choice:has(input:focus-visible) img, .choice-text:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 5px; }
+.choice-image:has(input:focus-visible), .choice-text:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; } /* on the tile: clip-path would cut it off the picture */
 .banner { border: 1px solid var(--err); background: color-mix(in srgb, var(--err) 6%, var(--bg)); padding: 1rem; border-radius: var(--r-md); }
 .banner code { white-space: pre-wrap; word-break: break-word; }
-#preview:has(.crop-control:not([hidden])) .preview-canvas { touch-action: none; } /* own photo: drag and pinch */
-.preview-canvas { touch-action: pan-y; display: block; width: 100%; max-width: 24rem; height: auto; margin: 1rem auto; border-radius: 0; box-shadow: var(--shadow-pic); }
-.error-card, .notice { background: var(--bg); border: 1px solid var(--err); border-radius: var(--r-md); padding: .75rem 1rem; margin: .5rem 0; }
-.error-card { background: color-mix(in srgb, var(--err) 6%, var(--bg)); }
-.notice { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 6%, var(--bg)); }
-.notice a { display: inline-block; line-height: 44px; } /* 44px target for the inline link */
+.error-card { background: color-mix(in srgb, var(--err) 6%, var(--bg)); border: 1px solid var(--err); border-radius: var(--r-md); padding: .75rem 1rem; margin: .5rem 0; }
+.notice { background: var(--stage); border-radius: 12px; padding: 12px 14px; margin: .5rem 0; font-size: .9375rem; line-height: 1.45; }
+.notice a { display: inline-block; line-height: 44px; font-weight: 600; color: var(--fg); } /* 44px target for the inline link */
 .phase-hint { display: inline-block; margin: .5rem 0; padding: .2rem .7rem; border: 1px solid var(--border); background: color-mix(in srgb, var(--fg) 5%, var(--bg)); border-radius: 999px; font-weight: 500; font-size: .875rem; }
-.step-title { font: inherit; width: 100%; margin: 0; } /* the legend sets the look */
-.btn { min-height: 44px; min-width: 44px; padding: .6rem 1.25rem; font: inherit; font-weight: 700; color: var(--bg); background: var(--fg); border: 1px solid var(--fg); border-radius: var(--r-md); cursor: pointer; transition: background-color .15s ease-out; }
+.step-title { font: inherit; font-weight: 600; width: 100%; margin: 0; } /* the title of the in-app browser panel */
+.step-title ~ p { margin: 0 0 12px; }
+.btn { min-height: 44px; min-width: 44px; padding: .6rem 1.25rem; font: inherit; font-weight: 700; color: var(--bg); background: var(--fg); border: 1px solid var(--fg); border-radius: var(--r-md); cursor: pointer; transition: background-color .15s ease-out, transform .15s ease-out; }
+.btn:active { transform: scale(.97); }
 .btn-secondary { color: var(--fg); background: none; border: 0; border-radius: var(--r-md, 6px); text-decoration: underline; min-height: 44px; margin: 0 auto; font-weight: 700; }
 .btn-small { font-size: .875rem; margin: 0; }
 .url-box { width: 100%; min-height: 44px; font: inherit; color: var(--fg); background: var(--bg); padding: .4rem .6rem; border: 1px solid var(--line); border-radius: var(--r-md); }
 /* T-089 hover: the ink fill only for filled buttons. Text buttons (.btn-secondary) keep their ink text and get a light
    surface tint + thicker underline; before, they took the ink fill too and their text vanished (ink on ink). */
-@media (hover: hover) { .btn:not(.btn-secondary):hover { background: #2a2a2a; border-color: #2a2a2a; } }
+@media (hover: hover) { .btn:not(.btn-secondary):hover { background: var(--fg-hover); border-color: var(--fg-hover); } }
 @media (hover: hover) { .btn-secondary:hover { background: var(--surface); text-decoration-thickness: 2px; } }
 .btn:disabled { opacity: .6; cursor: progress; }
 .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .preview-caption { max-width: 24rem; margin: -.25rem auto 1rem; font-size: .8125rem; color: var(--muted); }
+#preview .preview-caption { margin: .5rem auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
-.crop-control { display: flex; align-items: center; gap: .75rem; max-width: 24rem; margin: 0 auto 1rem; }
-.crop-control[hidden] { display: none; } /* display:flex below would otherwise beat the hidden attribute */
-.crop-control input { flex: 1; min-height: 44px; accent-color: var(--fg); }
-.preview-canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-
 .choices { display: flex; flex-wrap: wrap; gap: .75rem; }
-/* Upload tile: the fourth photo tile. Idle = icon above the label on --stage; uploaded = thumbnail with ring + "Change" (T-076). */
-.dropzone { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; aspect-ratio: 1; min-width: 44px; padding: .25rem; text-align: center; font-size: .75rem; font-weight: 500; line-height: 1.25; color: var(--fg); background: var(--stage); border-radius: var(--r-md); cursor: pointer; transition: background-color .15s ease-out; }
+/* Upload tile: the fourth photo tile. Idle = plus above the label on --stage; uploaded = thumbnail with the ring of a chosen photo, "Change" on it (T-076). */
+.dropzone { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; aspect-ratio: 1; min-width: 44px; padding: .25rem; text-align: center; font-size: .75rem; font-weight: 600; line-height: 1.25; color: var(--fg); background: var(--stage); cursor: pointer; }
 .dropzone .icon { width: 22px; height: 22px; }
 .dropzone-idle { display: flex; flex-direction: column; align-items: center; gap: .125rem; }
 .dropzone:has(#upload-input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -133,20 +162,19 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .dropzone.is-dragover .dropzone-idle { display: none; }
 .dropzone.is-dragover .dropzone-active { display: inline; }
 .upload-error:empty { display: none; }
-.upload-error:not(:empty) { border: 1px solid var(--err); border-radius: var(--r-md); padding: .75rem 1rem; background: color-mix(in srgb, var(--err) 6%, var(--bg)); }
+.upload-error:not(:empty) { grid-column: 1 / -1; margin: 0; border: 1px solid var(--err); border-radius: var(--r-md); padding: .75rem 1rem; background: color-mix(in srgb, var(--err) 6%, var(--bg)); }
 .choice-format:has(input:checked) span::before { content: "✓ " / ""; } /* selection not by colour alone */
-/* Taglines: big lines in the poster's type (capitals come from CSS, the text stays in normal spelling) with a slim radio
-   marker. The real radio stays in the DOM, invisible but focusable (.choice input); the marker is the row's ::before. */
-.step:has(.choice-row) { gap: 0; }
-.step:has(.choice-row) legend { margin-bottom: 0; } /* the 44px row already brings the 10px gap */
-.choice-row { flex-direction: row; align-items: center; justify-content: flex-start; gap: .625rem; width: 100%; min-height: 44px; padding: 0; }
-.choice-row > span { font: 900 1.25rem/1.2 var(--font-heading); text-transform: uppercase; color: var(--muted); }
-.choice-row::before { content: ""; box-sizing: border-box; flex: none; width: 16px; height: 16px; border: 1.5px solid var(--line); border-radius: 50%; }
-.choice-row:has(input:checked) > span { color: var(--fg); }
-.choice-row:has(input:checked)::before { border-color: var(--fg); background: radial-gradient(circle, var(--fg) 0 3.5px, transparent 4px); }
-.choice-row:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: -3px; }
-@media (hover: hover) { .choice-row:hover > span { color: var(--fg); } .choice-row:hover::before { border-color: var(--fg); } }
-.step:has(.choice-row) > input[type="text"] { margin-top: .5rem; }
+/* Text rows (desktop; on phones only with an own text, T-120): the chosen one is white with an ink ring and a check mark. The real
+   radio stays in the DOM, invisible but focusable (.choice input); the mark is the row's ::before, moved to the right. */
+.step-line { gap: 8px; }
+.choice-row { flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 46px; padding: 0 14px; border-radius: 12px; background: var(--stage); transition: background-color .12s; }
+.choice-row > span { font-size: 1rem; font-weight: 500; line-height: 1.3; }
+.choice-row::before { content: ""; flex: none; width: 18px; height: 18px; }
+.choice-row:has(input:checked) { background: var(--bg); box-shadow: inset 0 0 0 2.5px var(--fg); }
+.choice-row:has(input:checked) > span { font-weight: 600; }
+.choice-row:has(input:checked)::before { background: var(--fg); -webkit-mask: url(check.svg) center / contain no-repeat; mask: url(check.svg) center / contain no-repeat; }
+.choice-row:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) { .choice-row:not(:has(input:checked)):hover { background: #efede8; } }
 
 /* M3 text inputs + step-3 extras */
 .field { display: flex; flex-direction: column; gap: .25rem; width: 100%; font-weight: 700; }
@@ -166,8 +194,7 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .choice-text.choice-format:has(input:focus-visible) { outline-offset: 0; }
 
 /* M6b T-070: one full-width primary, small secondary, spinner in the primary, info line */
-.btn-primary { font-weight: 700; width: 100%; min-height: 52px; font-size: 1rem; border-radius: var(--r-lg); display: inline-flex; align-items: center; justify-content: center; gap: .6rem; transition: background-color .15s ease-out, filter .15s ease-out; } /* ink fill + --bg text come from .btn */
-.btn-primary:active { filter: brightness(.95); }
+.btn-primary { font-weight: 600; width: 100%; min-height: 52px; font-size: 1rem; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: .6rem; } /* ink fill + --bg text come from .btn */
 .btn-icon { display: inline-flex; }
 /* T-091: icon and spinner share one 24px cell; while preparing the spinner replaces the icon, so the label never shifts
    (before, the spinner was appended after the label and the centred content moved ~12px left on every change). */
@@ -179,28 +206,26 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 .btn-spinner { width: 1em; height: 1em; border: .15em solid currentColor; border-right-color: transparent; border-radius: 50%; animation: btn-spin .8s linear infinite; }
 .btn-spinner[hidden] { display: none; }
 @keyframes btn-spin { to { transform: rotate(360deg); } }
-.export-info { margin: .5rem 0 0; font-size: .8125rem; color: var(--muted); }
+.export-info { margin: .5rem 0 0; font-size: .8125rem; font-variant-numeric: tabular-nums; text-wrap: pretty; color: var(--muted); }
 /* T-089/T-102 hashtag row: always shown directly above the button. Idle: hint + "Copy hashtags" (text button). After a
    save/share `is-saved` turns the button solid ink. The button keeps a 44px hit area at every size. */
-.export-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: .75rem; width: 100%; min-width: 0; min-height: 44px; padding: 0 .25rem 0 .875rem; background: var(--stage); border-radius: var(--r-md); font-size: .875rem; }
+.export-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: .75rem; width: 100%; min-width: 0; min-height: 44px; font-size: .875rem; }
 .export-result p { flex: 1 1 8rem; margin: 0; }
-.export-result .btn-small { position: relative; min-height: 44px; margin: 0; padding: 0 .75rem; }
+.export-result .btn-small { position: relative; min-height: 44px; margin: 0; padding: 0 0 0 .75rem; font-weight: 600; text-decoration-color: #c9c7c1; }
 .export-result .url-box { flex-basis: 100%; margin-bottom: .5rem; }
-.export-result.is-saved .btn-small { min-height: 34px; margin: 5px 2px 5px 0; background: var(--fg); color: #fff; text-decoration: none; border-radius: 6px; }
-.export-result.is-saved .btn-small:hover { background: #2a2a2a; }
+.export-result.is-saved .btn-small { min-height: 34px; margin: 5px 0; padding-right: .75rem; background: var(--fg); color: #fff; text-decoration: none; }
+.export-result.is-saved .btn-small:hover { background: var(--fg-hover); }
 .export-result.is-saved .btn-small::after { content: ""; position: absolute; inset: -5px 0; }
 .export-info + .export-info { margin-top: .25rem; } /* privacy line sits tighter under the format info */
 
-/* M6b T-076: uploaded photo tile (the drop zone's selected face): thumbnail with the photo-tile ring, "Change" below.
-   "Your photo" stays for screen readers only (the thumbnail is decorative). */
-.dropzone.is-uploaded { color: var(--muted); padding: 0; background: none; justify-content: flex-start; aspect-ratio: auto; }
-.upload-thumb { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-md); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
+/* M6b T-076: uploaded photo tile (the drop zone's selected face). "Your photo" stays for screen readers only (the thumbnail is decorative). */
+.dropzone.is-uploaded { padding: 0; background: none; justify-content: flex-start; aspect-ratio: auto; }
 .upload-thumb[hidden] { display: none; }
 .dropzone.is-uploaded .dropzone-idle, .dropzone.is-uploaded .dropzone-active { display: none; }
 .upload-tile-label, .upload-tile-change { display: block; }
 .upload-tile-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .upload-tile-label[hidden], .upload-tile-change[hidden] { display: none; }
-.upload-tile-change { margin-top: .375rem; text-decoration: underline; }
+.upload-tile-change { position: absolute; left: 5px; right: 5px; bottom: 5px; background: rgb(20 20 20 / .82); color: #fff; text-decoration: underline; border-radius: 0 0 8px 8px; }
 .dropzone.is-dragover.is-uploaded .upload-thumb, .dropzone.is-dragover.is-uploaded .upload-tile-label, .dropzone.is-dragover.is-uploaded .upload-tile-change { display: none; }
 
 /* T-082 desktop (last block of the layout rules, so it wins over the base rules above): the picture sits on a sticky stage
@@ -208,41 +233,44 @@ html:has(#preview .crop-control:not([hidden])) { --pin-extra: 56px; }
 @media (min-width: 900px) {
   .site-header { padding-top: 1.25rem; }
   .site-logo img { height: 48px; }
-  h1 { font: 900 2.75rem/1 var(--font-heading); text-transform: uppercase; letter-spacing: -.005em; margin: 0 0 .75rem; }
-  .subtitle { font-size: 1rem; color: var(--fg); margin: 0; }
-  .intro { margin-bottom: 2.25rem; }
+  h1 { font-size: 2.5rem; line-height: 1.1; letter-spacing: -.025em; margin: 0 0 .75rem; }
+  .subtitle { font-size: 1rem; margin: 0; }
+  .intro { margin-bottom: 1.5rem; }
   #app:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; grid-template-rows: 1fr auto auto 1fr; column-gap: 4.5rem; align-items: start; padding-top: .75rem; }
   .intro { grid-column: 2; grid-row: 2; }
   #steps { grid-column: 2; grid-row: 3; }
-  #preview { grid-column: 1; grid-row: 1 / 5; top: 1rem; margin: 0; padding: 2rem; border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100vh - 10.25rem); height: calc(100dvh - 10.25rem); min-height: 26rem; }
-  .preview { position: static; width: 100%; margin-inline: 0; padding: 0; border: 0; background: none; }
-  /* --pin-extra (crop slider row, only after an upload) keeps picture + slider inside the stage */
+  #preview { grid-column: 1; grid-row: 1 / 5; position: sticky; top: 1rem; margin: 0; padding: 2rem; background: var(--stage); border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100vh - 10.25rem); height: calc(100dvh - 10.25rem); min-height: 26rem; }
+  .rail, .dots, .hint { display: none; }
+  .preview { width: 100%; }
+  /* --pin-extra keeps the picture and the row under it ("Move or zoom photo" or the slider, one height) inside the stage */
+  #preview:has(:is(.adjust, .crop-control):not([hidden])) { --pin-extra: 52px; }
   /* T-090: --pic-w = picture width (stage width, 34rem or the height limit). The picture and its crop slider share it
      and are centred with auto margins; before, margin 0 left the picture at the stage's left edge whenever 34rem or the
      window height made it narrower than the stage (1440×900: 32 px left / 64 px right; 1280×720: 32 / 179). */
   #preview { --pic-w: min(100%, 34rem, calc((100vh - 14.75rem - var(--pin-extra)) * var(--ar, .8))); }
   @supports (height: 1dvh) { #preview { --pic-w: min(100%, 34rem, calc((100dvh - 14.75rem - var(--pin-extra)) * var(--ar, .8))); } }
-  #preview .preview-canvas { width: var(--pic-w); margin: 0 auto; }
-  #preview .crop-control { width: var(--pic-w); max-width: none; margin: .5rem auto 0; }
+  .preview-canvas { width: var(--pic-w); margin: 0 auto; border-radius: 8px; }
+  .adjust { margin-top: 14px; }
+  .crop-control { width: var(--pic-w); max-width: none; margin: 8px auto -2px; gap: 14px; }
   main { padding-bottom: 0; }
   .site-footer { margin-top: 0; padding-bottom: .5rem; }
-  .step { margin-bottom: 1.75rem; }
+  .step { margin-bottom: 1.25rem; }
   #steps > .step:last-child { margin-bottom: 0; } /* the page ends with the button: 1440×900 fits without scrolling */
-  .step:has(.photos) { grid-template-columns: repeat(4, 1fr); gap: .625rem; }
-  .choice-row { gap: .75rem; min-height: 46px; }
-  .choice-row > span { font-size: 1.375rem; }
-  .choice-row::before { width: 18px; height: 18px; }
-  .choice-row:has(input:checked)::before { background: radial-gradient(circle, var(--fg) 0 4px, transparent 4.5px); }
+  .dropzone { font-size: .8125rem; }
+  .upload-tile-change { font-size: .75rem; line-height: 1.6; }
   .cta-bar > .export-result { margin-bottom: .25rem; }
   .export-info { margin-top: .25rem; } /* the row above the button took the room; keeps 1440×900 on one screen */
 }
 
-/* Forced colours (Windows high contrast) drop shadows, fills and gradients, which carry the chosen photo, the chosen line and
-   the masked logo; borders survive (T-110). */
+/* Forced colours (Windows high contrast) drop shadows, fills and masks' colours, which carry the chosen photo, the chosen text, the
+   dots, the ring of the move mode and the masked logo; borders and outlines survive (T-110). */
 @media (forced-colors: active) {
-  .choice-image:has(input:checked) img, .upload-thumb { border: 4px solid Highlight; padding: 3px; background: Canvas; } /* padding: a gap, so the ring shows on any photo */
-  .choice-row:has(input:checked)::before { border: 5px solid Highlight; }
-  .dropzone:not(.is-uploaded) { border: 1px solid; }
+  .choice-image:has(input:checked) img, .upload-thumb { clip-path: none; border: 4px solid Highlight; padding: 3px; background: Canvas; } /* padding: a gap, so the ring shows on any photo */
+  .choice-row { border: 1px solid; }
+  .choice-row:has(input:checked) { border: 3px solid Highlight; padding: 0 12px; }
+  .choice-row:has(input:checked)::before, .dots i { forced-color-adjust: none; background: CanvasText; }
+  .dropzone:not(.is-uploaded), .adjust, .adjust-done { border: 1px solid; }
+  #preview:has(.crop-control:not([hidden])) .preview-canvas:not(:focus-visible) { outline: 3px solid Highlight; outline-offset: 3px; }
   .site-logo { forced-color-adjust: none; background: CanvasText; }
 }
 

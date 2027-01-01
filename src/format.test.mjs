@@ -70,7 +70,7 @@ pre.set(phasePatch(config, pre.get(), new Date(config.phase.auto.liveStart)));
 const sc = buildScene(config, pre.get());
 assert.equal(pre.get().phase, 'live');
 assert.equal(sc.texts.headline, undefined, 'shipped config has no headline (tagline → logo)');
-assert.equal(sc.texts.tagline, config.phases.live.taglines[0]);
+assert.equal(sc.texts.tagline, config.phases.live.taglines[1]); // starts at the middle line (T-119)
 assert.equal(pre.get().imageId, config.phases.live.defaultImage);
 // a headline re-added to a phase in the year config comes back with no code change
 const withHead = structuredClone(config);

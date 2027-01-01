@@ -2,7 +2,7 @@
 const PATHS = {
   download: '<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>',
   share: '<path d="M12 15V3m0 0L8 7m4-4l4 4M4 12v8h16v-8"/>',
-  upload: '<path d="M12 16V4m0 0L8 8m4-4l4 4M4 20h16"/>',
+  upload: '<path d="M12 5v14M5 12h14"/>',
 };
 export function icon(name) {
   const t = document.createElement('template');

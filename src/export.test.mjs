@@ -55,12 +55,12 @@ assert.equal(btn.attrs['aria-disabled'], 'false');
 assert.equal(labelOf(btn), 'Download image', 'desktop primary is Download');
 assert.equal(secondary.textContent, 'Share image', 'desktop secondary is Share');
 assert.ok(!secondary.hidden, 'secondary visible when canShare');
-assert.equal(infoOf(els), 'JPG, 1080 × 1350, ready for Instagram and LinkedIn', 'info line shows format + type');
+assert.equal(infoOf(els), 'Fits Instagram and LinkedIn. JPG, 1080 × 1350 pixels.', 'info line shows format + type');
 const before = exports;
 assert.ok(before >= 1);
 await btn.listeners.click();
 assert.equal(exports, before, 'tap path must not call exportBlob');
-assert.match(msg.textContent, /^Saved. Now add \#uxce27/, 'download result message');
+assert.match(msg.textContent, /^Saved. Post it with \#uxce27/, 'download result message');
 // state change → stale at once; label must NOT change while preparing (R4)
 const labelBefore = labelOf(btn);
 state.set({ taglineIndex: 1 });
@@ -74,19 +74,19 @@ const dlBefore = anchorsClicked();
 await secondary.listeners.click();
 assert.equal(deskShared, 1, 'desktop "Share image" calls share() (T-086)');
 assert.equal(anchorsClicked(), dlBefore, 'desktop "Share image" does not download');
-assert.match(msg.textContent, /^Saved. Now add \#uxce27/);
+assert.match(msg.textContent, /^Done. Post it with \#uxce27/, 'successful desktop share shows the done line');
 assert.equal(btn.disabled, false, 'both buttons are enabled again after the share');
 // no announce() channel: only the status paragraph carries the result
 assert.ok(!/error-card/.test(msg.className), `export failed: ${msg.textContent}`);
 
-// Touch device (coarse pointer) + canShare: primary "Save or share", secondary "Download instead".
+// Touch device (coarse pointer) + canShare: primary "Save or share", secondary "Download image".
 els.length = 0;
 buildDownloadStep(config, state, Promise.resolve({ ok: true }), { exportBlob: spy, nav: { share: async () => {}, canShare: () => true }, delay: 5, matchMedia: mm(false) });
 const [tP, tS] = els.filter((e) => e.tag === 'button');
 const tMsg = els.find((e) => e.tag === 'p' && e.attrs.role === 'status');
 await wait(50);
 assert.equal(labelOf(tP), 'Save or share', 'touch primary opens the share sheet');
-assert.equal(tS.textContent, 'Download instead', 'touch secondary is Download');
+assert.equal(tS.textContent, 'Download image', 'touch secondary is Download');
 assert.ok(!tS.hidden);
 let shared = 0;
 let sharedName = '';
@@ -98,10 +98,10 @@ await wait(50);
 await sP.listeners.click();
 assert.equal(shared, 1, 'touch primary calls share()');
 assert.equal(sharedName, 'uxcamp-europe-share-image.jpg', 'shared file is named uxcamp-europe-share-image.jpg');
-assert.equal(sMsg0(els).textContent, 'Saved. Now add #uxce27', 'successful share shows the saved line (T-073)');
+assert.equal(sMsg0(els).textContent, 'Done. Post it with #uxce27', 'successful share shows the saved line (T-073)');
 function sMsg0(list) { return list.find((e) => e.tag === 'p' && e.attrs.role === 'status'); }
 await sS.listeners.click();
-assert.match(sMsg0(els).textContent, /^Saved. Now add \#uxce27/, 'touch secondary downloads');
+assert.match(sMsg0(els).textContent, /^Saved. Post it with \#uxce27/, 'touch secondary downloads');
 
 // Desktop share cancelled by the user: silent, nothing downloaded, buttons usable again (T-086).
 els.length = 0;
@@ -143,9 +143,9 @@ const panelOf = async (clipboard) => {
 let p = await panelOf({ writeText: async () => {} });
 assert.deepEqual(p.btns.map((b) => b.kids[0]), ['Copy link'], 'only Copy link in the fallback panel');
 assert.equal(exports, 0, 'no export in an in-app browser');
-assert.ok(els.some((e) => e.kids.includes('Open in your browser')));
+assert.ok(els.some((e) => e.kids.includes('Open this page in your browser')));
 await p.btns[0].listeners.click();
-assert.equal(p.status.textContent, 'Link copied');
+assert.equal(p.status.textContent, 'Link copied. Paste it into your browser.');
 p = await panelOf(undefined); // clipboard missing
 await p.btns[0].listeners.click();
 assert.equal(p.input.hidden, false);
@@ -155,7 +155,7 @@ await p.btns[0].listeners.click();
 assert.equal(p.input.hidden, false);
 assert.ok(p.status.textContent.length > 0, 'never fail silently');
 assert.ok(buildInAppNotice({ ua: IG }) && !buildInAppNotice({ ua: 'Mozilla/5.0 Safari' }));
-assert.equal(buildInAppNotice({ ua: IG }).kids[0], "This in-app browser can't save your share image. ", 'in-app notice wording');
+assert.equal(buildInAppNotice({ ua: IG }).kids[0], "You can’t save images inside this app. ", 'in-app notice wording');
 
 // Export error: alert card shows, primary becomes "Try again" and re-runs the export; a state change leaves no empty card.
 els.length = 0;
@@ -194,7 +194,7 @@ assert.ok(rp.disabled && rs.disabled, 'onChange must not re-enable during a pend
 state.set({ taglineIndex: 1 }); // result is null again at rejection time
 rejectShare(new Error('NotAllowedError'));
 await pending; // must not throw
-assert.equal(rmsg.textContent, 'Preparing image… try again in a moment.');
+assert.equal(rmsg.textContent, 'Your image is almost ready. Try again in a moment.');
 assert.ok(!els.some((e) => e.tag === 'a' && e.clicked), 'no anchor click with the old URL');
 await wait(50);
 assert.ok(!rp.disabled && !rs.disabled, 'buttons enabled after the share settled');
@@ -206,7 +206,7 @@ const [pp, ps] = els.filter((e) => e.tag === 'button');
 const pmsg = els.find((e) => e.tag === 'p' && e.attrs.role === 'status');
 pp.listeners.click(); // blob not ready yet
 assert.equal(shared, 1, 'no share() while preparing (activation must not be burned)');
-assert.equal(pmsg.textContent, 'Preparing image… try again in a moment.');
+assert.equal(pmsg.textContent, 'Your image is almost ready. Try again in a moment.');
 await wait(100);
 assert.equal(pp.attrs['aria-disabled'], 'false', 'ready again after the debounce');
 console.log('export tests passed');

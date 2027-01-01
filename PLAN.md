@@ -148,6 +148,22 @@ config edits) fixed afterwards; open for Felix: T-112 (in-app browser panel).
 - [ ] Felix compared v0 and the new build side by side on iPhone + desktop
 - [ ] Handoff files + TASKS.md updated
 
+## M6c — New look "Leise" (before M7)
+
+Goal: the page gets the look Felix approved on 2027-01-01. On phones you swipe through finished posters; on desktop everything
+sits next to the poster; an own photo is moved only after a tap on "Move or zoom photo".
+
+Sessions: S1 T-119–T-123 (handoff 050) · S2 review and iPhone round.
+
+**Done when:**
+- [ ] 390×664 and 390×753 (34 px safe area): poster, photo row, hashtag row and button visible without scrolling;
+      375×667 and 320×568: nothing overlaps; the page never scrolls sideways
+- [ ] Swiping changes the text; the saved file has the text and the crop shown
+- [ ] The photo moves only in the move mode; opening and closing it moves the photo row by 2 px at most; "Done" and Escape end it
+- [ ] 1440×900 fits without scrolling; 1280×720 and 667×331 are usable
+- [ ] All three phases, forced colours, reduced motion and preview.html still work; check scripts and tests pass
+- [ ] Felix checked swiping, move and pinch, Safari's toolbar and sharing on the iPhone
+
 ## M7 — Launch + phase-switch rehearsal
 
 **Done when:**

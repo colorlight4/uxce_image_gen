@@ -11,16 +11,16 @@ export function buildImageStep(config, state) {
     h('label', { class: 'choice choice-image' },
       h('input', { type: 'radio', name: 'image', value: img.id }),
       h('img', { src: img.file, alt: img.alt, width: 160, height: 160 }))); // no visible label (T-072); alt names the photo
-  const picker = h('div', { class: 'choices photos', role: 'radiogroup', 'aria-label': 'Organizer photos' }, ...radios);
+  const picker = h('div', { class: 'choices photos', role: 'radiogroup', 'aria-label': 'Event photos' }, ...radios);
   picker.addEventListener('change', (e) => state.set({ imageId: e.target.value, upload: null, crops: {} }));
 
   const error = h('p', { class: 'upload-error' }); // no aria-live: announce() reads it, a live region would read it twice
-  const input = h('input', { type: 'file', accept: 'image/*', id: 'upload-input', class: 'sr-only', 'aria-label': 'Upload your own photo' });
+  const input = h('input', { type: 'file', accept: 'image/*', id: 'upload-input', class: 'sr-only', 'aria-label': 'Add your own photo' });
   // The tile is a real <label> wrapping the focusable input (so :has(:focus-visible) matches):
   // Tab, Enter/Space, click and tap open the file dialog. Two faces share it (T-076):
   // idle = drop zone, uploaded = selected "Your photo" tile.
-  const idle = h('span', { class: 'dropzone-idle' }, icon('upload'), 'Upload');
-  const active = h('span', { class: 'dropzone-active' }, '⬇ Drop to use this photo');
+  const idle = h('span', { class: 'dropzone-idle' }, icon('upload'), 'Add photo');
+  const active = h('span', { class: 'dropzone-active' }, 'Drop it here');
   const thumb = h('img', { class: 'upload-thumb', alt: '', hidden: true }); // decorative: the input's label announces "Your photo"
   const tileLabel = h('span', { class: 'upload-tile-label', hidden: true }, 'Your photo');
   const change = h('span', { class: 'upload-tile-change', hidden: true }, 'Change');
@@ -32,7 +32,7 @@ export function buildImageStep(config, state) {
     drop.classList.toggle('is-uploaded', on);
     idle.hidden = active.hidden = on;
     thumb.hidden = tileLabel.hidden = change.hidden = !on;
-    input.setAttribute('aria-label', on ? 'Your photo, selected. Change photo' : 'Upload your own photo');
+    input.setAttribute('aria-label', on ? 'Your photo, selected. Change photo' : 'Add your own photo');
     if (on) {
       if (tileUrl) URL.revokeObjectURL(tileUrl);
       tileUrl = URL.createObjectURL(file);
@@ -52,10 +52,11 @@ export function buildImageStep(config, state) {
       error.textContent = '';
       setTile(upload, file);
       state.set({ upload, crops: {} });
-      announce('Photo uploaded.');
+      announce('Photo added.');
     } catch (err) {
       error.textContent = err.message || decodeErrorMessage(file); // previous image stays
       announce(error.textContent);
+      error.scrollIntoView?.({ block: 'nearest' }); // on a scrolled page it would appear behind the pinned poster
     }
   }
   input.addEventListener('change', () => { handle(input.files[0]); input.value = ''; });
@@ -63,8 +64,8 @@ export function buildImageStep(config, state) {
   for (const t of ['dragleave', 'drop']) drop.addEventListener(t, () => drop.classList.remove('is-dragover'));
   drop.addEventListener('drop', (e) => { e.preventDefault(); handle(e.dataTransfer.files[0]); });
 
-  const group = h('fieldset', { class: 'step' },
-    h('legend', {}, h('h2', { class: 'step-title' }, 'Your photo')), picker, drop, error);
+  const group = h('fieldset', { class: 'step step-photo' },
+    h('legend', { class: 'sr-only' }, h('h2', {}, 'Your photo')), error, picker, drop); // the error comes first: directly below the poster on phones
   const sync = (s) => {
     radios.forEach((l) => { l.firstChild.checked = !s.upload && l.firstChild.value === s.imageId; });
     if (!s.upload) setTile(null); // organizer pick (or phase swap) returns the tile to idle

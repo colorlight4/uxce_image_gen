@@ -98,41 +98,75 @@ const cls = (e, name) => (e.attrs?.class ?? '').split(' ').includes(name);
     return c;
   };
 
-  // (a) organizer photo, organizerCrop off -> hidden, not focusable
-  {
+  // T-121: the move mode. Zoom slider and "Done" show only in it; the button that opens it needs an own photo or organizerCrop.
+  const keys = {};
+  document.addEventListener = (t, fn) => { keys[t] = fn; };
+  const make = (cfg, state) => {
     const canvas = new El('canvas');
+    const { el, open } = buildCropControl(cfg, state, canvas);
+    const done = all(el).find((e) => e.textContent === 'Done');
+    const focused = [];
+    open.focus = () => focused.push('open');
+    done.focus = () => focused.push('done');
+    return { canvas, el, open, done, focused };
+  };
+  const isOff = (c, why) => { assert.equal(c.el.hidden, true, `${why}: slider hidden`); assert.equal(c.canvas.tabIndex, -1, `${why}: canvas not in the tab order`); };
+  const isOn = (c, why) => { assert.equal(c.el.hidden, false, `${why}: slider shown`); assert.equal(c.open.hidden, true, `${why}: button hidden`); assert.equal(c.canvas.tabIndex, 0, `${why}: canvas in the tab order`); };
+
+  // (a) event photo, organizerCrop off -> no button, no mode
+  {
     const state = makeState();
-    const root = buildCropControl(cropCfg(false), state, canvas);
-    assert.equal(root.hidden, true, '(a) organizerCrop off, no upload: root hidden');
-    assert.equal(canvas.tabIndex, -1, '(a) organizerCrop off, no upload: canvas not in tab order');
-    assert.equal(canvas.attrs['aria-describedby'], 'crop-help', 'canvas is described by the help text');
+    const c = make(cropCfg(false), state);
+    isOff(c, '(a) event photo');
+    assert.equal(c.open.hidden, true, '(a) event photo, organizerCrop off: no button');
+    assert.equal(c.canvas.attrs['aria-describedby'], 'crop-help', 'canvas is described by the help text');
 
-    // (b) upload -> shown and focusable
+    // (b) own photo -> the button shows, the mode starts only on its click; focus goes to "Done"
     state.set({ upload: {} });
-    assert.equal(root.hidden, false, '(b) upload: root shown');
-    assert.equal(canvas.tabIndex, 0, '(b) upload: canvas in tab order');
+    assert.equal(c.open.hidden, false, '(b) own photo: button shown');
+    isOff(c, '(b) own photo, no click yet');
+    c.open.listeners.click();
+    isOn(c, '(b) after the click');
+    assert.deepEqual(c.focused, ['done']);
 
-    // (d) back to organizer photo -> hidden again
+    // (c) "Done" and Escape end it, focus goes back to the button; Escape outside the mode does nothing
+    c.done.listeners.click();
+    isOff(c, '(c) Done');
+    assert.equal(c.open.hidden, false, '(c) Done: button is back');
+    c.open.listeners.click();
+    keys.keydown({ key: 'Escape' });
+    isOff(c, '(c) Escape');
+    keys.keydown({ key: 'Escape' });
+    assert.deepEqual(c.focused, ['done', 'open', 'done', 'open']);
+
+    // (d) another own photo keeps the mode; an event photo ends it and leaves the focus in the photo row
+    c.open.listeners.click();
+    state.set({ upload: {} });
+    isOn(c, '(d) another own photo');
     state.set({ upload: null });
-    assert.equal(root.hidden, true, '(d) upload removed: root hidden again');
-    assert.equal(canvas.tabIndex, -1, '(d) upload removed: canvas out of tab order');
+    isOff(c, '(d) event photo chosen');
+    assert.equal(c.open.hidden, true, '(d) event photo chosen: no button');
+    assert.equal(c.focused.at(-1), 'done', '(d) focus is not moved');
   }
 
-  // (c) organizerCrop on, no upload -> shown and focusable
+  // (e) organizerCrop on: event photos can be moved too, and choosing another one ends the mode
   {
-    const canvas = new El('canvas');
-    const root = buildCropControl(cropCfg(true), makeState(), canvas);
-    assert.equal(root.hidden, false, '(c) organizerCrop on, no upload: root shown');
-    assert.equal(canvas.tabIndex, 0, '(c) organizerCrop on: canvas focusable');
+    const state = makeState();
+    const c = make(cropCfg(true), state);
+    assert.equal(c.open.hidden, false, '(e) organizerCrop on: button shown');
+    c.open.listeners.click();
+    isOn(c, '(e)');
+    state.set({ crops: { portrait: { scale: 2, x: 0, y: 0 } } });
+    isOn(c, '(e) moving the photo keeps the mode');
+    state.set({ imageId: 'y', crops: {} });
+    isOff(c, '(e) another event photo');
   }
 
-  // deliberately wrong input: organizerCrop as the string 'true' must not enable the control
+  // deliberately wrong input: organizerCrop as the string 'true' must not enable it
   {
-    const canvas = new El('canvas');
     const badCfg = clone();
     badCfg.features.organizerCrop = 'true';
-    const root = buildCropControl(badCfg, makeState(), canvas);
-    assert.equal(root.hidden, true, 'organizerCrop "true" (string) is not the boolean true');
+    assert.equal(make(badCfg, makeState()).open.hidden, true, 'organizerCrop "true" (string) is not the boolean true');
   }
 }
 
@@ -217,10 +251,10 @@ const cls = (e, name) => (e.attrs?.class ?? '').split(' ').includes(name);
     await wait(50);
     primary.listeners.click();
     assert.equal(hint.hidden, true, 'saved: hint hidden');
-    assert.ok(msg.textContent.startsWith('Saved. Now add #uxce'), 'saved message');
+    assert.ok(msg.textContent.startsWith('Saved. Post it with #uxce'), 'saved message');
     assert.ok(rowClass().includes('is-saved'), 'saved: row gets is-saved');
     await copyTags.listeners.click();
-    assert.equal(msg.textContent, 'Copied. Now paste them.');
+    assert.equal(msg.textContent, 'Copied. Paste them into your post.');
     assert.ok(!rowClass().includes('is-saved'), 'copied: is-saved removed');
     primary.listeners.click(); // save again, then a state change brings the row back to idle
     assert.ok(rowClass().includes('is-saved'));
@@ -237,7 +271,7 @@ const cls = (e, name) => (e.attrs?.class ?? '').split(' ').includes(name);
     await wait(50);
     assert.equal(labelOf(primary), 'Save or share', 'touch + canShare: primary "Save or share"');
     assert.equal(secondary.hidden, false, 'touch + canShare: secondary visible');
-    assert.equal(secondary.textContent, 'Download instead', 'touch secondary label');
+    assert.equal(secondary.textContent, 'Download image', 'touch secondary label');
   }
 
   // touch + no share support
