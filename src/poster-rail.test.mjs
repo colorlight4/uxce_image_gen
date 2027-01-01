@@ -63,13 +63,29 @@ assert.deepEqual(rail.scrolls, [{ left: 440, behavior: 'auto' }]);
 await wait(20);
 assert.deepEqual(drawn, [], 'the posters stay the same');
 
-// A swipe sets the line once the rail stands still, and does not scroll the rail again
-rail.scrollLeft = 10;
-rail.listeners.scroll();
-assert.equal(state.get().taglineIndex, 2, 'not while it moves');
-await wait(150);
+// A swipe sets the line as soon as another poster is nearest, and does not scroll the rail again
+const swipeTo = (left) => { rail.scrollLeft = left; rail.listeners.scroll(); };
+rail.listeners.pointerdown();
+swipeTo(340);
+assert.equal(state.get().taglineIndex, 2, 'not past the middle yet');
+swipeTo(320);
+assert.equal(state.get().taglineIndex, 1, 'set while the rail still moves');
+swipeTo(10);
 assert.equal(state.get().taglineIndex, 0);
 assert.equal(rail.scrolls.length, 1);
+await wait(150);
+
+// The rail's own glide from the first to the last poster never sets the one in between
+const seen = [];
+state.subscribe((s) => seen.push(s.taglineIndex));
+rail.listeners.change({ target: { name: 'card', value: '2' } });
+for (const left of [10, 220, 440]) swipeTo(left);
+await wait(150);
+assert.deepEqual(seen, [2]);
+rail.listeners.wheel(); // after it, a swipe counts at once again
+swipeTo(0);
+assert.equal(state.get().taglineIndex, 0);
+await wait(150);
 
 // Own text (customTagline): no poster for it, the rail steps aside
 state.set({ taglineIndex: -1 });

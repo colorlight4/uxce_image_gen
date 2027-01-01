@@ -15,6 +15,7 @@ export function buildPosterRail(config, state) {
   let last = {}; // the state shown now
   let swiped = false; // the line comes from the rail itself: it already stands there, don't scroll it
   let timer;
+  let gliding = false; // the rail scrolls by itself to a chosen poster: the ones it passes are not a choice
   let raf = 0;
   let token = 0;
 
@@ -34,6 +35,7 @@ export function buildPosterRail(config, state) {
   const centre = (behavior = 'auto') => {
     clearTimeout(timer);
     const card = posters[last.taglineIndex]?.card;
+    gliding = true;
     if (card) rail.scrollTo({ left: card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2, behavior });
   };
 
@@ -80,18 +82,23 @@ export function buildPosterRail(config, state) {
   };
 
   rail.addEventListener('change', (e) => { if (e.target.name === 'card') state.set({ taglineIndex: Number(e.target.value) }); });
+  // The poster nearest to the centre is the chosen one, already during the swipe: "Save or share" must never use the line before.
+  const pick = () => {
+    if (!rail.clientWidth) return;
+    const middle = rail.scrollLeft + rail.clientWidth / 2;
+    const away = posters.map(({ card }) => Math.abs(card.offsetLeft + card.offsetWidth / 2 - middle));
+    const i = away.indexOf(Math.min(...away));
+    if (i === state.get().taglineIndex) return;
+    swiped = true;
+    state.set({ taglineIndex: i });
+    swiped = false;
+  };
+  // A finger or the wheel takes over. No timer in centre(): a glide that starts late would pick the poster it is leaving.
+  for (const t of ['pointerdown', 'wheel']) rail.addEventListener(t, () => { gliding = false; }, { passive: true });
   rail.addEventListener('scroll', () => {
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      if (!rail.clientWidth) return;
-      const middle = rail.scrollLeft + rail.clientWidth / 2;
-      const away = posters.map(({ card }) => Math.abs(card.offsetLeft + card.offsetWidth / 2 - middle));
-      const i = away.indexOf(Math.min(...away));
-      if (i === state.get().taglineIndex) return;
-      swiped = true;
-      state.set({ taglineIndex: i });
-      swiped = false;
-    }, SETTLE_MS);
+    timer = setTimeout(() => { gliding = false; pick(); }, SETTLE_MS);
+    if (!gliding) pick();
   });
   state.subscribe(sync);
   sync(state.get());
