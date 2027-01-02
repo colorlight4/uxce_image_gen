@@ -129,3 +129,4 @@ Status: todo | doing | review | done. Update this file every session (PLAYBOOK r
 | T-123 | M6c | New texts (texts.md), incl. the poster lines in config/2027.json | T-118 | S | Sonnet | Felix, 2027-01-01 | done (handoff 050) |
 | T-124 | M6c | "Save or share" never uses the line from before the swipe: the poster nearest the centre is chosen during the swipe, not after it; posters the rail passes by itself are not chosen | T-120 | S | Sonnet | Felix, 2027-01-01 | done (handoff 051; iPhone check open) |
 | T-125 | M6c | The poster preview that stays in view while scrolling becomes the config switch `features.stickyPreview` (global, off for 2027; missing = off) | T-124 | S | Sonnet | Felix, 2027-01-02 | done (handoff 052; browser and iPhone check open) |
+| T-126 | M6c | The mouse shows the hand everywhere on the text rows and photo tiles (the invisible radio on top showed an arrow) | T-125 | S | Opus | Felix, 2027-01-02 | done (handoff 052, addendum) |

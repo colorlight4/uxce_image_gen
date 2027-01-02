@@ -112,7 +112,7 @@ h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.
 .step legend { font-size: 1rem; font-weight: 700; color: var(--fg); margin-bottom: .625rem; padding: 0; }
 .format-picker legend { font-weight: 500; font-size: .8125rem; color: var(--muted); margin-bottom: .5rem; padding: 0; }
 .choice { position: relative; display: flex; flex-direction: column; gap: .25rem; min-height: 44px; min-width: 44px; cursor: pointer; }
-.choice input { position: absolute; opacity: 0; inset: 0; }
+.choice input { position: absolute; opacity: 0; inset: 0; cursor: inherit; } /* lies over the row or tile: without inherit the mouse shows an arrow (T-126) */
 /* Photos: one row of four. .photos only passes its tiles up to the fieldset grid, so the upload tile is the next cell. */
 .step-photo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .choices.photos { display: contents; }

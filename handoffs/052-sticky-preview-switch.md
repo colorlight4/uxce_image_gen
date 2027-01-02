@@ -31,3 +31,8 @@
 ## Suggested next step
 
 - iPhone round by Felix (includes scrolling with the switch off).
+
+## Addendum — T-126 (Opus, 2027-01-02)
+
+- css/style.css: `cursor: inherit` on `.choice input`. The invisible radio lies over the text rows and part of the chosen photo tile and showed an arrow instead of the hand.
+- Checked in Chrome at 1440×900: the hand shows on the whole row and tile. Check scripts and all tests pass.
