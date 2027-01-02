@@ -14,6 +14,10 @@ export const contrastRatio = (a, b) => {
 // Deliberately not "whichever reads better": Felix wants white on the 2027 olive (2.45:1).
 export const onAccent = (accent, ink) => (contrastRatio(accent, '#ffffff') < 2 ? ink : '#ffffff');
 
+export function applyLayout(config, root = document.documentElement) {
+  root.classList.toggle('sticky-preview', config.features?.stickyPreview === true);
+}
+
 export function applyBrand(config, root = document.documentElement) {
   const { accent, ink, paper } = config.brand.colors;
   const set = (k, v) => root.style.setProperty(k, v);

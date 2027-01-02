@@ -25,6 +25,10 @@ assert.deepEqual(errors, [
 // Common slips are named in plain words, with the wrong value (T-107).
 const errorsFor = async (change) => { const x = structuredClone(base); change(x); return (await validateConfig(x)).errors; };
 const dates = (startDate, endDate) => (x) => { delete x.event.startDate; delete x.event.endDate; Object.assign(x.event, startDate && { startDate }, endDate && { endDate }); };
+
+// features.stickyPreview: boolean or missing; the string "true" is rejected.
+for (const v of [true, false, undefined]) assert.deepEqual(await errorsFor((x) => { x.features.stickyPreview = v; }), []);
+assert.equal((await errorsFor((x) => { x.features.stickyPreview = 'true'; })).length, 1);
 assert.deepEqual(await errorsFor(dates('15.05.2027', '2027-05-16')), ['/event/startDate "15.05.2027" is not a valid date, write it like "2027-05-15" (year-month-day)']);
 assert.match((await errorsFor(dates('2027-05-15')))[0], /^event\.endDate: is missing/);
 assert.match((await errorsFor(dates(null, '2027-05-16')))[0], /^event\.startDate: is missing/);

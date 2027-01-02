@@ -317,6 +317,11 @@
           "description": "Show the dashed 3:4 profile-grid lines and their caption on the portrait preview. Off by default.",
           "examples": [false]
         },
+        "stickyPreview": {
+          "type": "boolean",
+          "description": "Keep the poster preview in view while the page scrolls (pinned on phones, sticky beside the controls on desktop). Global only, no per-phase value. Off by default.",
+          "examples": [false]
+        },
         "organizerCrop": {
           "type": "boolean",
           "description": "Allow cropping (drag, pinch, zoom slider, keys) on organizer photos. Off by default: organizer photos keep the default cover crop; an uploaded photo always gets the crop controls.",

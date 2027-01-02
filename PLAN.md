@@ -153,7 +153,7 @@ config edits) fixed afterwards; open for Felix: T-112 (in-app browser panel).
 Goal: the page gets the look Felix approved on 2027-01-01. On phones you swipe through finished posters; on desktop everything
 sits next to the poster; an own photo is moved only after a tap on "Move or zoom photo".
 
-Sessions: S1 T-119–T-123 (handoff 050) · S2 review and iPhone round.
+Sessions: S1 T-119–T-123 (handoff 050) · S2 review and iPhone round · S3 T-125 (handoff 052).
 
 **Done when:**
 - [ ] 390×664 and 390×753 (34 px safe area): poster, photo row, hashtag row and button visible without scrolling;

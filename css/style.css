@@ -95,14 +95,15 @@ h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.
   .step-line:not(:has(input[type="text"])), .step-line:not(:has(> input[type="text"])) .choice-row { display: none; }
 }
 @media (max-width: 349px) { .header-meta { white-space: pre-line; text-align: right; line-height: 1.2; } }
-/* Phones in portrait: pinned stage, button bar fixed at the bottom. Short landscape (< 500px high) skips this: everything scrolls. */
+/* Phones in portrait: button bar fixed at the bottom; the stage pins only with features.stickyPreview (T-125, html.sticky-preview). Short landscape (< 500px high) skips this: everything scrolls. */
 @media (max-width: 899px) and (min-height: 500px) {
   :root { --pin-h: clamp(150px, 100svh - 392px, 420px); /* 392px: header 62, stage around the poster 88, photo row 94, button bar 148 */
     --bar-pad: max(14px, env(safe-area-max-inset-bottom, 34px)); /* the largest safe area, never the current one (T-118) */ }
-  html { scroll-padding-top: calc(var(--pin-h) + 96px); /* the pinned stage (88px + poster) and some air */ scroll-padding-bottom: calc(var(--bar-h, 66px) + var(--bar-pad) + 8px); }
+  .sticky-preview { scroll-padding-top: calc(var(--pin-h) + 96px); /* the pinned stage (88px + poster) and some air */ }
+  html { scroll-padding-bottom: calc(var(--bar-h, 66px) + var(--bar-pad) + 8px); }
   /* constant: the largest safe area, not the current one, so Safari's sliding toolbar does not change the page length (T-115) */
   body { padding-bottom: calc(var(--bar-h, 66px) + var(--bar-pad)); }
-  #preview { position: sticky; top: 0; }
+  .sticky-preview #preview { position: sticky; top: 0; } /* keep before the :has rule: equal specificity, the later one wins */
   #preview:has(.error-card) { position: relative; } /* with a missing-file message the stage is too tall to pin: the photo row would stay behind it */
   .cta-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; gap: .5rem; padding: 10px max(20px, calc((100% - 30rem) / 2)) var(--bar-pad); background: var(--bg); }
   .cta-bar > :not(.btn) { order: 0; } /* error card, hashtag row, button: top to bottom */
@@ -228,8 +229,8 @@ h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.
 .upload-tile-change { position: absolute; left: 5px; right: 5px; bottom: 5px; background: rgb(20 20 20 / .82); color: #fff; text-decoration: underline; border-radius: 0 0 8px 8px; }
 .dropzone.is-dragover.is-uploaded .upload-thumb, .dropzone.is-dragover.is-uploaded .upload-tile-label, .dropzone.is-dragover.is-uploaded .upload-tile-change { display: none; }
 
-/* T-082 desktop (last block of the layout rules, so it wins over the base rules above): the picture sits on a sticky stage
-   (column 1); title and controls (column 2) are centred against it by the two 1fr rows around them. */
+/* T-082 desktop (last block of the layout rules, so it wins over the base rules above): the picture sits on a stage (column 1, sticky only with
+   features.stickyPreview); title and controls (column 2) are centred against it by the two 1fr rows around them. */
 @media (min-width: 900px) {
   .site-header { padding-top: 1.25rem; }
   .site-logo img { height: 48px; }
@@ -239,7 +240,8 @@ h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -.
   #app:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; grid-template-rows: 1fr auto auto 1fr; column-gap: 4.5rem; align-items: start; padding-top: .75rem; }
   .intro { grid-column: 2; grid-row: 2; }
   #steps { grid-column: 2; grid-row: 3; }
-  #preview { grid-column: 1; grid-row: 1 / 5; position: sticky; top: 1rem; margin: 0; padding: 2rem; background: var(--stage); border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100vh - 10.25rem); height: calc(100dvh - 10.25rem); min-height: 26rem; }
+  #preview { grid-column: 1; grid-row: 1 / 5; position: relative; margin: 0; padding: 2rem; background: var(--stage); border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100vh - 10.25rem); height: calc(100dvh - 10.25rem); min-height: 26rem; }
+  .sticky-preview #preview { position: sticky; top: 1rem; }
   .rail, .dots, .hint { display: none; }
   .preview { width: 100%; }
   /* --pin-extra keeps the picture and the row under it ("Move or zoom photo" or the slider, one height) inside the stage */

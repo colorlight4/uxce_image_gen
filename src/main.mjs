@@ -12,7 +12,7 @@ import { buildDownloadStep, buildInAppNotice } from './ui/step-download.mjs';
 import { loadFonts } from './fonts.mjs';
 import { announce } from './a11y.mjs';
 import { h } from './ui/dom.mjs';
-import { applyBrand } from './theme.mjs';
+import { applyBrand, applyLayout } from './theme.mjs';
 import { buildHeader, buildFooter } from './ui/site.mjs';
 
 const app = document.getElementById('app');
@@ -24,6 +24,7 @@ if (!result.ok) {
 } else {
   const { config } = result;
   applyBrand(config);
+  applyLayout(config);
   const { event } = config;
   document.title = `${event.name} ${event.year} share image generator`;
   document.getElementById('subtitle').textContent = event.dateLine;
