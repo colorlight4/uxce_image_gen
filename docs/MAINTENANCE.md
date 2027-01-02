@@ -104,7 +104,7 @@ frame is `formats.portrait.background`. If you use one:
 
 ## Checklist: Set up a new year
 
-A new year is three changes: the logo, one colour, the first and last day.
+A new year is three changes: the logo, one colour, the first and last day. Plus one picture for link previews.
 
 1. Copy `config/2027.json` → `config/<newYear>.json` (Add file → copy → paste, in the web editor).
 2. In the new file change only:
@@ -118,6 +118,8 @@ A new year is three changes: the logo, one colour, the first and last day.
      on GitHub, Add file → Upload files, and drag the whole folder in. Do this before step 3.
      The picture paints the logo in one colour (`brand.logoColor`). If the new logo has several colours that
      must stay, delete the `logoColor` line; the page header always shows it in black.
+   - the link preview picture (what Slack, LinkedIn or WhatsApp show when someone posts the link): a JPEG of
+     1200 × 630 px as `assets/<newYear>/share.jpg`. No config entry needed. Without it the link shows only text.
 3. `config/active.json` → point at the new file.
 4. Wait for the Action to go green, open the site, and walk through all three steps.
 5. Open `preview.html` and eyeball every format × phase.
@@ -183,6 +185,10 @@ Manual switch (e.g. if you want recap early, or the dates were wrong):
 Every deploy stamps the commit id into the site, and the page asks for the config, schema and
 validator with that id. So after a deploy visitors get the new files together, never a new config
 next to an old validator; a normal reload is enough. Nothing to do for maintainers.
+
+**If the address changes** (for example to an own domain): run the Action once more, or push any change. The link
+preview takes its address from the GitHub Pages settings at every deploy. LinkedIn and others remember old previews
+for days; LinkedIn's Post Inspector fetches a fresh one.
 
 ## Which version is this?
 

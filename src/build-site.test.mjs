@@ -19,6 +19,19 @@ execFileSync('bash', [join(repo, 'scripts/build-site.sh'), 'abc123', versioned, 
 const yearConfig = JSON.parse(readFileSync(join(repo, JSON.parse(readFileSync(join(repo, 'config/active.json'))).config)));
 const yy = String(yearConfig.event.startDate ?? yearConfig.event.year).slice(2, 4);
 assert.deepEqual(JSON.parse(readFileSync(join(versioned, 'build-id.json'))), { id: 'abc123', version: `${yy}.52-dev` });
+// T-127: with the page address, index.html gets full og:url and og:image addresses; without it, neither.
+const ogTag = (dir, name) => readFileSync(join(dir, 'index.html'), 'utf8').match(new RegExp(`<meta property="${name}" content="([^"]*)">`))?.[1];
+const shared = join(dirname(site), 'shared');
+const picture = `assets/${String(yearConfig.event.startDate ?? yearConfig.event.year).slice(0, 4)}/share.jpg`;
+for (const address of ['https://example.test/tool', 'https://example.test/tool/']) {
+  execFileSync('bash', [join(repo, 'scripts/build-site.sh'), 'abc123', shared, '52', address], { cwd: repo });
+  assert.equal(ogTag(shared, 'og:url'), 'https://example.test/tool/');
+  // a new year without a picture yet must not block the deploy
+  assert.equal(ogTag(shared, 'og:image'), existsSync(join(repo, picture)) ? `https://example.test/tool/${picture}?v=abc123` : undefined);
+}
+assert.equal(ogTag(site, 'og:url'), undefined);
+assert.equal(ogTag(site, 'og:image'), undefined);
+assert.ok(ogTag(site, 'og:title') && ogTag(site, 'og:description'), 'title and description are in the source page');
 for (const f of ['index.html', 'boot.mjs', 'boot.css', 'config/active.json', 'assets', 'v/abc123/css/style.css', 'v/abc123/src/main.mjs', 'v/abc123/scripts/validate-config.mjs', 'v/abc123/scripts/vendor/config-validator.mjs']) {
   assert.ok(existsSync(join(site, f)), `${f} missing in the built site`);
 }

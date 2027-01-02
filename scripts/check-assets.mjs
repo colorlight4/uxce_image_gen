@@ -47,7 +47,7 @@ const known = new Set();
   }
 })(join(root, `assets/${year}`));
 
-const orphans = [...known].filter((p) => !referenced.has(p));
+const orphans = [...known].filter((p) => !referenced.has(p) && p !== `assets/${year}/share.jpg`); // share.jpg: used by build-site.sh (T-127)
 if (orphans.length) {
   console.log(`Unreferenced files in assets/${year}/ (unused, or a config typo):`);
   for (const p of orphans) console.log(`  - ${p}`);
