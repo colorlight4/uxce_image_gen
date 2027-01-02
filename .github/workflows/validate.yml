@@ -87,11 +87,15 @@ jobs:
           node scripts/check-config.mjs
           node scripts/check-assets.mjs
           for f in src/*.test.mjs; do node "$f" || exit 1; done
-      - uses: actions/configure-pages@v6
+            - uses: actions/configure-pages@v6
+        id: pages # base_url = the real address, also after a change to an own domain (T-127)
       - name: Build _site (main at the root, dev under dev/)
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
-          (cd main-src && bash scripts/build-site.sh "$(git rev-parse HEAD)" ../_site "$(git rev-list --count --first-parent HEAD)")
+          (cd main-src && bash scripts/build-site.sh "$(git rev-parse HEAD)" ../_site "$(git rev-list --count --first-parent HEAD)" "$BASE_URL")
           if [ "${{ steps.dev.outputs.exists }}" = "true" ] && [ "${{ steps.devcheck.outcome }}" = "success" ]; then
+            (cd dev-src && bash scripts/build-site.sh "$(git rev-parse HEAD)" ../_site/dev "$(git rev-list --count --first-parent HEAD)-dev" "$BASE_URL/dev")
             (cd dev-src && bash scripts/build-site.sh "$(git rev-parse HEAD)" ../_site/dev "$(git rev-list --count --first-parent HEAD)-dev")
             # The preview must not be indexed (done here, not in the source file, so main stays clean).
             for page in _site/dev/index.html _site/dev/preview.html; do
